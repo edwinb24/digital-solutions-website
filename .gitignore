@@ -19,6 +19,7 @@
 # The standalone build is committed: the deploy builds the Docker image from it.
 /.next/*
 !/.next/standalone
+/.next/standalone/.next/server/route-cache/
 /out/
 
 # production

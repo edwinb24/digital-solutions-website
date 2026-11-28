@@ -18,6 +18,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Dev server | `yarn dev` |
 | Lint | `yarn lint` |
 | Type check | `yarn tsc --noEmit` |
+| Regenerate the GraphQL types | `yarn codegen` (see [GraphQL types](#graphql-types)) |
 | Standalone production build | `yarn build:standalone` |
 | Run the standalone build locally | `node .next/standalone/server.js` |
 
@@ -25,7 +26,39 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Environment variables
 
-None are required yet. Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
+Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
+
+| Variable | Where | Used by |
+|---|---|---|
+| `CODEGEN_CMS_USER_NAME` | `.env.local` only | `yarn codegen` |
+| `CODEGEN_CMS_APPLICATION_PASSWORD` | `.env.local` only | `yarn codegen` |
+
+The app itself needs no variables yet. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
+
+## GraphQL types
+
+`yarn codegen` reads the CMS's GraphQL schema and generates TypeScript types: the schema types in `types/__generated__/graphql.ts`, and a `*.generated.ts` file next to each query file under `app/`. The generated files are committed. Never edit them by hand: change the query and run `yarn codegen` again, then `yarn tsc --noEmit`.
+
+Public introspection is turned off on the CMS, so Codegen reads the schema as a logged-in WordPress user. Set it up once:
+
+1. In WordPress (`https://api.e4digitalsolutions.com/wp-admin`), create a user with the **Subscriber** role for Codegen only.
+2. Logged in as an administrator, open **Users → that user → Application Passwords**, enter a name such as `codegen` and click **Add New Application Password**. Copy the password: WordPress shows it only once.
+3. Add these lines to `.env.local` in the project root:
+   ```ini
+   CODEGEN_CMS_USER_NAME=<cms_user_name>
+   CODEGEN_CMS_APPLICATION_PASSWORD="<cms_application_password>"
+   ```
+   Make sure to replace `<cms_user_name>` with the Subscriber's user name, and `<cms_application_password>` with the Application Password from step 2. Keep the quotes: the password contains spaces.
+
+Then run it in the project root:
+
+```bash
+yarn codegen
+```
+
+`codegen.ts` loads `.env.local` itself and stops with an error naming the two variables if either is missing. It never prints their values.
+
+> **CAUTION:** The CMS bans an IP address for 24 hours after 3 failed logins, and a request with a wrong Application Password counts as one. If `yarn codegen` fails with `401` or `403`, check the user name and password before running it again.
 
 ## Deploying
 

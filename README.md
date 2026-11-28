@@ -35,29 +35,38 @@ The live version is the `prod` branch. Work is merged into `main` through pull r
 
 ### Release a new version
 
-Run steps 1 and 2 on your computer, in Git Bash, in the project root, on a task branch.
+Task pull requests into `main` carry source changes only. A release builds the app **once**, from the latest `main`, so the build always matches the code being released.
 
-1. Build the standalone app:
+Run steps 1 to 4 on your computer, in Git Bash, in the project root.
+
+1. Start a build branch from the latest `main`:
+   ```bash
+   git checkout main && git pull --ff-only origin main && git checkout -b release/build-<release_date>
+   ```
+   Make sure to replace `<release_date>` with today's date, for example `2026-11-28`.
+2. Build the standalone app:
    ```bash
    yarn build:standalone
    ```
-2. Commit your changes **together with the `.next/standalone` folder**, push the task branch, open a pull request into `main` and merge it:
+3. Test the build: start `node server.js` from `.next/standalone`, then run `yarn test:e2e` (it reuses the server on port 3000). Stop the server, then delete `.next/standalone/.next/server/route-cache/` if the run created it.
+4. Commit **only the `.next/standalone` folder**, push the branch and open a pull request into `main`:
    ```bash
-   git add -A .next/standalone <changed_files>
-   git commit -m "<commit_message>"
-   git push -u origin <branch_name>
+   git add -A .next/standalone
+   git commit -m "Standalone build for the <release_date> release"
+   git push -u origin release/build-<release_date>
    ```
-   Make sure to replace `<changed_files>` with the files you edited, `<commit_message>` with a short description of the change, and `<branch_name>` with your task branch. `-A` also stages the build files that the new build deleted.
+   Make sure to replace `<release_date>` with the same date as in step 1. `-A` also stages the build files that the new build deleted.
 
-   > **CAUTION:** The image is made from the committed `.next/standalone` folder. If you skip step 1, the previous build goes to production again.
+   > **CAUTION:** The image is made from the committed `.next/standalone` folder. Without a new build, the previous build goes to production again.
 
-3. Open a release pull request from `main` into `prod`. On GitHub, go to **Pull requests → New pull request**, set **base** to `prod` and **compare** to `main`. Or run:
+5. Merge the build pull request into `main`. If another pull request was merged into `main` after step 1, the build is out of date: start again at step 1.
+6. Open a release pull request from `main` into `prod`. On GitHub, go to **Pull requests → New pull request**, set **base** to `prod` and **compare** to `main`. Or run:
    ```bash
    gh pr create --base prod --head main --title "Release <release_date>" --body "Release main to prod"
    ```
    Make sure to replace `<release_date>` with today's date, for example `2026-11-28`.
-4. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
-5. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
+7. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
+8. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
 
 The workflow runs only when `.next/standalone/**`, `Dockerfile`, `.dockerignore` or `.github/workflows/deploy.yml` change, so a change to only `README.md` doesn't deploy. To run it again without a new commit, use **Run workflow** on the same page and choose `prod`. A run started from any other branch skips the deploy job.
 

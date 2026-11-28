@@ -27,6 +27,8 @@ export enum PIECE_COLOR {
     'muted' = 'muted',
 }
 
+export const SERVER_URL = 'https://api.e4digitalsolutions.com/graphql'
+
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
 export const HEADER_LOGO_TEXT = 'E4 Digital'

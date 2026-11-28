@@ -1,0 +1,435 @@
+[
+    {
+        "key": "group_e4_home_page_fields",
+        "title": "Home Page Fields",
+        "fields": [
+            {
+                "key": "field_e4_home_eyebrow",
+                "label": "Banner Eyebrow",
+                "name": "eyebrow",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "Short line above the headline.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Short line above the home banner headline",
+                "graphql_field_name": "eyebrow",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_home_headline",
+                "label": "Banner Headline",
+                "name": "headline",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "Main heading of the home page.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Main heading of the home page",
+                "graphql_field_name": "headline",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_home_paragraph",
+                "label": "Banner Paragraph",
+                "name": "paragraph",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "Plain text under the headline. No HTML.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 4,
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Plain text paragraph under the home banner headline",
+                "graphql_field_name": "paragraph",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_home_services_section_title",
+                "label": "Services Section Title",
+                "name": "servicesSectionTitle",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Heading of the services section",
+                "graphql_field_name": "servicesSectionTitle",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_home_approach_section_title",
+                "label": "Approach Section Title",
+                "name": "approachSectionTitle",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Heading of the approach section",
+                "graphql_field_name": "approachSectionTitle",
+                "graphql_non_null": 0
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "page_type",
+                    "operator": "==",
+                    "value": "front_page"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "acf_after_title",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "Banner and section titles of the home page.",
+        "show_in_rest": 1,
+        "show_in_graphql": 1,
+        "graphql_field_name": "homePageFields",
+        "map_graphql_types_from_location_rules": 1,
+        "graphql_types": []
+    },
+    {
+        "key": "group_e4_service_fields",
+        "title": "Service Fields",
+        "fields": [
+            {
+                "key": "field_e4_service_number_label",
+                "label": "Number Label",
+                "name": "numberLabel",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "Shown above the title, for example: 01 — INTEGRATE",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "01 — INTEGRATE",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Label shown above the service title",
+                "graphql_field_name": "numberLabel",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_service_description",
+                "label": "Description",
+                "name": "description",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "Plain text. No HTML.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 4,
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Plain text description of the service",
+                "graphql_field_name": "description",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_service_chess_piece",
+                "label": "Chess Piece",
+                "name": "chessPiece",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "Icon shown on the service card.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "bishop": "Bishop",
+                    "king": "King",
+                    "knight": "Knight",
+                    "pawn": "Pawn",
+                    "queen": "Queen",
+                    "rook": "Rook"
+                },
+                "default_value": false,
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "ajax": 0,
+                "placeholder": "",
+                "create_options": 0,
+                "save_options": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "Chess piece icon of the service",
+                "graphql_field_name": "chessPiece",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_service_order",
+                "label": "Service Order",
+                "name": "serviceOrder",
+                "aria-label": "",
+                "type": "number",
+                "instructions": "Position in the list, starting at 1.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "min": 1,
+                "max": "",
+                "placeholder": "",
+                "step": 1,
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Ascending sort position of the service",
+                "graphql_field_name": "serviceOrder",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_service_status",
+                "label": "Service Status",
+                "name": "serviceStatus",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "Only published services are shown on the site.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "published": "Published",
+                    "draft": "Draft",
+                    "hidden": "Hidden"
+                },
+                "default_value": "draft",
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "ajax": 0,
+                "placeholder": "",
+                "create_options": 0,
+                "save_options": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "Display status of the service",
+                "graphql_field_name": "serviceStatus",
+                "graphql_non_null": 0
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "post_type",
+                    "operator": "==",
+                    "value": "service"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "acf_after_title",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "Fields of a service on the home page.",
+        "show_in_rest": 1,
+        "show_in_graphql": 1,
+        "graphql_field_name": "serviceFields",
+        "map_graphql_types_from_location_rules": 1,
+        "graphql_types": []
+    },
+    {
+        "key": "group_e4_approach_step_fields",
+        "title": "Approach Step Fields",
+        "fields": [
+            {
+                "key": "field_e4_approach_step_number",
+                "label": "Step Number",
+                "name": "stepNumber",
+                "aria-label": "",
+                "type": "number",
+                "instructions": "Shown number and sort position, starting at 1.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "min": 1,
+                "max": "",
+                "placeholder": "",
+                "step": 1,
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Shown number and ascending sort position of the step",
+                "graphql_field_name": "stepNumber",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_approach_step_description",
+                "label": "Description",
+                "name": "description",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "Plain text. No HTML.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 3,
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_description": "Plain text description of the step",
+                "graphql_field_name": "description",
+                "graphql_non_null": 0
+            },
+            {
+                "key": "field_e4_approach_step_status",
+                "label": "Approach Step Status",
+                "name": "approachStepStatus",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "Only published steps are shown on the site.",
+                "required": 1,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "published": "Published",
+                    "draft": "Draft",
+                    "hidden": "Hidden"
+                },
+                "default_value": "draft",
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "allow_in_bindings": 0,
+                "ui": 0,
+                "ajax": 0,
+                "placeholder": "",
+                "create_options": 0,
+                "save_options": 0,
+                "show_in_graphql": 1,
+                "graphql_description": "Display status of the step",
+                "graphql_field_name": "approachStepStatus",
+                "graphql_non_null": 0
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "post_type",
+                    "operator": "==",
+                    "value": "approach_step"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "acf_after_title",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "Fields of an approach step on the home page.",
+        "show_in_rest": 1,
+        "show_in_graphql": 1,
+        "graphql_field_name": "approachStepFields",
+        "map_graphql_types_from_location_rules": 1,
+        "graphql_types": []
+    }
+]

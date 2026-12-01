@@ -1,3 +1,4 @@
+import {ApolloWrapper} from '@/app/components/lib/ApolloWrapper'
 import {COMPANY_NAME} from '@/app/utils/constants'
 import type {Metadata} from 'next'
 import {Manrope} from 'next/font/google'
@@ -25,9 +26,11 @@ export default function RootLayout({
     return (
         <html className={manropeFont.variable} lang='en'>
             <body>
-                <SiteHeader />
-                {children}
-                <SiteFooter />
+                <ApolloWrapper>
+                    <SiteHeader />
+                    {children}
+                    <SiteFooter />
+                </ApolloWrapper>
             </body>
         </html>
     )

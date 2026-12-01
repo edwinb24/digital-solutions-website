@@ -14,7 +14,7 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`. Every agen
 ## 1. Secrets and environment variables
 
 - **Never hard-code** secrets (API keys, access keys, tokens, passwords, webhook secrets) in source files, constants or tests.
-- **Server-only secrets** live in `.env.local` (git-ignored by `.env*`) and are read through `process.env`, in **one place**: `app/utils/privateConstants.ts`. That file exports them as UPPER_SNAKE_CASE constants (`export const FORMS_ACCESS_KEY = process.env.FORMS_ACCESS_KEY || ''`).
+- **Server-only secrets** live in `.env.local` (git-ignored by `.env*`) and are read through `process.env`, in **one place**: `app/utils/privateConstants.ts`. That file exports them as UPPER_SNAKE_CASE constants (`export const FORMS_ACCESS_KEY = process.env.FORMS_ACCESS_KEY || ''`). The one exception is `codegen.ts`, which reads the Codegen credentials (`CODEGEN_CMS_USER_NAME`, `CODEGEN_CMS_APPLICATION_PASSWORD`) at codegen time and never at runtime (`api-rules.md` section 3).
 - **Server only.** `privateConstants.ts` may be imported only by server code: pages, layouts, server actions and route handlers. Never import it from a `'use client'` file.
 - **Public values.** Only values that are safe to expose may use the `NEXT_PUBLIC_` prefix.
 - **Document variable names.** List every required variable name (never its value) in the README's setup section.

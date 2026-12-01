@@ -1,0 +1,154 @@
+name: Deploy the CMS content model
+
+# Copies the cms/e4-content-model plugin into the CMS's plugins folder.
+# It runs separately from deploy.yml, so a failed CMS deploy can't stop a
+# site deploy, and the other way around. The plugin folder on the server
+# belongs to the deploy user, with the group www-data and mode 2750, so
+# WordPress can read the plugin but can't change it.
+
+on:
+    push:
+        branches: [prod]
+        paths:
+            - 'cms/e4-content-model/**'
+            - 'cms/check-content-model.graphql'
+            - '.github/workflows/deploy-cms.yml'
+    workflow_dispatch:
+
+concurrency:
+    group: deploy-cms
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+env:
+    PLUGIN_SOURCE: cms/e4-content-model
+    PLUGIN_DIRECTORY: /var/www/api.e4digitalsolutions/wp-content/plugins/e4-content-model
+    CHECK_QUERY: cms/check-content-model.graphql
+    CMS_GRAPHQL_URL: https://api.e4digitalsolutions.com/graphql
+
+jobs:
+    deploy-plugin:
+        if: github.ref == 'refs/heads/prod'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@v4
+
+            - name: Check the plugin files
+              run: |
+                  # The server folder's setgid bit gives new files the group
+                  # www-data. rsync would drop that bit on new subfolders, so
+                  # the plugin stays one folder of plain files.
+                  if [ -n "$(find "$PLUGIN_SOURCE" -mindepth 1 ! -type f)" ]; then
+                    echo "::error::$PLUGIN_SOURCE may hold only files, no subfolders or links."
+                    exit 1
+                  fi
+                  command -v php > /dev/null || {
+                    echo "::error::PHP is missing on the runner, so the plugin can't be checked."
+                    exit 1
+                  }
+                  for file in "$PLUGIN_SOURCE"/*.php; do
+                    php -l "$file"
+                  done
+
+            - name: Set up SSH
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+                  SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+              run: |
+                  mkdir -p ~/.ssh
+                  chmod 700 ~/.ssh
+                  printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+                  chmod 600 ~/.ssh/deploy_key
+                  printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+                  chmod 644 ~/.ssh/known_hosts
+                  if ! ssh-keygen -y -f ~/.ssh/deploy_key > /tmp/deploy_key.pub 2>/dev/null; then
+                    echo "::error::SSH_PRIVATE_KEY is not a valid private key. Paste the whole private key file (BEGIN/END lines included), not the .pub file."
+                    exit 1
+                  fi
+                  echo "Deploy key fingerprint: $(ssh-keygen -lf /tmp/deploy_key.pub)"
+
+            - name: Check the server folder and save the current plugin
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+              run: |
+                  for name in SSH_HOST SSH_USER; do
+                    [ -n "${!name}" ] || {
+                      echo "::error::The $name repository secret is missing or empty."
+                      exit 1
+                    }
+                  done
+                  ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes \
+                    "$SSH_USER@$SSH_HOST" "bash -s -- '$PLUGIN_DIRECTORY'" <<'EOF'
+                  set -euo pipefail
+                  PLUGIN_DIRECTORY="$1"
+                  if [ ! -d "$PLUGIN_DIRECTORY" ]; then
+                    echo "::error::$PLUGIN_DIRECTORY is missing. Do the one-time setup in README.md, section CMS content model."
+                    exit 1
+                  fi
+                  read -r owner group mode <<< "$(stat -c '%U %G %a' "$PLUGIN_DIRECTORY")"
+                  if [ "$owner" != "$(id -un)" ] || [ "$group" != www-data ] || [ "$mode" != 2750 ]; then
+                    echo "::error::$PLUGIN_DIRECTORY is $owner:$group $mode. It must belong to the deploy user, with the group www-data and mode 2750."
+                    exit 1
+                  fi
+                  mkdir -p "$HOME/e4-content-model-previous"
+                  rsync -rt --delete "$PLUGIN_DIRECTORY/" "$HOME/e4-content-model-previous/"
+                  echo "Saved the current plugin in $HOME/e4-content-model-previous"
+                  EOF
+
+            - name: Copy the plugin
+              id: copy
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+              run: |
+                  # No --perms: rsync then never changes the folder's mode, and
+                  # new files get mode 640 and, from the setgid bit, www-data.
+                  rsync -rt --delete --chmod=F640 \
+                    -e "ssh -i $HOME/.ssh/deploy_key -p $SSH_PORT -o StrictHostKeyChecking=yes" \
+                    "$PLUGIN_SOURCE/" "$SSH_USER@$SSH_HOST:$PLUGIN_DIRECTORY/"
+
+            - name: Check the copied files and the CMS
+              id: check
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+              run: |
+                  wrong_files=$(ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes \
+                    "$SSH_USER@$SSH_HOST" \
+                    "find '$PLUGIN_DIRECTORY' -mindepth 1 \( ! -type f -o ! -group www-data -o ! -perm 640 \) -print")
+                  if [ -n "$wrong_files" ]; then
+                    echo "::error::These plugin files aren't plain files with the group www-data and mode 640: $wrong_files"
+                    exit 1
+                  fi
+                  # PHP-FPM can keep the old code for about 2 seconds.
+                  sleep 5
+                  response=$(curl -fsS --retry 3 --retry-delay 3 --retry-all-errors \
+                    -G "$CMS_GRAPHQL_URL" --data-urlencode "query@$CHECK_QUERY")
+                  if ! jq -e '.data != null and (.errors | not)' > /dev/null <<< "$response"; then
+                    echo "::error::The check query failed: $(jq -c '.errors' <<< "$response")"
+                    exit 1
+                  fi
+                  echo "The check query passed."
+
+            - name: Restore the previous plugin
+              if: failure() && (steps.copy.outcome == 'failure' || steps.check.outcome == 'failure')
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+              run: |
+                  ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes \
+                    "$SSH_USER@$SSH_HOST" \
+                    "rsync -rt --delete --chmod=F640 \"\$HOME/e4-content-model-previous/\" '$PLUGIN_DIRECTORY/'"
+                  echo "::error::The new plugin failed its checks, so the previous plugin was restored."
+
+            - name: Remove the SSH key
+              if: always()
+              run: rm -f ~/.ssh/deploy_key

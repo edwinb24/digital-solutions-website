@@ -32,7 +32,7 @@ Changes to the CMS itself (post types, ACF fields, plugins, the database) are sp
 
 - `app/components/lib/ApolloClient.ts` exports `{getClient, query, PreloadQuery}` from `registerApolloClient(...)` (from `@apollo/client-integration-nextjs`). It creates a new `ApolloClient` with `new InMemoryCache()` and `new HttpLink({uri: SERVER_URL})`. Server components use `getClient()`.
 - `app/components/lib/ApolloWrapper.tsx` starts with `'use client'`, defines a `makeClient()` factory with the same cache and link, and exports `ApolloWrapper({children})`, which renders `ApolloNextAppProvider`. `layout.tsx` wraps the app in it.
-- The endpoint URL is the `SERVER_URL` constant in `app/utils/constants.tsx`. Never repeat it anywhere else.
+- The endpoint URL is the `SERVER_URL` constant in `app/utils/constants.tsx`. Never repeat it anywhere else, except in `codegen.ts`, which can't import `constants.tsx` (`api-rules.md` section 3).
 - Turn `devtools` on only outside production.
 
 ## 3. Loading data in pages and layouts

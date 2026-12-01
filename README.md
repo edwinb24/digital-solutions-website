@@ -18,6 +18,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Dev server | `yarn dev` |
 | Lint | `yarn lint` |
 | Type check | `yarn tsc --noEmit` |
+| Regenerate the GraphQL types | `yarn codegen` (see [GraphQL types](#graphql-types)) |
 | Standalone production build | `yarn build:standalone` |
 | Run the standalone build locally | `node .next/standalone/server.js` |
 
@@ -25,7 +26,39 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Environment variables
 
-None are required yet. Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
+Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
+
+| Variable | Where | Used by |
+|---|---|---|
+| `CODEGEN_CMS_USER_NAME` | `.env.local` only | `yarn codegen` |
+| `CODEGEN_CMS_APPLICATION_PASSWORD` | `.env.local` only | `yarn codegen` |
+
+The app itself needs no variables yet. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
+
+## GraphQL types
+
+`yarn codegen` reads the CMS's GraphQL schema and generates TypeScript types: the schema types in `types/__generated__/graphql.ts`, and a `*.generated.ts` file next to each query file under `app/`. The generated files are committed. Never edit them by hand: change the query and run `yarn codegen` again, then `yarn tsc --noEmit`.
+
+Public introspection is turned off on the CMS, so Codegen reads the schema as a logged-in WordPress user. Set it up once:
+
+1. In WordPress (`https://api.e4digitalsolutions.com/wp-admin`), create a user with the **Subscriber** role for Codegen only.
+2. Logged in as an administrator, open **Users → that user → Application Passwords**, enter a name such as `codegen` and click **Add New Application Password**. Copy the password: WordPress shows it only once.
+3. Add these lines to `.env.local` in the project root:
+   ```ini
+   CODEGEN_CMS_USER_NAME=<cms_user_name>
+   CODEGEN_CMS_APPLICATION_PASSWORD="<cms_application_password>"
+   ```
+   Make sure to replace `<cms_user_name>` with the Subscriber's user name, and `<cms_application_password>` with the Application Password from step 2. Keep the quotes: the password contains spaces.
+
+Then run it in the project root:
+
+```bash
+yarn codegen
+```
+
+`codegen.ts` loads `.env.local` itself and stops with an error naming the two variables if either is missing. It never prints their values.
+
+> **CAUTION:** The CMS bans an IP address for 24 hours after 3 failed logins, and a request with a wrong Application Password counts as one. If `yarn codegen` fails with `401` or `403`, check the user name and password before running it again.
 
 ## Deploying
 
@@ -68,7 +101,7 @@ Run steps 1 to 4 on your computer, in Git Bash, in the project root.
 7. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
 8. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
 
-The workflow runs only when `.next/standalone/**`, `Dockerfile`, `.dockerignore` or `.github/workflows/deploy.yml` change, so a change to only `README.md` doesn't deploy. To run it again without a new commit, use **Run workflow** on the same page and choose `prod`. A run started from any other branch skips the deploy job.
+The workflow runs only when `.next/standalone/**`, `Dockerfile`, `.dockerignore` or `.github/workflows/deploy.yml` change, so a change to only `README.md` doesn't deploy. A release that changes the CMS plugin also starts **Deploy the CMS content model** (see [CMS content model](#cms-content-model)). To run it again without a new commit, use **Run workflow** on the same page and choose `prod`. A run started from any other branch skips the deploy job.
 
 > **NOTE:** The build runs on Windows, but the container runs Linux. Don't add packages with native binaries (such as `sharp`) to the runtime code: the Windows binary would be copied into the Linux image. This is why `next.config.ts` sets `images: {unoptimized: true}`.
 
@@ -218,3 +251,79 @@ On the server, as your own user:
 - **Docker updates:** Docker comes from Docker's own apt repository, which automatic security updates don't cover. Update it now and then with `sudo apt-get update && sudo apt-get install --only-upgrade docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`. The container restarts by itself afterwards.
 - **Container logs** are capped at 30 MB per container (Docker's `json-file` driver, 3 files of 10 MB).
 - **Old images:** `docker image prune -f` removes only untagged images, so every release leaves its SHA-tagged image on the server. Now and then, list them with `docker images ghcr.io/edwinb24/digital-solutions-website` and remove old ones with `docker rmi ghcr.io/edwinb24/digital-solutions-website:<old_sha>`. Keep the current one and the one before it for a quick rollback. Replace `<old_sha>` with the tag of an image you no longer need.
+
+## CMS content model
+
+The CMS's post types and ACF field groups are code: the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules for changing it are in [database-rules.md](.claude/rules/database/database-rules.md), section 6. Post types and field groups are never changed in WordPress admin. Only content is entered there.
+
+### How a change reaches the CMS
+
+1. A task pull request changes the plugin and [`cms/check-content-model.graphql`](cms/check-content-model.graphql), and is merged into `main` like any other change.
+2. A release (the pull request from `main` into `prod`) carries it to `prod`.
+3. GitHub Actions runs **Deploy the CMS content model** (`.github/workflows/deploy-cms.yml`). It runs only when the plugin, the check query or the workflow changes, and separately from **Deploy to production**. It:
+   - checks the plugin with `php -l` and stops if the plugin folder has a subfolder
+   - checks that the server folder belongs to the deploy user, with the group `www-data` and mode `2750`
+   - saves the current plugin in the deploy user's home folder (`~/e4-content-model-previous`)
+   - copies the plugin with `rsync`, then checks that every file has the group `www-data` and mode `640`
+   - runs the check query against the live CMS
+
+   If the copy or a check fails, it puts the saved plugin back and the run fails.
+4. Run `yarn codegen` and commit the regenerated types.
+
+The change is live as soon as the run finishes. The plugin stays active, so no WordPress admin step is needed. The workflow uses the same repository secrets as **Deploy to production** (`SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` and the optional `SSH_PORT`), so it needs no new secret.
+
+### One-time setup
+
+**Phase 1: Before the first release with the plugin**
+
+- **1.1** You, on the E4 server as your own user, create the plugin folder. It belongs to the deploy user, and WordPress (`www-data`) can read it but can't change it.
+
+   **Run in the E4 server's shell, as your own user.**
+
+   ```bash
+   sudo install -d -o <deploy_user> -g www-data -m 2750 /var/www/api.e4digitalsolutions/wp-content/plugins/e4-content-model
+   ls -ld /var/www/api.e4digitalsolutions/wp-content/plugins/e4-content-model
+   ```
+
+   Make sure to replace `<deploy_user>` with the deploy user's name, the value of the `SSH_USER` repository secret. The `ls` line must start with `drwxr-s---` and show that user and `www-data`.
+
+**Phase 2: Release and activate**
+
+- **2.1** You, on GitHub, merge the release pull request from `main` into `prod`.
+- **2.2** You or Claude, on GitHub, open **Actions → Deploy the CMS content model** and check that the run passes. On this first run the plugin isn't active yet, so the check query still tests the imported definitions. Step 2.4 is the real test of the plugin.
+- **2.3** You, in WordPress admin → **Plugins**, activate **E4 Content Model**. WordPress allows it only while ACF, WPGraphQL and WPGraphQL for ACF are active.
+- **2.4** Claude, on the developer's PC, runs the check query and `yarn codegen`. The description of `serviceOrder` must read "Ascending sort position of the service, from 1". Only the plugin has that text, so it shows that the plugin's definitions are live.
+
+**Phase 3: Remove the imported definitions**
+
+The post types and field groups that were imported in WordPress have the same names and keys as the plugin's. Remove them, so that each one is defined only once.
+
+- **3.1** You, on the E4 server as your own user, take a database backup.
+
+   **Run in the E4 server's shell, as your own user.**
+
+   ```bash
+   sudo -u www-data wp --path=/var/www/api.e4digitalsolutions db export /tmp/<backup_file_name>.sql
+   ```
+
+   Make sure to replace `<backup_file_name>` with a dated name, such as `pre-content-model-plugin-2026-12-01`. Move the file out of `/tmp` afterwards.
+- **3.2** You, in WordPress admin → **ACF → Post Types**, move **Services** and **Approach Steps** to the trash, then delete them permanently from the trash view.
+- **3.3** You, in WordPress admin → **ACF → Field Groups**, do the same for **Home Page Fields**, **Service Fields** and **Approach Step Fields**.
+- **3.4** Claude, on the developer's PC, runs the check query again. It must pass. The posts and saved values stay, because they are linked to the post type slugs, field keys and field names, which the plugin keeps.
+
+### Roll back the plugin
+
+- **A failed deploy** restores the previous plugin by itself.
+- **A deploy that passed but is wrong:** revert the commit on a task branch (`git revert <bad_sha>`) and release the fix. To go back faster, open the run of the last good commit in **Actions → Deploy the CMS content model** and click **Re-run all jobs**: it copies that commit's plugin again. Replace `<bad_sha>` with the SHA of the commit that broke the CMS.
+- **The CMS shows a critical error:** deactivate **E4 Content Model** in WordPress admin → **Plugins** (WordPress offers a recovery-mode link for this). The post types and fields leave the schema until the plugin is active again. The saved content stays.
+
+### Common errors
+
+| Error in the run | Fix |
+|---|---|
+| `... e4-content-model is missing. Do the one-time setup ...` | Do step 1.1 of [One-time setup](#one-time-setup) |
+| `... It must belong to the deploy user, with the group www-data and mode 2750` | On the server, as your own user: `sudo chown <deploy_user>:www-data <plugin_folder> && sudo chmod 2750 <plugin_folder>`. Replace `<deploy_user>` as in step 1.1, and `<plugin_folder>` with the folder from step 1.1 |
+| `... may hold only files, no subfolders or links` | Move the code from the subfolder into `e4-content-model.php` |
+| `These plugin files aren't plain files with the group www-data and mode 640: ...` | `rsync` keeps the mode of a file that already exists, so a wrong mode stays until someone fixes it. On the server, as your own user: `sudo chgrp www-data <plugin_file> && sudo chmod 640 <plugin_file>`. Replace `<plugin_file>` with each path from the error. Then use **Re-run all jobs** |
+| `The check query failed: ...` | The new plugin broke a field group or a post type. The run restored the previous plugin. Fix the plugin, or the check query if the change was intended |
+| `Permission denied (publickey)` or `Host key verification failed` | A repository secret is wrong. See [Common errors](#common-errors) of the site deploy |

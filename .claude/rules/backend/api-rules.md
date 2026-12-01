@@ -74,16 +74,14 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
 
 ## 3. Codegen
 
-Codegen is not set up yet. Setting it up needs approval for the `@graphql-codegen/*` packages (general-rules section 4). When it is set up:
+Codegen is set up (task 3.4: `@graphql-codegen/cli` 8, `typescript` 7, `typescript-operations` 7, `near-operation-file-preset` 6). Check option names against the installed versions before changing the config.
 
-- `codegen.ts` lives at the project root and follows these conventions (check option names against the current Codegen docs):
+- `codegen.ts` lives at the project root:
 
   ```ts
-  import type {CodegenConfig} from '@graphql-codegen/cli'
-
   const config: CodegenConfig = {
       overwrite: true,
-      schema: '<WPGraphQL endpoint, same value as SERVER_URL>',
+      schema: [{'<WPGraphQL endpoint, same value as SERVER_URL>': {headers: {Authorization: buildCmsAuthorizationHeader()}}}],
       documents: ['app/**/*.{ts,tsx}'],
       ignoreNoDocuments: true,
       generates: {
@@ -92,26 +90,23 @@ Codegen is not set up yet. Setting it up needs approval for the `@graphql-codege
           },
           './': {
               preset: 'near-operation-file',
-              presetConfig: {
-                  baseTypesPath: 'types/__generated__/graphql.ts',
-              },
               plugins: ['typescript-operations'],
               config: {
-                  avoidOptionals: {field: true, inputValue: false},
                   defaultScalarType: 'unknown',
+                  importSchemaTypesFrom: './types/__generated__/graphql.ts',
                   nonOptionalTypename: true,
                   skipTypeNameForRoot: true,
               },
           },
       },
   }
-
-  export default config
   ```
 
+- **Schema access.** Public introspection is off on the CMS (`database/database-rules.md` section 4). Codegen introspects with HTTP Basic auth: a WordPress Subscriber user and its Application Password, read from `.env.local` as `CODEGEN_CMS_USER_NAME` and `CODEGEN_CMS_APPLICATION_PASSWORD`. Only `codegen.ts` reads them, at codegen time (the exception in `security-rules.md` section 1). It writes the endpoint URL out, because Codegen's config loader can't load the JSX in `constants.tsx` (the exception in `backend-rules.md` section 2).
+- **`importSchemaTypesFrom`, not `presetConfig.baseTypesPath`.** With `typescript-operations` 7, `baseTypesPath` makes every `.generated.ts` file declare its own copies of the schema's enums and input types.
 - **Script:** `package.json` gets `"codegen": "graphql-codegen --config codegen.ts"`.
 - **Regenerate after every query change.** Run `yarn codegen` and then `yarn tsc --noEmit`. Generated files are committed and never edited by hand.
-- **Nullable fields.** Generated types use `null` for nullable fields (`avoidOptionals.field`), so consumers must handle `null` with `?.` and `|| ''` fallbacks.
+- **Nullable fields.** Generated result fields are always present (except fields under `@include` or `@skip`) and typed `T | null`, so consumers must handle `null` with `?.` and `|| ''` fallbacks.
 
 ## 4. Responses to the UI
 

@@ -2,7 +2,9 @@
 paths:
   - "app/**/graphql/**"
   - "app/SharedTypes.ts"
+  - "cms/**"
   - "codegen.ts"
+  - ".github/workflows/deploy-cms.yml"
 ---
 
 # Database Rules: CMS Content Model
@@ -13,7 +15,8 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 
 - **Storage.** Content is stored in the MySQL database of a **headless WordPress** install. It is modeled with custom post types and **ACF** field groups and exposed only through **WPGraphQL**.
 - **No direct database access from this repository.** No SQL, no database drivers and no ORMs. Everything goes through the WPGraphQL endpoint (see `backend/api-rules.md`).
-- **Changes are specified, not coded.** The database-specialist writes a content-model specification. A person applies it in WordPress (or in the CMS's own code repository). The backend-developer then updates queries and runs Codegen.
+- **Changes are specified, then coded in the plugin.** The database-specialist writes a content-model specification. The backend-developer codes it in the content-model plugin (section 6), and the user approves it by merging the PR. A release deploys it. The backend-developer then updates queries and runs Codegen.
+- **Never in the admin screens.** Post types and field groups are never created or changed in WordPress admin (ACF → Post Types, ACF → Field Groups, ACF → Tools → Import). Only content is entered there.
 
 ## 2. Content modeling
 
@@ -49,3 +52,17 @@ Every content-model proposal includes:
 4. Matching front-end additions: enum values for `constants.tsx`, `Type*` shapes for `SharedTypes.ts`.
 5. An example WPGraphQL query in the `api-rules.md` format.
 6. Migration impact (see `migration-rules.md`).
+
+## 6. The content-model plugin
+
+The post types and ACF field groups are code: the WordPress plugin `cms/e4-content-model/e4-content-model.php`. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it (`README.md`, section "CMS content model").
+
+- **One folder of plain files.** The plugin folder holds files only, no subfolders or links. The server folder's setgid bit gives new files the group `www-data`, and rsync would drop that bit on new subfolders. The workflow stops when the folder has a subfolder. Keep the plugin in one file while it stays readable.
+- **Post types** use `register_post_type` on `init`, built by `buildPostTypeArguments()`, with `show_in_graphql`, `graphql_single_name` and `graphql_plural_name` (section 2). The plugin rebuilds the permalink rules only when it is activated. After a release that adds a post type or changes a `slug`, the user saves WordPress admin → Settings → Permalinks once. Say so in the PR.
+- **Field groups** use `acf_add_local_field_group` on `acf/include_fields`, built by `buildFieldGroup()` and `buildField()` (or `buildStatusField()`).
+- **Explicit GraphQL types.** Every field group sets a non-empty `graphql_types` list with the GraphQL type names (`['Page']`, `['Service']`). Never write `'graphql_types' => []`: WPGraphQL for ACF 3.3 then reads neither the list nor the location rules, and the group is attached to no type. The location rules only place the box in the editor.
+- **Keys and names are permanent.** Saved values are linked to the field `name` (the meta key) and the field `key`. Keep both when you change a field. Renaming either is a breaking migration (`migration-rules.md` section 3). New keys follow the pattern `group_e4_<thing>_fields` and `field_e4_<thing>_<field_name>`.
+- **Check query.** `cms/check-content-model.graphql` asks for every field group on its type. Add each new post type and field to it in the same change. The deploy workflow runs it after every CMS deploy and restores the previous plugin when it fails.
+- **PHP style.** The general rules apply where they fit PHP: 4 spaces, single quotes, short array syntax with trailing commas, 80 columns, long descriptive names, and a one-line purpose comment above every named function. Functions are camelCase in the `E4ContentModel` namespace and are hooked as `__NAMESPACE__ . '\<functionName>'`. The plugin header block at the top of the file is the only other comment.
+- **Check before a PR.** Run `php -l` on the file (the WAMP PHP on the developer's PC works: `C:\wamp64\bin\php\php8.1.0\php.exe`). The CMS runs PHP 8.3, so the plugin needs PHP 8.1 or later only.
+- **Required plugins.** The header's `Requires Plugins` line names ACF (free), WPGraphQL and WPGraphQL for ACF by their folder names. If the CMS ever moves to ACF Pro, change `advanced-custom-fields` to `advanced-custom-fields-pro`.

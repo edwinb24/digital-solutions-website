@@ -1,0 +1,40 @@
+query CheckContentModel {
+    pages(first: 1, where: {name: "home"}) {
+        nodes {
+            id
+            databaseId
+            isFrontPage
+            homePageFields {
+                eyebrow
+                headline
+                paragraph
+                servicesSectionTitle
+                approachSectionTitle
+            }
+        }
+    }
+    services(first: 1) {
+        nodes {
+            id
+            title
+            serviceFields {
+                numberLabel
+                description
+                chessPiece
+                serviceOrder
+                serviceStatus
+            }
+        }
+    }
+    approachSteps(first: 1) {
+        nodes {
+            id
+            title
+            approachStepFields {
+                stepNumber
+                description
+                approachStepStatus
+            }
+        }
+    }
+}

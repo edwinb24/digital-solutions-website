@@ -1,6 +1,6 @@
 # Home page content model
 
-The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The import files are in [`acf-json/`](acf-json/).
+The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups are registered in code by the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin, which deploys on a release (`README.md`, section "CMS content model").
 
 ## 1. Purpose
 
@@ -25,7 +25,7 @@ The menu and button links and the chessboard pieces stay in code. The whole page
 
 ## 3. Fields
 
-ACF field names (the meta keys) are the same as the GraphQL names.
+ACF field names (the meta keys) are the same as the GraphQL names. Each group sets its GraphQL type explicitly (`graphql_types`). The location rule only decides where the box shows in the editor, so `homePageFields` exists on every `Page`, and the front end reads it from the Home page only.
 
 **Home Page Fields**: `homePageFields`, location "Page Type is Front Page", GraphQL type `Page`.
 
@@ -89,7 +89,7 @@ export const HOME_PAGE_ID = '<home_page_global_id>'
 export const HOME_PAGE_LIST_LIMIT = 20
 ```
 
-`<home_page_global_id>` is the `id` the check query in step 4.1 returns (it starts with `cG9zdDo`). `CHESS_PIECE` stays as it is.
+`<home_page_global_id>` is the `id` the check query in section 7 returns: `cG9zdDoyNQ==`. `CHESS_PIECE` stays as it is.
 
 `app/SharedTypes.ts`: `TypeHomeBanner`, `TypeServiceEntry` and `TypeApproachStep` keep their shape; `id` becomes the WordPress global ID. `HomeBanner`, `ServicesSection` and `ApproachSection` take their content as props from `HomeContent` instead of reading the constants, and their tests switch to fixtures (task 3.7).
 
@@ -150,49 +150,23 @@ export const getHomePageContent: TypedDocumentNode<
 ## 6. Migration impact
 
 - **Expand only.** It adds two post types and three field groups and removes nothing. The live site doesn't read the CMS yet, so nothing can break.
-- **Order:** import (section 7), then the front end (3.4 and 3.5), then the content (3.3), then delete the content constants once nothing imports them.
-- **Rollback:** before content exists, delete the post types and field groups in ACF. After that, deleting needs the user's explicit approval, or restore the backup from step 1.1.
-- **No staging CMS.** The change is expand-only and the backup from step 1.1 is the safety net.
+- **Order:** the model (section 7), then the front end (3.4 and 3.5), then the content (3.3), then delete the content constants once nothing imports them.
+- **Rollback:** before content exists, remove the definitions from the plugin and release. After that, deleting needs the user's explicit approval, or restore a database backup.
+- **No staging CMS.** The change is expand-only, and the deploy workflow restores the previous plugin when the check query fails.
 
-## 7. Import steps
+## 7. History and check
 
-**Phase 1: Before importing**
+- **2026-11-28 to 2026-12-01:** the user imported the first version as ACF JSON (ACF → Tools → Import), created the Home page (database ID 25) and set it as the static front page. The JSON set `graphql_types` to an empty list. WPGraphQL for ACF 3.3.0 reads location rules only for groups with no `graphql_types` key at all (`src/Registry.php`, `get_location_rules`), so the three groups were attached to no type until the user selected the types in each group's GraphQL settings.
+- **Since 2026-12-01:** the `e4-content-model` plugin registers the same keys and names, with explicit GraphQL types. The import files were removed. Moving from the imported items to the plugin is a one-time step in `README.md`, section "CMS content model".
 
-- **1.1** The user, on the E4 server as `edwin`, takes a database backup (or a DigitalOcean snapshot).
+The check query is [`check-content-model.graphql`](check-content-model.graphql). The deploy workflow runs it after every CMS deploy. To run it by hand, in Git Bash in the project root:
 
-   **Run in the E4 server's shell (as `edwin`).**
+```bash
+curl -sS -G https://api.e4digitalsolutions.com/graphql --data-urlencode "query@cms/check-content-model.graphql"
+```
 
-   ```bash
-   sudo -u www-data wp --path=/var/www/api.e4digitalsolutions db export /tmp/<backup_file_name>.sql
-   ```
-
-   Make sure to replace `<backup_file_name>` with a dated name, such as `pre-home-content-model-2026-11-28`. Move the file out of `/tmp` afterwards.
-- **1.2** The user, in WordPress admin → Plugins, checks that ACF (6.1 or later), WPGraphQL and WPGraphQL for ACF are active.
-
-**Phase 2: Import**
-
-- **2.1** The user, in WordPress admin → ACF → Tools → Import, imports `cms/acf-json/e4-acf-post-types.json`. "Services" and "Approach Steps" appear in the admin menu.
-- **2.2** The user reloads the admin page, so WordPress registers the new post types.
-- **2.3** The user imports `cms/acf-json/e4-acf-field-groups.json` the same way. ACF → Field Groups lists the three groups, each with "Show in GraphQL" on.
-
-**Phase 3: The Home page**
-
-- **3.1** The user, in WordPress admin → Pages, creates and publishes a page titled "Home" with the slug `home` (if it doesn't exist).
-- **3.2** The user, in WordPress admin → Settings → Reading, sets "Your homepage displays" to "A static page" with Homepage = Home. This is a site setting change.
-- **3.3** The user opens the Home page in the editor and checks that the "Home Page Fields" box appears.
-
-If someone later changes the front page setting, the box disappears from the editor. The values stay saved.
-
-**Phase 4: Check**
-
-- **4.1** The user or Claude, in Git Bash on the PC, runs the query below. The answer has `data` and no `errors`. Before task 3.3 the values are `null` and the lists are empty. The `id` in the answer is the `HOME_PAGE_ID` value.
-
-   ```bash
-   curl -sS -X POST https://api.e4digitalsolutions.com/graphql -H 'Content-Type: application/json' --data '{"query":"query CheckHomeContentModel { pages(first: 1, where: {name: \"home\"}) { nodes { id databaseId isFrontPage homePageFields { eyebrow headline paragraph servicesSectionTitle approachSectionTitle } } } services(first: 5) { nodes { id title serviceFields { numberLabel description chessPiece serviceOrder serviceStatus } } } approachSteps(first: 5) { nodes { id title approachStepFields { stepNumber description approachStepStatus } } } }"}'
-   ```
-
-   `Cannot query field ...` means a group isn't attached to its type. If that happens, set the group's `graphql_types` to `["Page"]`, `["Service"]` or `["ApproachStep"]` and import again: a non-empty list takes priority over the location rules.
+The answer has `data` and no `errors`. `Cannot query field ...` means a field group isn't attached to its GraphQL type. The `id` of the page is the `HOME_PAGE_ID` value, `cG9zdDoyNQ==`.
 
 ## 8. Sources
 
-The JSON keys were checked against the plugin source: WPGraphQL for ACF (`src/Admin/Settings.php`, `src/AcfGraphQLFieldType.php`, `src/Admin/PostTypeRegistration.php`, `src/Registry.php`, `src/LocationRules/LocationRules.php`, `src/FieldType/Select.php`), WPGraphQL (`src/Model/Post.php`) and ACF (`includes/post-types/class-acf-post-type.php`, `includes/admin/tools/class-acf-admin-tool-import.php`).
+The settings were checked against the plugin source installed on the CMS: WPGraphQL for ACF 3.3.0 (`src/Admin/Settings.php`, `src/AcfGraphQLFieldType.php`, `src/Registry.php`, `src/LocationRules/LocationRules.php`, `src/FieldType/Select.php`), WPGraphQL (`src/Model/Post.php`) and ACF 6.8.12 (`includes/local-fields.php`, `includes/post-types/class-acf-post-type.php`).

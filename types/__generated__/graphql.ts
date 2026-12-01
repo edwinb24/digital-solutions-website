@@ -8516,7 +8516,7 @@ export type ServiceFields = AcfFieldGroup & AcfFieldGroupFields & ServiceFields_
   fieldGroupName?: Maybe<Scalars['String']['output']>;
   /** Label shown above the service title */
   numberLabel?: Maybe<Scalars['String']['output']>;
-  /** Ascending sort position of the service */
+  /** Ascending sort position of the service, from 1 */
   serviceOrder?: Maybe<Scalars['Float']['output']>;
   /** Display status of the service */
   serviceStatus?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
@@ -8532,7 +8532,7 @@ export type ServiceFields_Fields = {
   fieldGroupName?: Maybe<Scalars['String']['output']>;
   /** Label shown above the service title */
   numberLabel?: Maybe<Scalars['String']['output']>;
-  /** Ascending sort position of the service */
+  /** Ascending sort position of the service, from 1 */
   serviceOrder?: Maybe<Scalars['Float']['output']>;
   /** Display status of the service */
   serviceStatus?: Maybe<Array<Maybe<Scalars['String']['output']>>>;

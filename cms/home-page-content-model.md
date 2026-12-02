@@ -45,7 +45,7 @@ ACF field names (the meta keys) are the same as the GraphQL names. Each group se
 | Description | `description` | textarea | yes | plain text |
 | Chess Piece | `chessPiece` | select | yes | `bishop`, `king`, `knight`, `pawn`, `queen`, `rook` (the `CHESS_PIECE` enum) |
 | Service Order | `serviceOrder` | number | yes | whole number from 1, sorted ascending |
-| Service Status | `serviceStatus` | select | yes | `published`, `draft`, `hidden` (default `draft`) |
+| Service Status | `serviceStatus` | radio | yes | `published`, `draft`, `hidden` (default `draft`) |
 
 **Approach Step Fields**: `approachStepFields`, location "Post Type is approach_step", GraphQL type `ApproachStep`.
 
@@ -53,18 +53,20 @@ ACF field names (the meta keys) are the same as the GraphQL names. Each group se
 |---|---|---|---|---|
 | Step Number | `stepNumber` | number | yes | whole number from 1; the shown number and the sort order |
 | Description | `description` | textarea | yes | plain text |
-| Approach Step Status | `approachStepStatus` | select | yes | `published`, `draft`, `hidden` (default `draft`) |
+| Approach Step Status | `approachStepStatus` | radio | yes | `published`, `draft`, `hidden` (default `draft`) |
 
 Decisions:
 
 - **`stepNumber` is also the order.** The shown number is the step's position, so a second order field could drift from it. Services need `serviceOrder` because `numberLabel` is free text.
 - **Textarea, not WYSIWYG.** The copy is plain text. A textarea returns the raw string, which React escapes, so no HTML goes through `parseCmsHtml`.
+- **Status as radio buttons** (user, 2026-12-01). The editor sees all three choices at once. The saved values didn't change, because a single select and a radio both store a plain string.
 - **The page sorts in code.** WPGraphQL can't sort by an ACF field without custom code, and the rules avoid `meta_query`. The lists hold at most 20 items.
 
 GraphQL details the front end must handle (task 3.5):
 
 - A **number** field comes back as `Float`: `stepNumber: String(approachStepFields?.stepNumber ?? '')`.
-- A **select** field comes back as a list (`["rook"]`): read `[0]`, then cast with a fallback, for example `(serviceFields?.serviceStatus?.[0] as SERVICE_STATUS) || SERVICE_STATUS.hidden`.
+- A **select** field (`chessPiece`) comes back as a list (`["rook"]`): read `[0]`, then cast with a fallback. A missing or unknown piece hides the icon (user, 2026-12-01).
+- A **radio** field (`serviceStatus`, `approachStepStatus`) comes back as a `String`: cast it with a fallback, for example `(serviceFields?.serviceStatus as SERVICE_STATUS) || SERVICE_STATUS.hidden`. Until the release that turned the status fields into radio fields, the live schema still returned a list, so the front end reads both shapes until then (`migration-rules.md` section 3).
 - Only items whose status is `published` are shown.
 
 ## 4. Front-end additions (task 3.5)

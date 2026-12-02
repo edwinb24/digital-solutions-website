@@ -151,10 +151,21 @@ export const getHomePageContent: TypedDocumentNode<
 
 ## 6. Migration impact
 
-- **Expand only.** It adds two post types and three field groups and removes nothing. The live site doesn't read the CMS yet, so nothing can break.
+- **First version: expand only.** It added two post types and three field groups and removed nothing. The live site didn't read the CMS yet, so nothing could break.
 - **Order:** the model (section 7), then the front end (3.4 and 3.5), then the content (3.3), then delete the content constants once nothing imports them.
 - **Rollback:** before content exists, remove the definitions from the plugin and release. After that, deleting needs the user's explicit approval, or restore a database backup.
-- **No staging CMS.** The change is expand-only, and the deploy workflow restores the previous plugin when the check query fails.
+- **No staging CMS.** The first version was expand-only, and the deploy workflow restores the previous plugin when the check query fails.
+
+**Migration: status fields from select to radio (2026-12-01)**
+
+`serviceStatus` and `approachStepStatus` change from ACF select to ACF radio. Their GraphQL type changes from `[String]` to `String`, so this is a field type change (`migration-rules.md` section 1). The keys, names, choices and default stay the same.
+
+1. **Front end first (task 3.5):** the home page reads both shapes, a list (take the first item) and a plain string. It is released before or together with the plugin change, so a build made against either schema works.
+2. **Plugin release:** `deploy-cms.yml` copies the radio version. No data changes: the old select had `multiple` set to 0, so ACF saved each value as a plain string, which is what a radio reads.
+3. **Contract:** after the release, `yarn codegen` types both fields as `String`. The front end may then drop the list branch in a later task.
+
+- **Rollback:** restore the previous plugin (re-run the earlier **Deploy the CMS content model** run, or revert and release). The select and `[String]` come back. The saved values need no change.
+- **Verify:** run `cms/check-content-model.graphql`. `serviceStatus` and `approachStepStatus` must return a string such as `"published"`, not a list. `yarn codegen` must type them as `String`.
 
 ## 7. History and check
 
@@ -171,4 +182,4 @@ The answer has `data` and no `errors`. `Cannot query field ...` means a field gr
 
 ## 8. Sources
 
-The settings were checked against the plugin source installed on the CMS: WPGraphQL for ACF 3.3.0 (`src/Admin/Settings.php`, `src/AcfGraphQLFieldType.php`, `src/Registry.php`, `src/LocationRules/LocationRules.php`, `src/FieldType/Select.php`), WPGraphQL (`src/Model/Post.php`) and ACF 6.8.12 (`includes/local-fields.php`, `includes/post-types/class-acf-post-type.php`).
+The settings were checked against the plugin source installed on the CMS: WPGraphQL for ACF 3.3.0 (`src/Admin/Settings.php`, `src/AcfGraphQLFieldType.php`, `src/Registry.php`, `src/LocationRules/LocationRules.php`, `src/FieldType/Select.php`, `src/FieldType/Radio.php`), WPGraphQL (`src/Model/Post.php`) and ACF 6.8.12 (`includes/local-fields.php`, `includes/post-types/class-acf-post-type.php`).

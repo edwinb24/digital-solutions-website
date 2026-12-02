@@ -121,6 +121,10 @@ export const HOME_BANNER: TypeHomeBanner = {
         'We fix vibe-coded projects, build new applications the right way, and advise on performance, interface and security.',
 }
 
+export const EMPTY_SERVICES_MESSAGE = 'Our services are coming soon.'
+
+export const EMPTY_APPROACH_STEPS_MESSAGE = 'Our approach is coming soon.'
+
 export const SERVICES_SECTION_TITLE = 'Services'
 
 export const SERVICE_ENTRIES: Array<TypeServiceEntry> = [

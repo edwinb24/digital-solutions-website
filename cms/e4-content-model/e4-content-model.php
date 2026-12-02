@@ -39,6 +39,10 @@ const STATUS_CHOICES = [
     'hidden' => 'Hidden',
 ];
 
+const REVALIDATION_URL = 'https://e4digitalsolutions.com/api/revalidate';
+
+const REVALIDATION_POST_TYPES = ['page', 'service', 'approach_step'];
+
 const TITLE_PLACEHOLDERS = [
     'service' => 'Service name',
     'approach_step' => 'Step name',
@@ -391,8 +395,58 @@ function flushRewriteRulesOnActivation(): void {
     flush_rewrite_rules();
 }
 
+// Asks the site to refresh its cached content after a content post changes
+function sendRevalidationRequest(\WP_Post $post): void {
+    if (!in_array($post->post_type, REVALIDATION_POST_TYPES, true)) return;
+    if (wp_is_post_revision($post) || wp_is_post_autosave($post)) return;
+    if (!defined('E4_REVALIDATION_SECRET') || !E4_REVALIDATION_SECRET) return;
+
+    wp_remote_post(REVALIDATION_URL, [
+        'blocking' => false,
+        'timeout' => 5,
+        'headers' => ['x-revalidation-secret' => E4_REVALIDATION_SECRET],
+    ]);
+}
+
+// Refreshes the site after a post and its fields are saved
+function refreshSiteAfterPostSaved(int $postId, \WP_Post $post): void {
+    sendRevalidationRequest($post);
+}
+
+// Refreshes the site after a post is moved to the trash or restored from it
+function refreshSiteAfterPostStatusChanged(int $postId): void {
+    $post = get_post($postId);
+
+    if ($post instanceof \WP_Post) sendRevalidationRequest($post);
+}
+
+// Refreshes the site after a post is deleted for good
+function refreshSiteAfterPostDeleted(int $postId, \WP_Post $post): void {
+    sendRevalidationRequest($post);
+}
+
 add_action('init', __NAMESPACE__ . '\registerPostTypes');
 add_action('acf/include_fields', __NAMESPACE__ . '\registerFieldGroups');
+add_action(
+    'wp_after_insert_post',
+    __NAMESPACE__ . 'efreshSiteAfterPostSaved',
+    10,
+    2,
+);
+add_action(
+    'trashed_post',
+    __NAMESPACE__ . 'efreshSiteAfterPostStatusChanged',
+);
+add_action(
+    'untrashed_post',
+    __NAMESPACE__ . 'efreshSiteAfterPostStatusChanged',
+);
+add_action(
+    'deleted_post',
+    __NAMESPACE__ . 'efreshSiteAfterPostDeleted',
+    10,
+    2,
+);
 add_filter(
     'enter_title_here',
     __NAMESPACE__ . '\replaceTitlePlaceholder',

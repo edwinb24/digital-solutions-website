@@ -41,6 +41,8 @@ export const HOME_PAGE_LIST_LIMIT = 20
 
 export const HOME_PAGE_CACHE_TAG = 'home-page'
 
+export const REVALIDATION_SECRET_HEADER = 'x-revalidation-secret'
+
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
 export const HEADER_LOGO_TEXT = 'E4 Digital'

@@ -1,5 +1,5 @@
-import type {TypeApproachStep} from '@/app/SharedTypes'
 import sharedClasses from '@/app/sharedStyles.module.css'
+import type {TypeApproachStep} from '@/app/SharedTypes'
 import {EMPTY_APPROACH_STEPS_MESSAGE} from '@/app/utils/constants'
 import ApproachStepEntry from './approach_step_entry/ApproachStepEntry'
 import classes from './ApproachSection.module.css'

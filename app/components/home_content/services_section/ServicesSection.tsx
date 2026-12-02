@@ -1,5 +1,5 @@
-import type {TypeServiceEntry} from '@/app/SharedTypes'
 import sharedClasses from '@/app/sharedStyles.module.css'
+import type {TypeServiceEntry} from '@/app/SharedTypes'
 import {EMPTY_SERVICES_MESSAGE} from '@/app/utils/constants'
 import ServiceEntry from './service_entry/ServiceEntry'
 import classes from './ServicesSection.module.css'

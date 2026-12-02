@@ -327,12 +327,18 @@ The plugin sends nothing while `E4_REVALIDATION_SECRET` is missing from `wp-conf
    ```
 
    Keep the output in your password manager. Steps 1.2 and 1.3 use it as `<revalidation_secret>`.
-- **1.2** You, on the E4 server as your own user, add the secret to the server environment file.
+- **1.2** You, on the E4 server as your own user, add the secret to the server environment file. Use an editor, so the secret doesn't go into the shell history.
 
    **Run in the E4 server's shell, as your own user.**
 
    ```bash
-   echo 'REVALIDATION_SECRET=<revalidation_secret>' >> /opt/digital-solutions-website/.env
+   nano /opt/digital-solutions-website/.env
+   ```
+
+   Add this line at the end of the file, then save with Ctrl+O and close with Ctrl+X:
+
+   ```ini
+   REVALIDATION_SECRET=<revalidation_secret>
    ```
 
    Make sure to replace `<revalidation_secret>` with the secret from step 1.1.

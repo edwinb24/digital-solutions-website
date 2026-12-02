@@ -399,6 +399,7 @@ function flushRewriteRulesOnActivation(): void {
 function sendRevalidationRequest(\WP_Post $post): void {
     if (!in_array($post->post_type, REVALIDATION_POST_TYPES, true)) return;
     if (wp_is_post_revision($post) || wp_is_post_autosave($post)) return;
+    if ($post->post_status === 'auto-draft') return;
     if (!defined('E4_REVALIDATION_SECRET') || !E4_REVALIDATION_SECRET) return;
 
     wp_remote_post(REVALIDATION_URL, [
@@ -429,21 +430,21 @@ add_action('init', __NAMESPACE__ . '\registerPostTypes');
 add_action('acf/include_fields', __NAMESPACE__ . '\registerFieldGroups');
 add_action(
     'wp_after_insert_post',
-    __NAMESPACE__ . 'efreshSiteAfterPostSaved',
+    __NAMESPACE__ . '\refreshSiteAfterPostSaved',
     10,
     2,
 );
 add_action(
     'trashed_post',
-    __NAMESPACE__ . 'efreshSiteAfterPostStatusChanged',
+    __NAMESPACE__ . '\refreshSiteAfterPostStatusChanged',
 );
 add_action(
     'untrashed_post',
-    __NAMESPACE__ . 'efreshSiteAfterPostStatusChanged',
+    __NAMESPACE__ . '\refreshSiteAfterPostStatusChanged',
 );
 add_action(
     'deleted_post',
-    __NAMESPACE__ . 'efreshSiteAfterPostDeleted',
+    __NAMESPACE__ . '\refreshSiteAfterPostDeleted',
     10,
     2,
 );

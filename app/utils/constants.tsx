@@ -27,7 +27,25 @@ export enum PIECE_COLOR {
     'muted' = 'muted',
 }
 
+export enum SERVICE_STATUS {
+    'draft' = 'draft',
+    'hidden' = 'hidden',
+    'published' = 'published',
+}
+
+export enum APPROACH_STEP_STATUS {
+    'draft' = 'draft',
+    'hidden' = 'hidden',
+    'published' = 'published',
+}
+
 export const SERVER_URL = 'https://api.e4digitalsolutions.com/graphql'
+
+export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
+
+export const HOME_PAGE_LIST_LIMIT = 20
+
+export const HOME_PAGE_CACHE_TAG = 'home-page'
 
 export const COMPANY_NAME = 'E4 Digital Solutions'
 

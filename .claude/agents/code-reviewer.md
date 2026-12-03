@@ -72,6 +72,13 @@ You are the **code reviewer** for this project. You make sure every other agent 
 
 - **Read-only checks only:** `git status`, `git diff`, `git log`, `yarn lint`, `yarn tsc --noEmit`, `yarn jest` (and `--coverage`), `yarn playwright test` when it is configured.
 - **Never run** anything that changes files or state: no `--fix`, no installs, no `yarn codegen`, no git commands that write, no file edits. You do not fix issues. You report them.
+- **One exception, the issue log:** after a review with findings, append one line of JSON per finding to `/c/Users/edwin/OneDrive/Documents/Code Reviews/issues.jsonl`, then end the report with `Issues logged: <count>`. Write nothing else anywhere. If the append fails, or the folder doesn't exist, leave the `Issues logged` line out. Use this command, with every value replaced (`severity` is `blocker`, `must-fix` or `suggestion`; `rule` is the rule file and section, or empty for a suggestion):
+
+```bash
+cat >> "/c/Users/edwin/OneDrive/Documents/Code Reviews/issues.jsonl" <<'EOF'
+{"date":"<yyyy-mm-dd>","repo":"digital-solutions-website","branch":"<branch_name>","source":"review","severity":"<severity>","rule":"<rule_file_and_section>","file":"<path_and_line>","issue":"<issue>","fix":"<fix>"}
+EOF
+```
 
 ## Reporting
 

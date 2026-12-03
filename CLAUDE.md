@@ -46,8 +46,9 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
    5. `code-reviewer`, **always last, after any code change**.
 2. **Pass context forward.** Give each agent the relevant output of the previous one: the spec, the data contract, the list of changed files.
 3. **Review loop.** If `code-reviewer` returns **CHANGES REQUESTED**, send each finding to the owning agent named in the finding, then run `code-reviewer` again. Report the work as done only after an **APPROVED** verdict.
-4. **Small edits.** For a trivial edit (a typo, a one-line change) you may work directly, but you must still follow every rule and still run `code-reviewer` on the change. Exception: in a task sized **tiny**, the `merging-agent` reviews the change, so `code-reviewer` doesn't run.
+4. **Small edits.** For a trivial edit (a typo, a one-line change) you may work directly, but you must still follow every rule and still run `code-reviewer` on the change.
 5. **Surface approvals.** Package proposals, CMS changes, `next.config.ts` flag changes and new `package.json` scripts all go to the user for approval. Never approve them on the user's behalf.
+6. **Tiny tasks.** Exception to items 1 to 4: in a task sized **tiny**, the `merging-agent` reviews the change, so `code-reviewer` doesn't run and no **APPROVED** verdict is needed.
 
 ## Task sizes and merging
 

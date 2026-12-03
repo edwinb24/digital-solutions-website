@@ -1,10 +1,4 @@
-import type {
-    TypeApproachStep,
-    TypeChessBoardPiece,
-    TypeHomeBanner,
-    TypePageLink,
-    TypeServiceEntry,
-} from '@/app/SharedTypes'
+import type {TypeChessBoardPiece, TypePageLink} from '@/app/SharedTypes'
 import type {ReactElement} from 'react'
 import BishopIcon from './icons/bishopIcon'
 import KingIcon from './icons/kingIcon'
@@ -27,7 +21,27 @@ export enum PIECE_COLOR {
     'muted' = 'muted',
 }
 
+export enum SERVICE_STATUS {
+    'draft' = 'draft',
+    'hidden' = 'hidden',
+    'published' = 'published',
+}
+
+export enum APPROACH_STEP_STATUS {
+    'draft' = 'draft',
+    'hidden' = 'hidden',
+    'published' = 'published',
+}
+
 export const SERVER_URL = 'https://api.e4digitalsolutions.com/graphql'
+
+export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
+
+export const HOME_PAGE_LIST_LIMIT = 20
+
+export const HOME_PAGE_CACHE_TAG = 'home-page'
+
+export const REVALIDATION_SECRET_HEADER = 'x-revalidation-secret'
 
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
@@ -96,70 +110,9 @@ export const OPEN_NAVIGATION_MENU_LABEL = 'Open menu'
 
 export const CLOSE_NAVIGATION_MENU_LABEL = 'Close menu'
 
-export const HOME_BANNER: TypeHomeBanner = {
-    eyebrow: 'Secure · Efficient · Built to last',
-    headline: 'Think three moves ahead of your code.',
-    paragraph:
-        'We fix vibe-coded projects, build new applications the right way, and advise on performance, interface and security.',
-}
+export const EMPTY_SERVICES_MESSAGE = 'Our services are coming soon.'
 
-export const SERVICES_SECTION_TITLE = 'Services'
-
-export const SERVICE_ENTRIES: Array<TypeServiceEntry> = [
-    {
-        id: 'ai-integration',
-        numberLabel: '01 — INTEGRATE',
-        title: 'AI Integration',
-        description:
-            'Connect your business seamlessly to the latest AI models, so your company can receive orders from them.',
-        chessPiece: CHESS_PIECE.rook,
-    },
-    {
-        id: 'code-doctors',
-        numberLabel: '02 — FIX',
-        title: 'Code Doctors',
-        description:
-            'Give us your codebase and let us improve it. We look into the code, correct bugs, refactor, and make it more efficient overall.',
-        chessPiece: CHESS_PIECE.knight,
-    },
-    {
-        id: 'ai-solutions',
-        numberLabel: '03 — GROW',
-        title: 'AI Solutions',
-        description:
-            'Expand and grow your business with custom solutions built around your operations, such as an AI chat bot, call automation and business finance management.',
-        chessPiece: CHESS_PIECE.bishop,
-    },
-]
-
-export const APPROACH_SECTION_TITLE = 'Our approach: study the board first.'
-
-export const APPROACH_STEPS: Array<TypeApproachStep> = [
-    {
-        id: 'assess',
-        stepNumber: '1',
-        title: 'Assess',
-        description: 'We read your code and learn how your business runs.',
-    },
-    {
-        id: 'plan',
-        stepNumber: '2',
-        title: 'Plan',
-        description: 'A prioritized plan, with risks and costs stated plainly.',
-    },
-    {
-        id: 'build',
-        stepNumber: '3',
-        title: 'Build',
-        description: 'Secure, tested changes in small, reviewable steps.',
-    },
-    {
-        id: 'hand-over',
-        stepNumber: '4',
-        title: 'Hand over',
-        description: 'Documentation and a codebase your team can own.',
-    },
-]
+export const EMPTY_APPROACH_STEPS_MESSAGE = 'Our approach is coming soon.'
 
 export const CHESS_PIECE_ICONS = new Map<CHESS_PIECE, ReactElement>([
     [CHESS_PIECE.bishop, <BishopIcon key={`${CHESS_PIECE.bishop}`} />],

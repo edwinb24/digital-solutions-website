@@ -9,14 +9,18 @@ export default function ServiceEntry({
     description,
     chessPiece,
 }: TypeServiceEntry) {
+    const chessPieceIcon = chessPiece ? (
+        <span className={classes.serviceEntryIcon}>
+            {CHESS_PIECE_ICONS.get(chessPiece)}
+        </span>
+    ) : null
+
     return (
         <li className={classes.serviceEntry}>
             <p className={classes.serviceEntryNumberLabel}>{numberLabel}</p>
             <h3 className={classes.serviceEntryTitle}>{title}</h3>
             <p className={classes.serviceEntryDescription}>{description}</p>
-            <span className={classes.serviceEntryIcon}>
-                {CHESS_PIECE_ICONS.get(chessPiece)}
-            </span>
+            {chessPieceIcon}
         </li>
     )
 }

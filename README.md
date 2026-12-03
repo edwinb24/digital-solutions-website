@@ -32,8 +32,9 @@ Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-we
 |---|---|---|
 | `CODEGEN_CMS_USER_NAME` | `.env.local` only | `yarn codegen` |
 | `CODEGEN_CMS_APPLICATION_PASSWORD` | `.env.local` only | `yarn codegen` |
+| `REVALIDATION_SECRET` | `/opt/digital-solutions-website/.env` on the server, and optionally `.env.local` for local tests | `app/api/revalidate/route.ts` |
 
-The app itself needs no variables yet. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
+The app needs only `REVALIDATION_SECRET`, and only for the refresh webhook. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
 
 ## GraphQL types
 
@@ -310,6 +311,46 @@ The post types and field groups that were imported in WordPress have the same na
 - **3.2** You, in WordPress admin → **ACF → Post Types**, move **Services** and **Approach Steps** to the trash, then delete them permanently from the trash view.
 - **3.3** You, in WordPress admin → **ACF → Field Groups**, do the same for **Home Page Fields**, **Service Fields** and **Approach Step Fields**.
 - **3.4** Claude, on the developer's PC, runs the check query again. It must pass. The posts and saved values stay, because they are linked to the post type slugs, field keys and field names, which the plugin keeps.
+
+### Refresh on content changes
+
+The plugin calls the site's webhook, `https://e4digitalsolutions.com/api/revalidate`, after a `page`, `service` or `approach_step` is saved, trashed, restored or deleted. The route handler `app/api/revalidate/route.ts` checks the secret header `x-revalidation-secret` and marks the cached home page content as stale. The next visits get fresh content. Without the webhook, the hourly `cacheLife` still refreshes the page.
+
+The plugin sends nothing while `E4_REVALIDATION_SECRET` is missing from `wp-config.php`. The route returns 401 while `REVALIDATION_SECRET` is missing from the server.
+
+**One-time setup**
+
+- **1.1** You, on your PC, generate one secret.
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+   Keep the output in your password manager. Steps 1.2 and 1.3 use it as `<revalidation_secret>`.
+- **1.2** You, on the E4 server as your own user, add the secret to the server environment file. Use an editor, so the secret doesn't go into the shell history.
+
+   **Run in the E4 server's shell, as your own user.**
+
+   ```bash
+   nano /opt/digital-solutions-website/.env
+   ```
+
+   Add this line at the end of the file, then save with Ctrl+O and close with Ctrl+X:
+
+   ```ini
+   REVALIDATION_SECRET=<revalidation_secret>
+   ```
+
+   Make sure to replace `<revalidation_secret>` with the secret from step 1.1.
+- **1.3** You, on the E4 server as your own user, add the same secret to `wp-config.php`, above the line `/* That's all, stop editing! Happy publishing. */`:
+
+   ```php
+   define( 'E4_REVALIDATION_SECRET', '<revalidation_secret>' );
+   ```
+
+   Make sure to replace `<revalidation_secret>` with the secret from step 1.1. This is a server edit that you do, because Claude never reads or changes `wp-config.php`.
+- **1.4** You, on the E4 server, make the container read the new value. It does this when the next deploy recreates it. To do it sooner, recreate the container with the `docker run` command from [Deploy manually](#deploy-manually-without-github-actions).
+- **1.5** You, in WordPress admin, edit a service and save it. Reload the live home page after a few seconds. The change must show.
 
 ### Roll back the plugin
 

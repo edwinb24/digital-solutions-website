@@ -64,42 +64,42 @@ yarn codegen
 
 The app runs in a Docker container on an Ubuntu server, behind an Apache reverse proxy that handles HTTPS. The container listens on `127.0.0.1:3000` only. Images are stored in GitHub Container Registry (GHCR) as `ghcr.io/edwinb24/digital-solutions-website`, tagged with the short commit SHA and `latest`. The package is public, like this repository, so the server pulls it without a login. The image contains only the committed `.next/standalone` folder, never a `.env` file.
 
-The live version is the `prod` branch. Work is merged into `main` through pull requests, and merging into `main` never deploys. A release is a pull request from `main` into `prod`.
+The live version is the `prod` branch. Work is merged into `main` through pull requests, and merging into `main` never deploys. A release is a pull request from a release branch (`main` plus a new build) into `prod`.
 
 ### Release a new version
 
 Task pull requests into `main` carry source changes only. A release builds the app **once**, from the latest `main`, so the build always matches the code being released.
 
-Run steps 1 to 4 on your computer, in Git Bash, in the project root.
+Run steps 1 to 5 on your computer, in Git Bash, in the project root.
 
-1. Start a build branch from the latest `main`:
+1. Start a release branch from the latest `main`, and merge `prod` into it so that the release pull request has no conflict:
    ```bash
-   git checkout main && git pull --ff-only origin main && git checkout -b release/build-<release_date>
+   git fetch origin && git checkout -b release/<release_date> --no-track origin/main && git merge --no-edit origin/prod
+   git diff --quiet origin/main HEAD -- ':/' ':(top,exclude).next/standalone' && echo CLEAN
    ```
-   Make sure to replace `<release_date>` with today's date, for example `2026-11-28`.
+   Make sure to replace `<release_date>` with today's date, for example `2026-12-03`. The last command must print `CLEAN`. If it doesn't, or the merge has a conflict, `prod` has a change that `main` doesn't have: put that change into `main` with a task pull request first, then start again.
 2. Build the standalone app:
    ```bash
    yarn build:standalone
    ```
 3. Test the build: start `node server.js` from `.next/standalone`, then run `yarn test:e2e` (it reuses the server on port 3000). Stop the server, then delete `.next/standalone/.next/server/route-cache/` if the run created it.
-4. Commit **only the `.next/standalone` folder**, push the branch and open a pull request into `main`:
+4. Commit **only the `.next/standalone` folder** and push the branch:
    ```bash
    git add -A .next/standalone
    git commit -m "Standalone build for the <release_date> release"
-   git push -u origin release/build-<release_date>
+   git push -u origin release/<release_date>
    ```
-   Make sure to replace `<release_date>` with the same date as in step 1. `-A` also stages the build files that the new build deleted.
+   Make sure to replace `<release_date>` with the same date as in step 1. `-A` also stages the build files that the new build deleted. The build goes into `prod` only, so `main` keeps an older `.next/standalone`.
 
-   > **CAUTION:** The image is made from the committed `.next/standalone` folder. Without a new build, the previous build goes to production again.
+   > **CAUTION:** The deploy uses the committed `.next/standalone` folder as it is. Without a new build, the old build goes to production again.
 
-5. Merge the build pull request into `main`. If another pull request was merged into `main` after step 1, the build is out of date: start again at step 1.
-6. Open a release pull request from `main` into `prod`. On GitHub, go to **Pull requests → New pull request**, set **base** to `prod` and **compare** to `main`. Or run:
+5. Open the release pull request from the release branch into `prod`:
    ```bash
-   gh pr create --base prod --head main --title "Release <release_date>" --body "Release main to prod"
+   gh pr create --base prod --head release/<release_date> --title "Release <release_date>" --body "Release main to prod"
    ```
-   Make sure to replace `<release_date>` with today's date, for example `2026-11-28`.
-7. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
-8. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
+   Make sure to replace `<release_date>` with the same date as in step 1. On GitHub, the comparison `main...release/<release_date>` must show only `.next/standalone`.
+6. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
+7. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
 
 The workflow runs only when `.next/standalone/**`, `Dockerfile`, `.dockerignore` or `.github/workflows/deploy.yml` change, so a change to only `README.md` doesn't deploy. A release that changes the CMS plugin also starts **Deploy the CMS content model** (see [CMS content model](#cms-content-model)). To run it again without a new commit, use **Run workflow** on the same page and choose `prod`. A run started from any other branch skips the deploy job.
 
@@ -124,7 +124,7 @@ Use this only when GitHub Actions isn't available. You build and push the image 
 Run these in Git Bash, in the project root.
 
 1. Start Docker Desktop and wait until it shows **Engine running**.
-2. Do steps 1 to 4 of [Release a new version](#release-a-new-version), so that `prod` holds what you deploy. If GitHub Actions comes back later, it deploys the same commit again, which is harmless. Then check out the latest `prod`:
+2. Do steps 1 to 6 of [Release a new version](#release-a-new-version), so that `prod` holds what you deploy. If GitHub Actions comes back later, it deploys the same commit again, which is harmless. Then check out the latest `prod`:
    ```bash
    git checkout prod
    git pull --ff-only origin prod
@@ -259,7 +259,7 @@ The CMS's post types and ACF field groups are code: the WordPress plugin in [`cm
 ### How a change reaches the CMS
 
 1. A task pull request changes the plugin and [`cms/check-content-model.graphql`](cms/check-content-model.graphql), and is merged into `main` like any other change.
-2. A release (the pull request from `main` into `prod`) carries it to `prod`.
+2. A release (the release pull request into `prod`) carries it to `prod`.
 3. GitHub Actions runs **Deploy the CMS content model** (`.github/workflows/deploy-cms.yml`). It runs only when the plugin, the check query or the workflow changes, and separately from **Deploy to production**. It:
    - checks the plugin with `php -l` and stops if the plugin folder has a subfolder
    - checks that the server folder belongs to the deploy user, with the group `www-data` and mode `2750`
@@ -289,7 +289,7 @@ The change is live as soon as the run finishes. The plugin stays active, so no W
 
 **Phase 2: Release and activate**
 
-- **2.1** You, on GitHub, merge the release pull request from `main` into `prod`.
+- **2.1** You, on GitHub, merge the release pull request into `prod`.
 - **2.2** You or Claude, on GitHub, open **Actions → Deploy the CMS content model** and check that the run passes. On this first run the plugin isn't active yet, so the check query still tests the imported definitions. Step 2.4 is the real test of the plugin.
 - **2.3** You, in WordPress admin → **Plugins**, activate **E4 Content Model**. WordPress allows it only while ACF, WPGraphQL and WPGraphQL for ACF are active.
 - **2.4** Claude, on the developer's PC, runs the check query and `yarn codegen`. The description of `serviceOrder` must read "Ascending sort position of the service, from 1". Only the plugin has that text, so it shows that the plugin's definitions are live.

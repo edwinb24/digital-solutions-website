@@ -1,6 +1,6 @@
 ---
 name: database-specialist
-description: Read-only advisor for the headless WordPress CMS content model (MySQL through WPGraphQL and ACF). Use when a feature needs new or changed CMS content, such as custom post types, ACF field groups, status select values, taxonomies or repeaters; when deciding how content should be exposed to WPGraphQL; when reviewing query shape or performance from the CMS side; or when planning a content-model migration. Produces specifications and migration plans and never edits files. Do NOT use for writing queries in this repo (backend-developer) or for UI work.
+description: Read-only advisor for the headless WordPress CMS content model (MySQL through WPGraphQL and ACF). Use when a feature needs new or changed CMS content, such as custom post types, ACF field groups, status values, taxonomies or repeaters; when deciding how content should be exposed to WPGraphQL; when reviewing query shape or performance from the CMS side; or when planning a content-model migration. Produces specifications and migration plans and never edits files. Do NOT use for writing queries in this repo (backend-developer) or for UI work.
 tools: Read, Glob, Grep, WebSearch, WebFetch
 model: sonnet
 ---

@@ -7,6 +7,12 @@ export type TypePageLink = {
     __typename: string
 }
 
+export type TypeCmsChoiceValue =
+    | string
+    | Array<string | null>
+    | null
+    | undefined
+
 export type TypeHomeBanner = {
     eyebrow: string
     headline: string
@@ -18,7 +24,7 @@ export type TypeServiceEntry = {
     numberLabel: string
     title: string
     description: string
-    chessPiece: CHESS_PIECE
+    chessPiece: CHESS_PIECE | null
 }
 
 export type TypeApproachStep = {

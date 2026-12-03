@@ -54,7 +54,7 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
 Every change goes through a pull request into `main`, whatever its size (tiny, small, medium or large).
 
 - **Verified:** in small, medium and large tasks, the success criteria in Highground Manager are a checklist. `code-reviewer` ticks each line it confirmed, and the task is verified when every line is ticked.
-- **Merging:** leave the pull request open. Claude's `merging-agent` merges tiny and small tasks or asks for a human review, and the user merges the rest.
+- **Merging:** leave the pull request open. Claude's `merging-agent` merges tiny and small tasks or makes them medium, and the user merges the rest.
 
 ## Non-negotiables (details in `general-rules.md`)
 
@@ -68,7 +68,7 @@ Every change goes through a pull request into `main`, whatever its size (tiny, s
   - Before proposing a package, evaluate adoption, maintenance, reliability, security and compatibility.
   - Only propose packages with 10,000+ weekly downloads. If none qualifies, ask the user for suggestions.
 - **Protected files:** never hand-edit generated GraphQL files, `yarn.lock` or `.env*`.
-- **Builds:** the application is built locally as a Next.js standalone output with `yarn build:standalone`. Never run it (or any other production build) without explicit user approval first. This applies to you and to every subagent. Use `yarn lint` and `yarn tsc --noEmit` for verification instead.
+- **Builds:** the application is built locally as a Next.js standalone output with `yarn build:standalone`. Never run it (or any other production build) without explicit user approval first. A request for a release is that approval for the release's one build. This applies to you and to every subagent. Use `yarn lint` and `yarn tsc --noEmit` for verification instead.
 
 ## Commands
 
@@ -106,7 +106,7 @@ Make sure to replace `<application_name>` with your application name.
   ssh -o BatchMode=yes e4-claude "sudo -n /usr/bin/docker ps; sudo -n /usr/bin/docker logs --tail 200 digital-solutions-website"
   ```
 - Ask the user before any command that changes state: pulling or removing images, `docker rm`, `docker run`, restarts, editing files or installs. For these, give the user the command to run as their own account. Don't ask them to widen the read-only user's permissions.
-- For deploys and rollbacks, follow the "Deploying" section of `README.md`. Normal deploys run from `.github/workflows/deploy.yml` on a push to `prod` (a release pull request from `main`, merged with a merge commit) that changes `.next/standalone/**`, `Dockerfile`, `.dockerignore` or the workflow.
+- For deploys and rollbacks, follow the "Deploying" section of `README.md`. Normal deploys run from `.github/workflows/deploy.yml` on a push to `prod` (a release pull request, merged with a merge commit) that changes `.next/standalone/**`, `Dockerfile`, `.dockerignore` or the workflow.
 - To find out which version is live, look at the image tag in `docker ps --format '{{.Image}}'`. The tag is the short SHA of the deployed commit.
 - **CMS content model:** post types and ACF field groups are the plugin in `cms/e4-content-model/`. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it, and restores the previous plugin when the check query fails. Never change post types or field groups in WordPress admin. The rules are in `database-rules.md` section 6, and the process and one-time setup are in the "CMS content model" section of `README.md`.
 

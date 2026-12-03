@@ -49,6 +49,13 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
 4. **Small edits.** For a trivial edit (a typo, a one-line change) you may work directly, but you must still follow every rule and still run `code-reviewer` on the change.
 5. **Surface approvals.** Package proposals, CMS changes, `next.config.ts` flag changes and new `package.json` scripts all go to the user for approval. Never approve them on the user's behalf.
 
+## Task sizes and merging
+
+Every change goes through a pull request into `main`, whatever its size (tiny, small, medium or large).
+
+- **Verified:** in small, medium and large tasks, the success criteria in Highground Manager are a checklist. `code-reviewer` ticks each line it confirmed, and the task is verified when every line is ticked.
+- **Merging:** leave the pull request open. Claude's `merging-agent` merges tiny and small tasks or asks for a human review, and the user merges the rest.
+
 ## Non-negotiables (details in `general-rules.md`)
 
 - **Formatting:** 4 spaces, no semicolons, single quotes (JSX attributes too), `{noBracketSpacing}`, trailing commas, `x => ...`, 80 columns.

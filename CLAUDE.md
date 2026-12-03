@@ -46,8 +46,18 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
    5. `code-reviewer`, **always last, after any code change**.
 2. **Pass context forward.** Give each agent the relevant output of the previous one: the spec, the data contract, the list of changed files.
 3. **Review loop.** If `code-reviewer` returns **CHANGES REQUESTED**, send each finding to the owning agent named in the finding, then run `code-reviewer` again. Report the work as done only after an **APPROVED** verdict.
-4. **Small edits.** For a trivial edit (a typo, a one-line change) you may work directly, but you must still follow every rule and still run `code-reviewer` on the change.
+4. **Small edits.** For a trivial edit (a typo, a one-line change) you may work directly, but you must still follow every rule and still run `code-reviewer` on the change. Exception: in a task sized **tiny**, the `merging-agent` reviews the change, so `code-reviewer` doesn't run.
 5. **Surface approvals.** Package proposals, CMS changes, `next.config.ts` flag changes and new `package.json` scripts all go to the user for approval. Never approve them on the user's behalf.
+
+## Task sizes and merging
+
+Every change goes through a pull request into `main`, whatever its size. The steps are in the `task-development` skill of the Active Projects workspace (`../.claude/skills/task-development/`), and the sizes are in its `project-development` skill.
+
+- **Verified:** in small, medium and large tasks, the success criteria in Highground Manager are a checklist. The verifying agent (`code-reviewer`) ticks each line it confirmed, and the task is verified when every line is ticked.
+- **Tiny and small:** the `merging-agent` (Opus) merges the pull request, or asks for a human review.
+- **Medium and large:** the user reviews and merges the pull request. The user also merges every pull request into `prod`.
+- The agent that does the task, the verifying agent and the merging agent are always different agents.
+- Where the skill or the `merging-agent` isn't available (for example in a cloud session), the user merges.
 
 ## Non-negotiables (details in `general-rules.md`)
 

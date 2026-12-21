@@ -19,7 +19,7 @@ These extend `.claude/rules/general-rules.md`. Read that file first.
 
 This repository is the front end. The backend is a **headless WordPress CMS** that exposes its content through **WPGraphQL**, with ACF (Advanced Custom Fields) holding custom fields. It is not in this repository. In this repository, the backend layer is the server-side data layer of the Next.js app:
 
-- The Apollo clients in `app/components/lib/`.
+- The Apollo client in `app/components/lib/`.
 - GraphQL documents in `app/components/<feature>/graphql/` and Codegen (`codegen.ts`). See `api-rules.md`.
 - Data loading in `page.tsx` and `layout.tsx`.
 - Server actions in `app/components/<feature>/actions/` and route handlers in `app/api/`.
@@ -34,7 +34,6 @@ Changes to the CMS itself (post types, ACF fields, plugins, the database) are sp
 - **Pages and layouts load CMS data with `queryCms(query, variables)`.** It returns the typed `data`, and throws on a request error and on missing data, so the error page shows (as in Blackcat).
 - All CMS data loads on the server. The site has no client-side Apollo provider; adding one, for data that changes after a user interaction, needs the user's approval.
 - The endpoint URL is the `SERVER_URL` constant in `app/utils/constants.tsx`. Never repeat it anywhere else, except in `codegen.ts`, which can't import `constants.tsx` (`api-rules.md` section 3).
-- Turn `devtools` on only outside production.
 
 ## 3. Loading data in pages and layouts
 

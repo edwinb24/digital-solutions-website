@@ -43,7 +43,7 @@ Only these libraries may be used. Some are not installed yet.
 | `next` | Framework | |
 | `react`, `react-dom` | UI runtime | |
 | `@apollo/client` | GraphQL client, `gql`, `TypedDocumentNode` | |
-| `@apollo/client-integration-nextjs` | Apollo with the App Router (`registerApolloClient`, `ApolloNextAppProvider`) | |
+| `@apollo/client-integration-nextjs` | Apollo with the App Router (`registerApolloClient`) | |
 | `graphql` | GraphQL runtime | Required by Apollo |
 | `rxjs` | Apollo Client 4 peer dependency | Never import it directly |
 | `html-react-parser` | Renders HTML from the CMS | Only inside `app/utils/htmlHandler.ts`. Everything else calls `parseCmsHtml()`. See `backend/security-rules.md` |
@@ -225,7 +225,7 @@ e2e/<flow-name>.spec.ts             # Playwright tests
 ## 10. Error handling and logging
 
 - Guard first and return early. Check missing data before using it.
-- **CMS data in pages:** `queryCms` throws on a request error and on missing data. A page calls `notFound()` for a missing main entry and throws for missing required data, and the error page (`app/error.tsx`) shows. Optional values and lists use `|| ''` and `|| []` fallbacks (`backend-rules.md` section 3).
+- **CMS data in pages:** `queryCms` throws on a request error and on missing data. A page calls `notFound()` for a missing main entry and throws for missing required data, and the error page shows (the Next.js default until `app/error.tsx` exists). Optional values and lists use `|| ''` and `|| []` fallbacks (`backend-rules.md` section 3).
 - Wrap every `fetch` or other async call that can reject in `try/catch`. Narrow the caught value (`typeof e === 'string'`, `e instanceof Error`), show the user a message through state, and log it with `console.error(e)`.
 - **No `finally` blocks when avoidable.** Put the code that would go in `finally` directly after the `try/catch`. Use `finally` only when the `try` or `catch` returns or rethrows, so code placed after the block would not run.
 

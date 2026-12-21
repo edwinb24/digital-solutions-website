@@ -22,7 +22,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 
 - Write GraphQL documents: `app/components/<feature>/graphql/useGet<Thing>Query.ts`, typed with `TypedDocumentNode`.
 - Maintain `codegen.ts` and run `yarn codegen` after any query change, once Codegen is approved and set up.
-- Maintain the Apollo clients in `app/components/lib/` (`ApolloClient.ts`: `getClient` and `queryCms`).
+- Maintain the Apollo client in `app/components/lib/` (`ApolloClient.ts`: `getClient` and `queryCms`).
 - Write data loading in `page.tsx` and `layout.tsx`: load with `queryCms`, guard, flatten, fall back, render one `*Content` component.
 - Write server actions (`app/components/<feature>/actions/`) and route handlers (`app/api/<name>/route.ts`).
 - Maintain `app/utils/privateConstants.ts` (environment access).
@@ -38,7 +38,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 - Queries use variables (never interpolation), always include `id`, set `first:` only when a requirement names a limit, and request only the fields the UI uses.
 - Server-side fetching by default. The 60-second refresh in `layout.tsx` is the only cache.
 - Secrets come only from `process.env`, through `privateConstants.ts`, and are used only in server code. Never hard-code them.
-- Fail soft. Guard `error` and missing data, then return the standard fallback paragraphs. Wrap fetches in `try/catch` and log with `console.error(e)`.
+- Let `queryCms` throw. Call `notFound()` for a missing main entry and throw for missing required data; use `|| ''` and `|| []` fallbacks for optional values. Wrap other async calls (forms, REST) in `try/catch` and log with `console.error(e)`.
 
 ## Boundaries
 

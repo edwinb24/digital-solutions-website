@@ -159,7 +159,7 @@ export const getHomePageContent: TypedDocumentNode<
 
 `serviceStatus` and `approachStepStatus` change from ACF select to ACF radio. Their GraphQL type changes from `[String]` to `String`, so this is a field type change (`migration-rules.md` section 1). The keys, names, choices and default stay the same.
 
-1. **Front end first (task 3.5):** the home page reads both shapes, a list (take the first item) and a plain string. It is released before or together with the plugin change, so a build made against either schema works.
+1. **Front end first (task 3.5):** the home page reads both shapes, a list and a plain string, with `includes`. It is released before or together with the plugin change, so a build made against either schema works.
 2. **Plugin release:** `deploy-cms.yml` copies the radio version. No data changes: the old select had `multiple` set to 0, so ACF saved each value as a plain string, which is what a radio reads.
 3. **Contract:** after the release, `yarn codegen` types both fields as `String`. The front end may then drop the list branch in a later task.
 

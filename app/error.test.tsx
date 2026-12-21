@@ -9,9 +9,9 @@ describe('ErrorPage', () => {
             .spyOn(console, 'error')
             .mockImplementation(() => undefined)
         const cmsError = new Error('The CMS query returned no data.')
-        const handleReset = jest.fn()
+        const handleRetry = jest.fn()
 
-        render(<ErrorPage error={cmsError} reset={handleReset} />)
+        render(<ErrorPage error={cmsError} retry={handleRetry} />)
 
         expect(screen.getByRole('main')).toHaveTextContent(PAGE_ERROR_MESSAGE)
         expect(consoleErrorSpy).toHaveBeenCalledWith(cmsError)
@@ -20,7 +20,7 @@ describe('ErrorPage', () => {
             screen.getByRole('button', {name: TRY_AGAIN_LABEL}),
         )
 
-        expect(handleReset).toHaveBeenCalledTimes(1)
+        expect(handleRetry).toHaveBeenCalledTimes(1)
         consoleErrorSpy.mockRestore()
     })
 })

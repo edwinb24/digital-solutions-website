@@ -15,6 +15,7 @@ describe('GlobalError', () => {
             screen.getByRole('heading', {level: 1, name: GLOBAL_ERROR_TITLE}),
         ).toBeInTheDocument()
         expect(screen.getByText(PAGE_ERROR_MESSAGE)).toBeInTheDocument()
+        expect(document.title).toBe(GLOBAL_ERROR_TITLE)
         expect(screen.queryByRole('button')).not.toBeInTheDocument()
         expect(consoleErrorSpy).toHaveBeenCalledWith(layoutError)
         consoleErrorSpy.mockRestore()

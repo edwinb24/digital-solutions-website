@@ -23,7 +23,17 @@ export default function GlobalError({
                     textAlign: 'center',
                 }}
             >
-                <h1>{GLOBAL_ERROR_TITLE}</h1>
+                <title>{GLOBAL_ERROR_TITLE}</title>
+                <h1
+                    style={{
+                        fontSize: '32px',
+                        fontWeight: 800,
+                        marginTop: 0,
+                        marginBottom: '16px',
+                    }}
+                >
+                    {GLOBAL_ERROR_TITLE}
+                </h1>
                 <p>{PAGE_ERROR_MESSAGE}</p>
             </body>
         </html>

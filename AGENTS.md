@@ -14,7 +14,7 @@ Digital Solutions website: the front end of a site whose content comes from a **
 | Frontend: architecture, server and client components, data flow, forms, accessibility | `.claude/rules/frontend/frontend-rules.md` |
 | Frontend: component structure, props, lists, icons | `.claude/rules/frontend/component-rules.md` |
 | Frontend: plain CSS, variables, single `850px` breakpoint | `.claude/rules/frontend/styling-rules.md` |
-| Backend: Apollo setup, page data loading, Cache Components, route handlers, server actions | `.claude/rules/backend/backend-rules.md` |
+| Backend: Apollo setup, page data loading, the 60-second refresh (ISR), route handlers, server actions | `.claude/rules/backend/backend-rules.md` |
 | Backend: GraphQL query files, WPGraphQL best practices, Codegen | `.claude/rules/backend/api-rules.md` |
 | Security (applies everywhere) | `.claude/rules/backend/security-rules.md` |
 | CMS content model (WordPress, ACF, WPGraphQL, MySQL) | `.claude/rules/database/database-rules.md` |
@@ -31,7 +31,7 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
 | Subagent | Delegate when the task involves | Never for |
 |---|---|---|
 | `frontend-developer` | React components (`*Content`, `*Entry`, `Shared*`), client interactivity, forms UI, CSS Modules and global stylesheets, MUI icons or custom SVG icons, the JSX a page or layout renders | Queries, data loading, actions, route handlers, tests |
-| `backend-developer` | New or changed CMS data: the content-model plugin in `cms/e4-content-model/` (from a database-specialist spec), GraphQL documents, Codegen, Apollo setup, data loading in `page.tsx` and `layout.tsx`, Cache Components and revalidation, server actions, route handlers, environment variables, `next.config.ts` | Markup, CSS, tests |
+| `backend-developer` | New or changed CMS data: the content-model plugin in `cms/e4-content-model/` (from a database-specialist spec), GraphQL documents, Codegen, Apollo setup, data loading in `page.tsx` and `layout.tsx`, the 60-second refresh, server actions, route handlers, environment variables, `next.config.ts` | Markup, CSS, tests |
 | `database-specialist` (read-only) | Designing or changing the CMS content model (post types, ACF fields, status values, taxonomies), WPGraphQL exposure, CMS-side performance and security, migration plans. Returns a spec and edits nothing | Writing code in this repo |
 | `qa-engineer` | Jest unit tests, Jest with React Testing Library component tests, Playwright end-to-end tests, test configs, regression tests, coverage checks | Changing application code to make tests pass |
 | `code-reviewer` (read-only) | Reviewing any change against `general-rules.md` plus the matching domain rules and agent boundaries. Returns findings and a verdict | Fixing code |

@@ -35,8 +35,8 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
       GetAllServicesQuery,
       GetAllServicesQueryVariables
   > = gql`
-      query GetAllServices($first: Int!) {
-          services(first: $first) {
+      query GetAllServices {
+          services {
               nodes {
                   id
                   title
@@ -57,14 +57,14 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
   `
   ```
 
-- **Typing:** documents are always typed as `TypedDocumentNode<Query, Variables>` with the generated types, so `getClient().query(...)` returns typed `data`.
+- **Typing:** documents are always typed as `TypedDocumentNode<Query, Variables>` with the generated types, so `queryCms(...)` returns typed `data`.
 - **Indentation:** GraphQL inside the template literal is indented 4 spaces per level.
 
 ## 2. WPGraphQL best practices
 
-- **Variables, never interpolation.** Pass values through typed variables (`$id: ID!`, `$first: Int!`). Never interpolate values into the `gql` template.
+- **Variables, never interpolation.** Pass values through typed variables (`$id: ID!`, `$slug: ID!`). Never interpolate values into the `gql` template.
 - **Request only what the UI uses.** Every node includes `id`, which Apollo needs for cache normalization. `__typename` is added automatically.
-- **Paginate connections.** Always set `first:`. WPGraphQL returns 10 items by default and caps at 100. For more than 100, use cursor pagination (`pageInfo {hasNextPage endCursor}` with `after:`).
+- **Set `first:` only when a requirement names a limit** (user decision, 2026-12-21, as in Blackcat). Without `first:`, WPGraphQL returns at most 10 items, so tell the user when a list may grow past 10. Past 100 items, use cursor pagination (`pageInfo {hasNextPage endCursor}` with `after:`).
 - **Look up single nodes** by global ID (constants `*_PAGE_ID`) or by slug or URI with `idType` (`service(id: $slug, idType: SLUG)`). Dynamic routes use the slug.
 - **ACF fields** are read through their GraphQL field-group name (`serviceFields { ... }`). Use the exact field names from the schema. Never guess.
 - **Images:** request `sourceUrl` and `altText`, plus `mediaDetails {width height}` when the layout needs the real dimensions.

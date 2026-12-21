@@ -34,8 +34,8 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 ## 3. Performance
 
 - **Filter with taxonomies.** Use them instead of filtering on meta fields (`meta_query` is slow at scale).
-- **Bound every list query** with `first:`. Use cursor pagination beyond 100 items.
-- **Caching:** recommend persistent object caching (for example Redis) and WPGraphQL caching or invalidation at the CMS level. Front-end revalidation is driven by webhooks (see `backend/backend-rules.md` section 5).
+- **List size:** queries set `first:` only when a requirement names a limit (`backend/api-rules.md` section 2). Use cursor pagination beyond 100 items.
+- **Caching:** recommend persistent object caching (for example Redis) and WPGraphQL caching or invalidation at the CMS level. The front end refreshes every page every 60 seconds (`backend/backend-rules.md` section 4).
 
 ## 4. Security and operations
 

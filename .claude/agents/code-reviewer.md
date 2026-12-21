@@ -50,8 +50,8 @@ You are the **code reviewer** for this project. You make sure every other agent 
 - **Next.js primitives:** `Link` and `Image` used correctly, semantic HTML, no `Link` inside a `<button>`, `rel` on `_blank` links.
 
 **Backend**
-- Query file naming and template, `TypedDocumentNode`, variables instead of interpolation, `id` on every node, `first:` on every connection.
-- The page shell pattern, Cache Components compliance, and the route handler and server action patterns.
+- Query file naming and template, `TypedDocumentNode`, variables instead of interpolation, `id` on every node, `first:` only where a requirement names a limit.
+- The page shell pattern with `queryCms`, the 60-second refresh as the only cache, and the route handler and server action patterns.
 - Secrets read only through `privateConstants.ts` and used only in server code. Input validation. No leaked error details.
 
 **CMS plugin** (`database-rules.md` section 6)

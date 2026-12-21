@@ -153,7 +153,7 @@ The `@/*` alias points to the project root, so app code is imported as `@/app/..
 
 ```
 app/
-├── layout.tsx                      # Root layout: fetches shared data, ApolloWrapper, header, footer
+├── layout.tsx                      # Root layout: revalidate, metadata, shared data, header, footer
 ├── page.tsx                        # Home route
 ├── <route-name>/page.tsx           # One folder per route (kebab-case)
 ├── globals.css                     # :root CSS variables (colors, font variable), base element styles
@@ -162,7 +162,7 @@ app/
 ├── globalFormStyles.module.css     # Shared form classes
 ├── SharedTypes.ts                  # Shared domain types (Type* prefix)
 ├── components/
-│   ├── lib/                        # Apollo setup: ApolloClient.ts (server), ApolloWrapper.tsx (client)
+│   ├── lib/                        # Apollo setup: ApolloClient.ts (getClient, queryCms)
 │   ├── shared_components/          # Reusable building blocks: <thing_name>/Shared<Thing>.tsx
 │   └── <feature_name>/             # One folder per feature or page section
 │       ├── <FeatureName>.tsx
@@ -193,7 +193,7 @@ e2e/<flow-name>.spec.ts             # Playwright tests
 - **Exports:**
   - Components use `export default function`, one component per file.
   - Constants, utilities, query documents and types use named exports.
-  - `ApolloWrapper` and `getClient` are named exports.
+  - `getClient` and `queryCms` are named exports.
 
 ## 8. TypeScript
 
@@ -224,10 +224,8 @@ e2e/<flow-name>.spec.ts             # Playwright tests
 
 ## 10. Error handling and logging
 
-- Guard first and return early. Check `error` and missing data before using them.
-- Server-rendered sections fail soft with a short fallback paragraph. They never throw for missing CMS content:
-  - Request error: `if (error) return <p>Error Loading this Element</p>`
-  - Missing data: `return <p>Element Failed to Load</p>`
+- Guard first and return early. Check missing data before using it.
+- **CMS data in pages:** `queryCms` throws on a request error and on missing data. A page calls `notFound()` for a missing main entry and throws for missing required data, and the error page (`app/error.tsx`) shows. Optional values and lists use `|| ''` and `|| []` fallbacks (`backend-rules.md` section 3).
 - Wrap every `fetch` or other async call that can reject in `try/catch`. Narrow the caught value (`typeof e === 'string'`, `e instanceof Error`), show the user a message through state, and log it with `console.error(e)`.
 - **No `finally` blocks when avoidable.** Put the code that would go in `finally` directly after the `try/catch`. Use `finally` only when the `try` or `catch` returns or rethrows, so code placed after the block would not run.
 

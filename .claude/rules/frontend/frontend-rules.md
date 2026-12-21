@@ -17,7 +17,7 @@ These extend `.claude/rules/general-rules.md`. Read that file first. These rules
 ## 2. Data flow from page to UI
 
 ```
-page.tsx (server)            → fetches with getClient().query(...), guards error and missing data,
+page.tsx (server)            → fetches with queryCms(...), guards missing data,
                                flattens CMS nodes, applies '' and enum fallbacks
   └─ <FeatureName>Content    → receives typed props (a generated <Operation>Query type or a Type* shape)
        ├─ <Thing>Entry        → one item of a list, built with .map in the parent
@@ -31,7 +31,7 @@ page.tsx (server)            → fetches with getClient().query(...), guards err
 
 ## 3. Root layout and shared chrome
 
-- `app/layout.tsx` imports `globals.css` and `reset.css`, fetches shared data (menus, footer links) and renders `<html lang='en'><body><ApolloWrapper>{header}{children}{footer}</ApolloWrapper></body></html>`.
+- `app/layout.tsx` imports `globals.css` and `reset.css`, fetches shared data (menus, footer links) and renders `<html lang='en'><body>{header}{children}{footer}</body></html>`.
 - The header and footer are feature components in `app/components/header/` and `app/components/footer/`, typed with the generated query types of the layout's queries.
 - The page grid (header, main, footer) is defined in `reset.css` through `grid-template-areas`. Feature components put their content in a `<main>` element.
 

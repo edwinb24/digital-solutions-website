@@ -31,7 +31,7 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`. Every agen
 
 - **Server-side secrets.** Requests that carry a secret run on the server (server action or route handler). They never run from client components.
 - **Validate everything.** Check all external input (form fields, route params, query strings, webhook bodies) for type, length and format on the server. Validation in the browser is only for user experience.
-- **Webhooks and revalidation** check a shared secret header. When the check fails, they return 401 without explaining why.
+- **Webhooks** check a shared secret header. When the check fails, they return 401 without explaining why.
 - **Error responses** never include stack traces, internal messages or upstream response bodies.
 - **External links** opened with `target='_blank'` include `rel='noopener noreferrer'`.
 

@@ -31,6 +31,12 @@ export const SERVER_URL = 'https://api.e4digitalsolutions.com/graphql'
 
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
+export const PAGE_ERROR_TITLE = 'This page could not load.'
+
+export const PAGE_ERROR_MESSAGE = 'Please come back in a few minutes.'
+
+export const GLOBAL_ERROR_TITLE = `Sorry, ${COMPANY_NAME} could not load.`
+
 export const HEADER_LOGO_TEXT = 'E4 Digital'
 
 export const SERVICES_PAGE: TypePageLink = {

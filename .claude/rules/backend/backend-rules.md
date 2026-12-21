@@ -51,12 +51,7 @@ export default async function ServicesPage() {
     const data = await queryCms(getServicesPageContent, {id: SERVICES_PAGE_ID})
     if (!data.post?.title) notFound()
 
-    return (
-        <ServicesContent
-            title={data.post.title}
-            services={data.services?.nodes || []}
-        />
-    )
+    return <ServicesContent servicesPageData={data} />
 }
 ```
 
@@ -69,8 +64,8 @@ export default async function ServicesPage() {
   3. Required data that must always exist (the home page fields): `throw new Error('...')` with a clear message.
   4. Optional values and lists: `|| ''` and `|| []` fallbacks, and enum fallbacks for status values.
 - **Flattening:**
-  - When a page renders a single entity, pass its fields as explicit props with fallbacks.
-  - When the page passes a list, pass the nodes and let the Content component map each item to an `*Entry`.
+  - When a page renders a single entity, flatten it in the page with a spread destructuring and `|| ''` / enum fallbacks.
+  - When the page passes a list, pass the typed query result and let the Content component flatten each item.
 - **Shared data in the layout.** Menus, footer links and social links load in `app/layout.tsx` and go to the header and footer as props.
 
 ## 4. Prebuilt pages that refresh (ISR)

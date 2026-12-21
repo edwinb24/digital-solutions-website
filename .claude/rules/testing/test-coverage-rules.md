@@ -19,7 +19,7 @@ These extend `.claude/rules/general-rules.md` and `testing-rules.md`.
 | Every client component with state or interaction | Component tests for each state change the user can trigger |
 | Every `*Content` and `*Entry` component | Component tests for the data-driven branches: empty list message, hidden, draft and published statuses, missing optional fields, rendered CMS HTML |
 | Every form | Component tests for field validation (required, format), the error message after a failed submit, the success message and field clearing after a successful submit, and the error path when the request fails |
-| Every route | A Playwright smoke test: the page loads, the main `<h1>` is visible, and there is no error fallback paragraph |
+| Every route | A Playwright smoke test: the page loads, the main `<h1>` is visible, and the error page does not show |
 | Main user flows | Playwright tests for navigation (desktop menu and the mobile menu at 850px or narrower) and each form submission (with the request intercepted) |
 | Every bug fix | A regression test that fails before the fix and passes after |
 

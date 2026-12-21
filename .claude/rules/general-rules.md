@@ -43,7 +43,7 @@ Only these libraries may be used. Some are not installed yet.
 | `next` | Framework | |
 | `react`, `react-dom` | UI runtime | |
 | `@apollo/client` | GraphQL client, `gql`, `TypedDocumentNode` | |
-| `@apollo/client-integration-nextjs` | Apollo with the App Router (`registerApolloClient`, `ApolloNextAppProvider`) | |
+| `@apollo/client-integration-nextjs` | Apollo with the App Router (`registerApolloClient`) | |
 | `graphql` | GraphQL runtime | Required by Apollo |
 | `rxjs` | Apollo Client 4 peer dependency | Never import it directly |
 | `html-react-parser` | Renders HTML from the CMS | Only inside `app/utils/htmlHandler.ts`. Everything else calls `parseCmsHtml()`. See `backend/security-rules.md` |
@@ -84,7 +84,7 @@ These match the following Prettier options. Prettier is not installed, so apply 
 - **Line length:** 80 characters. When a line is too long, put one argument, property or JSX attribute per line, with the closing bracket on its own line. Import paths, URLs, strings and template literals that can't be broken may run longer. `yarn lint` allows a longer line only when it is a one-name import, the `} from '...'` line of a multi-line import, a line with a URL, or a line whose only content is one string or template literal: alone, as a property or variable value, after `return` or a ternary `?`/`:`, as a JSX attribute value, or as JSX text in `{'...'}`.
 - **Ternaries:** break nested ternaries one condition per line, each level indented under the last.
 - **`if` statements:**
-  - A one-statement guard may skip braces when it fits on one line: `if (error) return <p>...</p>`.
+  - A one-statement guard may skip braces when it fits on one line: `if (!data.post?.title) notFound()`.
   - Any body that spans lines uses braces. `else` and `else if` go on the same line as the closing brace: `} else if (...) {`.
 - **Blank lines:**
   - One blank line after the imports.
@@ -153,7 +153,7 @@ The `@/*` alias points to the project root, so app code is imported as `@/app/..
 
 ```
 app/
-├── layout.tsx                      # Root layout: fetches shared data, ApolloWrapper, header, footer
+├── layout.tsx                      # Root layout: revalidate, metadata, shared data, header, footer
 ├── page.tsx                        # Home route
 ├── <route-name>/page.tsx           # One folder per route (kebab-case)
 ├── globals.css                     # :root CSS variables (colors, font variable), base element styles
@@ -162,7 +162,7 @@ app/
 ├── globalFormStyles.module.css     # Shared form classes
 ├── SharedTypes.ts                  # Shared domain types (Type* prefix)
 ├── components/
-│   ├── lib/                        # Apollo setup: ApolloClient.ts (server), ApolloWrapper.tsx (client)
+│   ├── lib/                        # Apollo setup: ApolloClient.ts (getClient, queryCms)
 │   ├── shared_components/          # Reusable building blocks: <thing_name>/Shared<Thing>.tsx
 │   └── <feature_name>/             # One folder per feature or page section
 │       ├── <FeatureName>.tsx
@@ -193,7 +193,7 @@ e2e/<flow-name>.spec.ts             # Playwright tests
 - **Exports:**
   - Components use `export default function`, one component per file.
   - Constants, utilities, query documents and types use named exports.
-  - `ApolloWrapper` and `getClient` are named exports.
+  - `getClient` and `queryCms` are named exports.
 
 ## 8. TypeScript
 
@@ -224,11 +224,9 @@ e2e/<flow-name>.spec.ts             # Playwright tests
 
 ## 10. Error handling and logging
 
-- Guard first and return early. Check `error` and missing data before using them.
-- Server-rendered sections fail soft with a short fallback paragraph. They never throw for missing CMS content:
-  - Request error: `if (error) return <p>Error Loading this Element</p>`
-  - Missing data: `return <p>Element Failed to Load</p>`
-- Wrap every `fetch` or other async call that can reject in `try/catch`. Narrow the caught value (`typeof e === 'string'`, `e instanceof Error`), show the user a message through state, and log it with `console.error(e)`.
+- Guard first and return early. Check missing data before using it.
+- **CMS data in pages:** `queryCms` throws on a request error and on missing data. A page calls `notFound()` for a missing main entry and throws for missing required data, and the error page shows (the Next.js default until `app/error.tsx` exists). Optional values and lists use `|| ''` and `|| []` fallbacks (`backend-rules.md` section 3).
+- Wrap every other `fetch` or async call that can reject (forms, server actions, REST calls) in `try/catch`; `queryCms` in pages stays unwrapped so that the error page shows. Narrow the caught value (`typeof e === 'string'`, `e instanceof Error`), show the user a message through state, and log it with `console.error(e)`.
 - **No `finally` blocks when avoidable.** Put the code that would go in `finally` directly after the `try/catch`. Use `finally` only when the `try` or `catch` returns or rethrows, so code placed after the block would not run.
 
   ```tsx

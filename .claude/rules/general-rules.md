@@ -84,7 +84,7 @@ These match the following Prettier options. Prettier is not installed, so apply 
 - **Line length:** 80 characters. When a line is too long, put one argument, property or JSX attribute per line, with the closing bracket on its own line. Import paths, URLs, strings and template literals that can't be broken may run longer. `yarn lint` allows a longer line only when it is a one-name import, the `} from '...'` line of a multi-line import, a line with a URL, or a line whose only content is one string or template literal: alone, as a property or variable value, after `return` or a ternary `?`/`:`, as a JSX attribute value, or as JSX text in `{'...'}`.
 - **Ternaries:** break nested ternaries one condition per line, each level indented under the last.
 - **`if` statements:**
-  - A one-statement guard may skip braces when it fits on one line: `if (error) return <p>...</p>`.
+  - A one-statement guard may skip braces when it fits on one line: `if (!data.post?.title) notFound()`.
   - Any body that spans lines uses braces. `else` and `else if` go on the same line as the closing brace: `} else if (...) {`.
 - **Blank lines:**
   - One blank line after the imports.

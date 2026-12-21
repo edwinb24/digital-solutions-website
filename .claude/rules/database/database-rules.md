@@ -25,7 +25,7 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 - **ACF field groups:**
   - One group per post type, named `<Thing> Fields` and exposed to GraphQL as `<thing>Fields` (`serviceFields`), with "Show in GraphQL" turned on.
   - Field GraphQL names are camelCase, descriptive and identical to the prop names the front end uses (`shortDescription`, `linkToBooking`, `featuredImage`). This lets the front end flatten nodes with a spread.
-- **Status fields:** every listable type has a select field `<thing>Status` with lowercase values (`published`, `draft`, `hidden`). Each one is mirrored by a string enum in `app/utils/constants.tsx` (`SERVICE_STATUS`). New values must be added in both places.
+- **Status fields:** every listable type has a radio field `<thing>Status` with lowercase values (`published`, `draft`, `hidden`), built by `buildStatusField()`. WPGraphQL returns a radio field as a `String` (a select field comes back as a list). Each one is mirrored by a string enum in `app/utils/constants.tsx` (`SERVICE_STATUS`). New values must be added in both places.
 - **Repeaters** are for ordered child lists (for example sessions or features), with camelCase sub-field names prefixed by the parent context (`sessionStartTime`, `sessionNotes`).
 - **Image fields** return the media node. Alt text is required in the CMS for every image used by the site.
 - **Menus and global settings** (navigation flags such as `addToMainMenu`, social links) are modeled as fields or a dedicated post type so editors can change them without a deploy.

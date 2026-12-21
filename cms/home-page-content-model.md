@@ -45,7 +45,7 @@ ACF field names (the meta keys) are the same as the GraphQL names. Each group se
 | Description | `description` | textarea | yes | plain text |
 | Chess Piece | `chessPiece` | select | yes | `bishop`, `king`, `knight`, `pawn`, `queen`, `rook` (the `CHESS_PIECE` enum) |
 | Service Order | `serviceOrder` | number | yes | whole number from 1, sorted ascending |
-| Service Status | `serviceStatus` | select | yes | `published`, `draft`, `hidden` (default `draft`) |
+| Service Status | `serviceStatus` | radio | yes | `published`, `draft`, `hidden` (default `draft`) |
 
 **Approach Step Fields**: `approachStepFields`, location "Post Type is approach_step", GraphQL type `ApproachStep`.
 
@@ -53,18 +53,20 @@ ACF field names (the meta keys) are the same as the GraphQL names. Each group se
 |---|---|---|---|---|
 | Step Number | `stepNumber` | number | yes | whole number from 1; the shown number and the sort order |
 | Description | `description` | textarea | yes | plain text |
-| Approach Step Status | `approachStepStatus` | select | yes | `published`, `draft`, `hidden` (default `draft`) |
+| Approach Step Status | `approachStepStatus` | radio | yes | `published`, `draft`, `hidden` (default `draft`) |
 
 Decisions:
 
 - **`stepNumber` is also the order.** The shown number is the step's position, so a second order field could drift from it. Services need `serviceOrder` because `numberLabel` is free text.
 - **Textarea, not WYSIWYG.** The copy is plain text. A textarea returns the raw string, which React escapes, so no HTML goes through `parseCmsHtml`.
+- **Status as radio buttons** (user, 2026-12-01). The editor sees all three choices at once. The saved values didn't change, because a single select and a radio both store a plain string.
 - **The page sorts in code.** WPGraphQL can't sort by an ACF field without custom code, and the rules avoid `meta_query`. The lists hold at most 20 items.
 
 GraphQL details the front end must handle (task 3.5):
 
 - A **number** field comes back as `Float`: `stepNumber: String(approachStepFields?.stepNumber ?? '')`.
-- A **select** field comes back as a list (`["rook"]`): read `[0]`, then cast with a fallback, for example `(serviceFields?.serviceStatus?.[0] as SERVICE_STATUS) || SERVICE_STATUS.hidden`.
+- A **select** field (`chessPiece`) comes back as a list (`["rook"]`): read `[0]`, then cast with a fallback. A missing or unknown piece hides the icon (user, 2026-12-01).
+- A **radio** field (`serviceStatus`, `approachStepStatus`) comes back as a `String`: cast it with a fallback, for example `(serviceFields?.serviceStatus as SERVICE_STATUS) || SERVICE_STATUS.hidden`. Until the release that turned the status fields into radio fields, the live schema still returned a list, so the front end reads both shapes until then (`migration-rules.md` section 3).
 - Only items whose status is `published` are shown.
 
 ## 4. Front-end additions (task 3.5)
@@ -149,10 +151,21 @@ export const getHomePageContent: TypedDocumentNode<
 
 ## 6. Migration impact
 
-- **Expand only.** It adds two post types and three field groups and removes nothing. The live site doesn't read the CMS yet, so nothing can break.
+- **First version: expand only.** It added two post types and three field groups and removed nothing. The live site didn't read the CMS yet, so nothing could break.
 - **Order:** the model (section 7), then the front end (3.4 and 3.5), then the content (3.3), then delete the content constants once nothing imports them.
 - **Rollback:** before content exists, remove the definitions from the plugin and release. After that, deleting needs the user's explicit approval, or restore a database backup.
-- **No staging CMS.** The change is expand-only, and the deploy workflow restores the previous plugin when the check query fails.
+- **No staging CMS.** The first version was expand-only, and the deploy workflow restores the previous plugin when the check query fails.
+
+**Migration: status fields from select to radio (2026-12-01)**
+
+`serviceStatus` and `approachStepStatus` change from ACF select to ACF radio. Their GraphQL type changes from `[String]` to `String`, so this is a field type change (`migration-rules.md` section 1). The keys, names, choices and default stay the same.
+
+1. **Front end first (task 3.5):** the home page reads both shapes, a list (take the first item) and a plain string. It is released before or together with the plugin change, so a build made against either schema works.
+2. **Plugin release:** `deploy-cms.yml` copies the radio version. No data changes: the old select had `multiple` set to 0, so ACF saved each value as a plain string, which is what a radio reads.
+3. **Contract:** after the release, `yarn codegen` types both fields as `String`. The front end may then drop the list branch in a later task.
+
+- **Rollback:** restore the previous plugin (re-run the earlier **Deploy the CMS content model** run, or revert and release). The select and `[String]` come back. The saved values need no change.
+- **Verify:** run `cms/check-content-model.graphql`. `serviceStatus` and `approachStepStatus` must return a string such as `"published"`, not a list. `yarn codegen` must type them as `String`.
 
 ## 7. History and check
 
@@ -169,4 +182,4 @@ The answer has `data` and no `errors`. `Cannot query field ...` means a field gr
 
 ## 8. Sources
 
-The settings were checked against the plugin source installed on the CMS: WPGraphQL for ACF 3.3.0 (`src/Admin/Settings.php`, `src/AcfGraphQLFieldType.php`, `src/Registry.php`, `src/LocationRules/LocationRules.php`, `src/FieldType/Select.php`), WPGraphQL (`src/Model/Post.php`) and ACF 6.8.12 (`includes/local-fields.php`, `includes/post-types/class-acf-post-type.php`).
+The settings were checked against the plugin source installed on the CMS: WPGraphQL for ACF 3.3.0 (`src/Admin/Settings.php`, `src/AcfGraphQLFieldType.php`, `src/Registry.php`, `src/LocationRules/LocationRules.php`, `src/FieldType/Select.php`, `src/FieldType/Radio.php`), WPGraphQL (`src/Model/Post.php`) and ACF 6.8.12 (`includes/local-fields.php`, `includes/post-types/class-acf-post-type.php`).

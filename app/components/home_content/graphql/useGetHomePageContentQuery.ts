@@ -27,7 +27,6 @@ export const getHomePageContent: TypedDocumentNode<
                     numberLabel
                     description
                     chessPiece
-                    serviceOrder
                     serviceStatus
                 }
             }

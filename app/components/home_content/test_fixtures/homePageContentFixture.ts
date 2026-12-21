@@ -14,7 +14,6 @@ type ServiceNodeInput = {
     numberLabel?: string | null
     description?: string | null
     chessPiece?: Array<string | null> | null
-    serviceOrder?: number | null
     serviceStatus?: Array<string | null> | null
 }
 
@@ -26,14 +25,13 @@ type ApproachStepNodeInput = {
     approachStepStatus?: Array<string | null> | null
 }
 
-// Builds one typed service node, published with no order or piece by default
+// Builds one typed service node, published with no piece by default
 export const buildServiceNode = ({
     id,
     title,
     numberLabel = null,
     description = null,
     chessPiece = null,
-    serviceOrder = null,
     serviceStatus = ['published'],
 }: ServiceNodeInput): ServiceNodeFixture => ({
     __typename: 'Service',
@@ -44,7 +42,6 @@ export const buildServiceNode = ({
         numberLabel,
         description,
         chessPiece,
-        serviceOrder,
         serviceStatus,
     },
 })
@@ -101,7 +98,6 @@ export const LIVE_SERVICE_NODES: Array<ServiceNodeFixture> = [
         description:
             'Connect your business seamlessly to the latest AI models, so your company can receive orders from them.',
         chessPiece: ['rook'],
-        serviceOrder: 1,
     }),
     buildServiceNode({
         id: 'code-doctors',
@@ -110,7 +106,6 @@ export const LIVE_SERVICE_NODES: Array<ServiceNodeFixture> = [
         description:
             'Give us your codebase and let us improve it. We look into the code, correct bugs, refactor, and make it more efficient overall.',
         chessPiece: ['knight'],
-        serviceOrder: 2,
     }),
     buildServiceNode({
         id: 'ai-solutions',
@@ -119,7 +114,6 @@ export const LIVE_SERVICE_NODES: Array<ServiceNodeFixture> = [
         description:
             'Expand and grow your business with custom solutions built around your operations, such as an AI chat bot, call automation and business finance management.',
         chessPiece: ['bishop'],
-        serviceOrder: 3,
     }),
 ]
 

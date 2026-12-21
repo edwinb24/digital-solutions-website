@@ -1,10 +1,8 @@
-import type {TypeApproachStep, TypeServiceEntry} from '@/app/SharedTypes'
 import {
-    compareOptionalNumbers,
-    getChessPieceFromChoice,
-    getFirstChoiceValue,
-} from '@/app/utils/cmsHandler'
-import {APPROACH_STEP_STATUS, SERVICE_STATUS} from '@/app/utils/constants'
+    type CHESS_PIECE,
+    HOME_PAGE_APPROACH_STEP_STATUS,
+    HOME_PAGE_SERVICE_STATUS,
+} from '@/app/utils/constants'
 import ApproachSection from './approach_section/ApproachSection'
 import type {GetHomePageContentQuery} from './graphql/useGetHomePageContentQuery.generated'
 import HomeBanner from './home_banner/HomeBanner'
@@ -27,60 +25,42 @@ export default function HomeContent({
 
     const publishedServiceNodes = (homePageData.services?.nodes || []).filter(
         serviceNode =>
-            ((getFirstChoiceValue(
-                serviceNode.serviceFields?.serviceStatus,
-            ) as SERVICE_STATUS) || SERVICE_STATUS.hidden) ===
-            SERVICE_STATUS.published,
-    )
-
-    const sortedServiceNodes = [...publishedServiceNodes].sort(
-        (firstServiceNode, secondServiceNode) =>
-            compareOptionalNumbers(
-                firstServiceNode.serviceFields?.serviceOrder,
-                secondServiceNode.serviceFields?.serviceOrder,
+            serviceNode.serviceFields?.serviceStatus?.includes(
+                HOME_PAGE_SERVICE_STATUS.published,
             ),
     )
 
-    const serviceEntries: Array<TypeServiceEntry> = sortedServiceNodes.map(
-        serviceNode => ({
-            id: serviceNode.id,
-            title: serviceNode.title || '',
-            numberLabel: serviceNode.serviceFields?.numberLabel || '',
-            description: serviceNode.serviceFields?.description || '',
-            chessPiece: getChessPieceFromChoice(
-                serviceNode.serviceFields?.chessPiece,
-            ),
-        }),
-    )
+    const serviceEntries = publishedServiceNodes.map(serviceNode => ({
+        id: serviceNode.id,
+        title: serviceNode.title || '',
+        numberLabel: serviceNode.serviceFields?.numberLabel || '',
+        description: serviceNode.serviceFields?.description || '',
+        chessPiece:
+            (serviceNode.serviceFields?.chessPiece?.[0] as CHESS_PIECE) || null,
+    }))
 
     const publishedApproachStepNodes = (
         homePageData.approachSteps?.nodes || []
-    ).filter(
-        approachStepNode =>
-            ((getFirstChoiceValue(
-                approachStepNode.approachStepFields?.approachStepStatus,
-            ) as APPROACH_STEP_STATUS) || APPROACH_STEP_STATUS.hidden) ===
-            APPROACH_STEP_STATUS.published,
     )
-
-    const sortedApproachStepNodes = [...publishedApproachStepNodes].sort(
-        (firstApproachStepNode, secondApproachStepNode) =>
-            compareOptionalNumbers(
-                firstApproachStepNode.approachStepFields?.stepNumber,
-                secondApproachStepNode.approachStepFields?.stepNumber,
+        .filter(approachStepNode =>
+            approachStepNode.approachStepFields?.approachStepStatus?.includes(
+                HOME_PAGE_APPROACH_STEP_STATUS.published,
             ),
-    )
+        )
+        .sort(
+            (firstStepNode, secondStepNode) =>
+                (firstStepNode.approachStepFields?.stepNumber || 0) -
+                (secondStepNode.approachStepFields?.stepNumber || 0),
+        )
 
-    const approachSteps: Array<TypeApproachStep> = sortedApproachStepNodes.map(
-        approachStepNode => ({
-            id: approachStepNode.id,
-            stepNumber: String(
-                approachStepNode.approachStepFields?.stepNumber ?? '',
-            ),
-            title: approachStepNode.title || '',
-            description: approachStepNode.approachStepFields?.description || '',
-        }),
-    )
+    const approachSteps = publishedApproachStepNodes.map(approachStepNode => ({
+        id: approachStepNode.id,
+        stepNumber: String(
+            approachStepNode.approachStepFields?.stepNumber ?? '',
+        ),
+        title: approachStepNode.title || '',
+        description: approachStepNode.approachStepFields?.description || '',
+    }))
 
     return (
         <main className={classes.homeContent}>

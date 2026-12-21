@@ -21,13 +21,13 @@ export enum PIECE_COLOR {
     'muted' = 'muted',
 }
 
-export enum SERVICE_STATUS {
+export enum HOME_PAGE_SERVICE_STATUS {
     'draft' = 'draft',
     'hidden' = 'hidden',
     'published' = 'published',
 }
 
-export enum APPROACH_STEP_STATUS {
+export enum HOME_PAGE_APPROACH_STEP_STATUS {
     'draft' = 'draft',
     'hidden' = 'hidden',
     'published' = 'published',
@@ -39,7 +39,9 @@ export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
 export const HOME_PAGE_LIST_LIMIT = 20
 
-export const HOME_PAGE_CACHE_TAG = 'home-page'
+export const PAGE_ERROR_MESSAGE = 'Error Loading this Element'
+
+export const TRY_AGAIN_LABEL = 'Try again'
 
 export const COMPANY_NAME = 'E4 Digital Solutions'
 

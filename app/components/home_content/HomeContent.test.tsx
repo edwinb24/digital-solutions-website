@@ -186,42 +186,54 @@ describe('HomeContent', () => {
         })
     })
 
-    it('sorts by order and number, with missing numbers last', () => {
+    it('keeps the services in the order the CMS returns them', () => {
         const homePageData = buildHomePageData(
             [
-                buildServiceNode({id: 'none', title: 'No order'}),
-                buildServiceNode({
-                    id: 'third',
-                    title: 'Order three',
-                    serviceOrder: 3,
-                }),
-                buildServiceNode({
-                    id: 'first',
-                    title: 'Order one',
-                    serviceOrder: 1,
-                }),
+                buildServiceNode({id: 'third', title: 'Sent first'}),
+                buildServiceNode({id: 'first', title: 'Sent second'}),
+                buildServiceNode({id: 'second', title: 'Sent third'}),
             ],
+            [],
+        )
+
+        render(<HomeContent homePageData={homePageData} />)
+
+        const serviceTitles = readListTitles(screen.getByRole('list'))
+
+        expect(serviceTitles).toEqual([
+            'Sent first',
+            'Sent second',
+            'Sent third',
+        ])
+    })
+
+    it('sorts the approach steps by their step number', () => {
+        const homePageData = buildHomePageData(
+            [],
             [
-                buildApproachStepNode({id: 'none', title: 'No number'}),
                 buildApproachStepNode({
-                    id: 'second',
-                    title: 'Second',
-                    stepNumber: 2,
+                    id: 'third',
+                    title: 'Third',
+                    stepNumber: 3,
                 }),
                 buildApproachStepNode({
                     id: 'first',
                     title: 'First',
                     stepNumber: 1,
                 }),
+                buildApproachStepNode({
+                    id: 'second',
+                    title: 'Second',
+                    stepNumber: 2,
+                }),
             ],
         )
 
         render(<HomeContent homePageData={homePageData} />)
 
-        expect(readAllListTitles()).toEqual({
-            serviceTitles: ['Order one', 'Order three', 'No order'],
-            stepTitles: ['1. First', '2. Second', '. No number'],
-        })
+        const stepTitles = readListTitles(screen.getByRole('list'))
+
+        expect(stepTitles).toEqual(['1. First', '2. Second', '3. Third'])
     })
 
     it('renders an icon only for services with a valid chess piece', () => {
@@ -230,19 +242,16 @@ describe('HomeContent', () => {
                 buildServiceNode({
                     id: 'valid',
                     title: 'Valid piece',
-                    serviceOrder: 1,
                     chessPiece: ['queen'],
                 }),
                 buildServiceNode({
                     id: 'unknown',
                     title: 'Unknown piece',
-                    serviceOrder: 2,
                     chessPiece: ['dragon'],
                 }),
                 buildServiceNode({
                     id: 'missing',
                     title: 'Missing piece',
-                    serviceOrder: 3,
                     chessPiece: null,
                 }),
             ],

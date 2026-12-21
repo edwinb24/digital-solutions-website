@@ -37,7 +37,7 @@ You are the **code reviewer** for this project. You make sure every other agent 
 - **Functions:** a one-line purpose comment above **every** named function (components, handlers, loaders, actions, utilities, test helpers).
 - **Comments:** no comment besides the one-line function comments and the `/* Section Name */` headings in global stylesheets, unless the main agent approved it (general-rules.md section 9). Flag any other comment as **Must fix**.
 - **TypeScript:** no `any`, `Array<T>`, `type` vs `interface`, enum comparisons, null fallbacks.
-- **Error handling:** guards and standard fallbacks, `try/catch` with narrowing, no `console.log`, and no `finally` block unless the `try` or `catch` returns or rethrows (otherwise the code goes after the `try/catch`).
+- **Error handling:** guards (`notFound()` for a missing main entry, throw for missing required data), `|| ''` and `|| []` fallbacks for optional values, `try/catch` with narrowing, no `console.log`, and no `finally` block unless the `try` or `catch` returns or rethrows (otherwise the code goes after the `try/catch`).
 - **Libraries:** only approved libraries. No new dependency in `package.json` without recorded user approval. Npm, pnpm or bun lockfiles are not allowed.
 - **Protected files:** `*.generated.ts`, `types/__generated__/`, `yarn.lock` and `.env*` were not edited by hand.
 

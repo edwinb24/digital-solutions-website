@@ -18,7 +18,7 @@ describe('queryCms', () => {
         mockQuery.mockReset()
     })
 
-    it('returns the data and passes the query and variables', async () => {
+    it('returns the data when the query succeeds', async () => {
         mockQuery.mockResolvedValue({data: {title: 'Home'}})
 
         await expect(queryCms(testQuery, {id: 'home'})).resolves.toEqual({
@@ -30,7 +30,7 @@ describe('queryCms', () => {
         })
     })
 
-    it('throws the request error', async () => {
+    it('throws the request error when the request fails', async () => {
         const requestError = new Error('The CMS is down.')
         mockQuery.mockResolvedValue({data: undefined, error: requestError})
 

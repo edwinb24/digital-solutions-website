@@ -14,10 +14,13 @@
 .siteHeaderLogo {
     display: flex;
     align-items: center;
+    justify-self: start;
     gap: 10px;
+    color: var(--font-color);
     font-size: 19px;
     font-weight: 800;
     letter-spacing: 0.08em;
+    text-decoration: none;
     text-transform: uppercase;
 }
 

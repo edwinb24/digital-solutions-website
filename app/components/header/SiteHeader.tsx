@@ -3,6 +3,7 @@ import sharedClasses from '@/app/sharedStyles.module.css'
 import {
     CALL_TO_ACTION_ARROW,
     HEADER_LOGO_TEXT,
+    HOME_PAGE_PATH,
     NAVIGATION_MENU_PANEL_ID,
     START_CONVERSATION_LINK,
 } from '@/app/utils/constants'
@@ -36,10 +37,10 @@ export default function SiteHeader() {
                 role='presentation'
                 onKeyDown={handleEscapeKeyDown}
             >
-                <div className={classes.siteHeaderLogo}>
+                <Link className={classes.siteHeaderLogo} href={HOME_PAGE_PATH}>
                     <KnightIcon className={classes.siteHeaderLogoIcon} />
                     <span>{HEADER_LOGO_TEXT}</span>
-                </div>
+                </Link>
                 <HamburgerMenu
                     hamburgerOpen={hamburgerOpen}
                     ref={hamburgerReference}

@@ -29,7 +29,13 @@ export enum PIECE_COLOR {
 
 export const SERVER_URL = 'https://api.e4digitalsolutions.com/graphql'
 
+export const HOME_PAGE_PATH = '/'
+
 export const COMPANY_NAME = 'E4 Digital Solutions'
+
+export const SITE_DESCRIPTION =
+    'E4 Digital Solutions builds AI solutions, adds AI to existing ' +
+    'software and reviews code.'
 
 export const PAGE_ERROR_TITLE = 'This page could not load.'
 

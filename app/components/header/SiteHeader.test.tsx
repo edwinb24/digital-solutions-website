@@ -1,6 +1,7 @@
 import {
     CLOSE_NAVIGATION_MENU_LABEL,
     HEADER_LOGO_TEXT,
+    HOME_PAGE_PATH,
     MENU_PAGE_LINKS,
     OPEN_NAVIGATION_MENU_LABEL,
     START_CONVERSATION_LINK,
@@ -18,7 +19,9 @@ describe('SiteHeader', () => {
             name: START_CONVERSATION_LINK.title,
         })
 
-        expect(within(header).getByText(HEADER_LOGO_TEXT)).toBeInTheDocument()
+        expect(
+            within(header).getByRole('link', {name: HEADER_LOGO_TEXT}),
+        ).toHaveAttribute('href', HOME_PAGE_PATH)
         MENU_PAGE_LINKS.forEach(pageLink => {
             expect(
                 within(header).getByRole('link', {name: pageLink.title}),

@@ -20,6 +20,7 @@ Some existing files came from `create-next-app` and do not follow these standard
 - GraphQL Codegen generates types next to each query (near-operation-file).
 - Styling uses plain CSS: CSS Modules plus a few global stylesheets.
 - The package manager is Yarn (classic). Never use npm, pnpm or bun to install or remove packages; they create competing lockfiles. The only lockfile is `yarn.lock`.
+- **Two TypeScript versions are installed on purpose.** `typescript` is aliased to TypeScript 6 (`@typescript/typescript6`), because typescript-eslint and Next.js need it. `@typescript/native` is TypeScript 7 and provides the `tsc` that `yarn typecheck` runs. Keep both until typescript-eslint supports TypeScript 7.
 
 Common commands:
 
@@ -29,7 +30,7 @@ Common commands:
 | Standalone production build (needs user approval) | `yarn build:standalone` |
 | Run the standalone build (default port 3000) | `node .next/standalone/server.js` |
 | Lint | `yarn lint` |
-| Type check | `yarn tsc --noEmit` |
+| Type check | `yarn typecheck` (the same as `yarn tsc --noEmit`) |
 | Unit and component tests | `yarn jest` |
 | End-to-end tests | `yarn playwright test` |
 | Regenerate GraphQL types | `yarn codegen` (needs the Codegen credentials in `.env.local`, see `README.md`) |
@@ -50,7 +51,8 @@ Only these libraries may be used. Some are not installed yet.
 | `@mui/icons-material` | Icons only, and only inside client components (`'use client'`) | Never used for styling or layout. Server components use the custom `<svg>` icons in `app/utils/icons/` |
 | `@mui/material` | Peer dependency of `@mui/icons-material` | Never imported, not even `SvgIcon`. Custom icons are plain `<svg>` components (`frontend/component-rules.md` section 7) |
 | `@emotion/react`, `@emotion/styled` | Peer dependencies of MUI icons | Never import them directly or use them for styling |
-| `typescript`, `@types/node`, `@types/react`, `@types/react-dom` | Types | |
+| `typescript` (TypeScript 6 alias), `@typescript/native` (TypeScript 7) | Types and `tsc` | See section 2 |
+| `@types/node`, `@types/react`, `@types/react-dom` | Types | |
 | `eslint`, `eslint-config-next` | Linting (flat config in `eslint.config.mjs`) | |
 | `@eslint/eslintrc` | Legacy ESLint compat layer | Only if a `FlatCompat` config is ever needed |
 | `@graphql-codegen/cli`, `@graphql-codegen/client-preset`, `@graphql-codegen/near-operation-file-preset`, `@graphql-codegen/typescript`, `@graphql-codegen/typescript-operations` | Type generation from the WPGraphQL schema | |

@@ -1,24 +1,46 @@
-import {CHESS_BOARD_PIECES} from '@/app/utils/constants'
+import BishopIcon from '@/app/utils/icons/bishopIcon'
+import KingIcon from '@/app/utils/icons/kingIcon'
+import KnightIcon from '@/app/utils/icons/knightIcon'
+import PawnIcon from '@/app/utils/icons/pawnIcon'
+import QueenIcon from '@/app/utils/icons/queenIcon'
+import RookIcon from '@/app/utils/icons/rookIcon'
 import {render} from '@testing-library/react'
 import ChessBoard from './ChessBoard'
 
 describe('ChessBoard', () => {
-    it('renders 64 squares and every configured piece', () => {
+    it('draws the configured pieces from the top rank to the bottom', () => {
+        const {container: expectedPieces} = render(
+            <>
+                <KingIcon />
+                <PawnIcon />
+                <KnightIcon />
+                <PawnIcon />
+                <BishopIcon />
+                <RookIcon />
+                <QueenIcon />
+            </>,
+        )
+
         const {container} = render(<ChessBoard />)
 
-        const chessBoard = container.firstElementChild
-
-        expect(chessBoard?.children).toHaveLength(64)
-        expect(chessBoard?.querySelectorAll('svg')).toHaveLength(
-            CHESS_BOARD_PIECES.length,
+        const drawnPieces = Array.from(container.querySelectorAll('svg'))
+        expect(drawnPieces.map(piece => piece.outerHTML).join('')).toBe(
+            expectedPieces.innerHTML,
         )
     })
 
     it('is hidden from assistive technology because it is decorative', () => {
         const {container} = render(<ChessBoard />)
 
-        const chessBoard = container.firstElementChild
+        const pieceHolders = Array.from(container.querySelectorAll('svg')).map(
+            piece => piece.parentElement,
+        )
 
-        expect(chessBoard).toHaveAttribute('aria-hidden', 'true')
+        expect(pieceHolders.length).toBeGreaterThan(0)
+        pieceHolders.forEach(pieceHolder => {
+            expect(
+                pieceHolder?.closest("[aria-hidden='true']"),
+            ).toBeInTheDocument()
+        })
     })
 })

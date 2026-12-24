@@ -42,6 +42,23 @@ Run it in the project root:
 yarn codegen
 ```
 
+## Content edits
+
+An edit in WordPress shows on the site **after about a minute, plus one visit**. It needs no release and no other step.
+
+The server saves each page and refreshes it from the CMS at most every 60 seconds:
+
+1. For 60 seconds, every visit gets the saved page.
+2. The first visit after that still gets the saved page, and the server fetches the new content in the background.
+3. The next visit shows the edit.
+
+To check an edit, wait a minute, open the page, then reload it after a few seconds.
+
+- **WordPress is down:** visitors keep the last good page, and the server tries again on later visits.
+- **Right after a release:** the first visit can show the content from the time of the build. The refresh then works as above.
+
+The time is `revalidate` in `app/layout.tsx`. The rules for it are in [backend-rules.md](.claude/rules/backend/backend-rules.md), section 4.
+
 ## Deploying
 
 The app runs in a Docker container on an Ubuntu server, behind an Apache reverse proxy that handles HTTPS. The container listens on `127.0.0.1:3000` only. Images are stored in GitHub Container Registry (GHCR) as `ghcr.io/edwinb24/digital-solutions-website`, tagged with the short commit SHA and `latest`. The package is public, like this repository, so the server pulls it without a login. The image contains only the committed `.next/standalone` folder, never a `.env` file.

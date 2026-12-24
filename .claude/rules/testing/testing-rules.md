@@ -33,7 +33,7 @@ These extend `.claude/rules/general-rules.md`. Test code follows the same format
   - coverage settings from `test-coverage-rules.md`
 - **`playwright.config.ts`** at the root sets:
   - `testDir: './e2e'`
-  - a `webServer` that runs the app (`node .next/standalone/server.js` after an approved `yarn build:standalone`, or `yarn dev` locally) and waits for it with `url` (for example `'http://localhost:3000'`), not `port`
+  - a `webServer` that runs the app (`node .next/standalone/server.js` during a release, after its `yarn build:standalone`, or `yarn dev` for a task) and waits for it with `url` (for example `'http://localhost:3000'`), not `port`
   - `baseURL`
   - two projects: desktop, and a mobile viewport narrower than the 850px breakpoint (for example 390px wide)
 - **`package.json` scripts** `"test": "jest"` and `"test:e2e": "playwright test"` are in place. Adding or changing a script needs user approval.

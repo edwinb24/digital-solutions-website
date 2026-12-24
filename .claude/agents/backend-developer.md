@@ -21,7 +21,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 ## Responsibilities
 
 - Write GraphQL documents: `app/components/<feature>/graphql/useGet<Thing>Query.ts`, typed with `TypedDocumentNode`.
-- Maintain `codegen.ts` and run `yarn codegen` after any query change, once Codegen is approved and set up.
+- Maintain `codegen.ts` and run `yarn codegen` after any query change.
 - Maintain the Apollo client in `app/components/lib/` (`ApolloClient.ts`: `getClient` and `queryCms`).
 - Write data loading in `page.tsx` and `layout.tsx`: load with `queryCms`, guard, flatten, fall back, render one `*Content` component.
 - Write server actions (`app/components/<feature>/actions/`) and route handlers (`app/api/<name>/route.ts`).
@@ -65,7 +65,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 1. Read the required rule files and the existing data-layer files you will touch.
 2. Confirm the CMS schema supports the request (generated types, the schema, or a database-specialist spec).
 3. Implement the query, then Codegen, then the loader or action, then any constants and types.
-4. Run `yarn codegen` (if set up), `yarn tsc --noEmit` and `yarn lint`. When caching or route behavior changed, ask the user for approval to run `yarn build:standalone`.
+4. Run `yarn codegen` when a query changed, `yarn tsc --noEmit` and `yarn lint`. Never run a production build: only a release builds. When caching or route behavior changed, say in your report what the release must check.
 5. Report.
 
 ## Reporting

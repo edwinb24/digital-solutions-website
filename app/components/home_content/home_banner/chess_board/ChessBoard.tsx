@@ -1,7 +1,6 @@
+import {buildChessBoardSquares} from '@/app/utils/chessBoardHandler'
 import {
-    CHESS_BOARD_FILES,
     CHESS_BOARD_PIECES,
-    CHESS_BOARD_RANKS,
     CHESS_PIECE_ICONS,
     PIECE_COLOR,
 } from '@/app/utils/constants'
@@ -9,14 +8,9 @@ import classes from './ChessBoard.module.css'
 
 // Draws the decorative top-down chessboard with the pieces from constants
 export default function ChessBoard() {
-    const boardSquares = CHESS_BOARD_RANKS.flatMap(rank =>
-        CHESS_BOARD_FILES.map((file, fileIndex) => {
-            const squareName = `${file}${rank}`
-            const boardPiece = CHESS_BOARD_PIECES.find(
-                piece => piece.square === squareName,
-            )
-            const darkSquare = (fileIndex + rank) % 2 === 1
-            const squareColorClass = darkSquare
+    const boardSquares = buildChessBoardSquares(CHESS_BOARD_PIECES).map(
+        ({name, dark, boardPiece}) => {
+            const squareColorClass = dark
                 ? classes.chessBoardDarkSquare
                 : classes.chessBoardLightSquare
             const squareHighlightClass = boardPiece?.highlighted
@@ -38,12 +32,12 @@ export default function ChessBoard() {
             return (
                 <div
                     className={`${classes.chessBoardSquare} ${squareColorClass} ${squareHighlightClass}`}
-                    key={squareName}
+                    key={name}
                 >
                     {pieceIcon}
                 </div>
             )
-        }),
+        },
     )
 
     return (

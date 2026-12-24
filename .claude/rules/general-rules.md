@@ -11,7 +11,7 @@ These are the shared standards for all code in this project. They apply to the m
 
 If two rules contradict each other, stop and report the conflict instead of picking one.
 
-Some existing files came from `create-next-app` and do not follow these standards yet (double quotes, semicolons, 2-space indentation). Any file you create must comply. If you modify an existing file, bring the whole file into compliance.
+Any file you create must comply. If you modify an existing file, bring the whole file into compliance.
 
 ## 2. Tech stack
 
@@ -27,7 +27,7 @@ Common commands:
 | Task | Command |
 |---|---|
 | Dev server | `yarn dev` |
-| Standalone production build (needs user approval) | `yarn build:standalone` |
+| Standalone production build (only in a release) | `yarn build:standalone` |
 | Run the standalone build (default port 3000) | `node .next/standalone/server.js` |
 | Lint | `yarn lint` |
 | Type check | `yarn typecheck` (the same as `yarn tsc --noEmit`) |
@@ -37,7 +37,7 @@ Common commands:
 
 ## 3. Approved libraries
 
-Only these libraries may be used. Some are not installed yet.
+Only these libraries may be used. Check `package.json` for the ones that are installed.
 
 | Library | Purpose | Notes |
 |---|---|---|
@@ -221,7 +221,7 @@ e2e/<flow-name>.spec.ts             # Playwright tests
 - **No other comments.** The one-line function comment is the only comment you may add on your own. This rule applies to the main agent and to every subagent. Do not add step labels inside functions, explanatory notes, `// NOTE - ...` or `// TODO - ...` tags, JSDoc blocks or commented-out code.
 - **Exceptions need the main agent's decision.** If you believe another comment is truly necessary (for example, a non-obvious workaround that would otherwise be "fixed" back into a bug), do not add it yourself:
   - **Subagents:** list it under `## Comment requests` in your report (section 12), with the file and line, the exact comment text and why it is needed. The main agent makes the final decision and adds the approved comments.
-  - **Main agent:** decide each request. Record every comment request, whether approved or rejected and whether it came from you or from a subagent, with its file and line. When the user's prompt has finished processing, include the full list in the final reply, under a **Comment exceptions** heading.
+  - **Main agent:** decide each request. Record every comment request, whether approved or rejected and whether it came from you or from a subagent, with its file and line. When the user's prompt has finished processing, include the full list in the final reply, in the **Comment exceptions** section that the user's Task Report output style defines. In a session without that style (for example a cloud session), end the reply with a **Comment exceptions** heading and the file and line, the exact comment text, the decision and the reason of each request.
 - **CSS:** global stylesheets use `/* Section Name */` headings. These are the only CSS comments allowed.
 
 ## 10. Error handling and logging
@@ -251,7 +251,7 @@ e2e/<flow-name>.spec.ts             # Playwright tests
 
 ## 12. Reporting format (all implementation agents)
 
-End every task with this report:
+A subagent ends every task with this report to the main agent. The main agent's own final reply follows the user's output style instead.
 
 ```
 ## Summary

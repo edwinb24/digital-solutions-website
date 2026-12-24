@@ -34,3 +34,9 @@ export type TypeChessBoardPiece = {
     pieceColor: PIECE_COLOR
     highlighted: boolean
 }
+
+export type TypeChessBoardSquare = {
+    name: string
+    dark: boolean
+    boardPiece: TypeChessBoardPiece | null
+}

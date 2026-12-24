@@ -4,7 +4,7 @@
 
 Digital Solutions website: the front end of a site whose content comes from a **headless WordPress CMS** through **WPGraphQL** (with ACF fields). It is built with **Next.js (App Router)**, **React 19** and **TypeScript** (strict). Data is fetched with **Apollo Client**, styling is **plain CSS Modules**, and tests use **Jest**, **React Testing Library** and **Playwright**. The package manager is **Yarn**. Never use npm, pnpm or bun to install packages.
 
-**All generated code, from you or from any subagent, must follow the project conventions below.** The existing `create-next-app` boilerplate in `app/` does not follow them yet. Any file that is created must comply, and any file that is modified must be brought fully into compliance.
+**All generated code, from you or from any subagent, must follow the project conventions below.** Any file that is created must comply, and any file that is modified must be brought fully into compliance.
 
 ## Where the standards are
 
@@ -95,7 +95,7 @@ Make sure to replace `<application_name>` with your application name.
 
 ## Production server
 
-- **Access:** the app runs on a DigitalOcean droplet. Reach it with the SSH alias from the local SSH config: `ssh -o BatchMode=yes e4-claude "<command>"`. The server details (address, users, keys) are in the workspace `CLAUDE.md` one folder up. This repo is public: never write the server's IP address, user names or key paths in it.
+- **Access:** the app runs on a DigitalOcean droplet. Reach it with the SSH alias from the local SSH config: `ssh -o BatchMode=yes e4-claude "<command>"`. The server details (address, users, keys) are in the workspace's `server-notes/e4digitalsolutions.com.md`, one folder up. This repo is public: never write the server's IP address, user names or key paths in it.
 - **SSH limits:** the server bans IPs that open too many SSH connections. Put all checks into one `ssh` call, and make no more than about 3 connections in 5 minutes.
 - **Docker access:** the alias logs in as a read-only user that isn't in the `docker` or `sudo` groups. `sudo` allows only `docker ps`, `docker logs` and `docker images`, called as `sudo -n /usr/bin/docker ps|logs|images ...`. Everything else is denied, including `docker inspect`, which would print the `.env` secrets.
 - **The developer's own account** on the server is in the `docker` group, so commands you give the user run `docker` without `sudo`.

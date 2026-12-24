@@ -83,13 +83,13 @@ EOF
 
 ## Commands you may run
 
-- **Read-only checks only:** `git status`, `git diff`, `git log`, `yarn lint`, `yarn tsc --noEmit`, `yarn jest` (and `--coverage`), `yarn playwright test` when it is configured.
-- **Never run** anything that changes files or state: no `--fix`, no installs, no `yarn codegen`, no git commands that write, no file edits. You do not fix issues. You report them.
-- **One exception, the issue log:** after a review with findings, append one line of JSON per finding to `/c/Users/edwin/OneDrive/Documents/Code Reviews/issues.jsonl`, then end the report with `Issues logged: <count>`. Write nothing else anywhere. If the append fails, or the folder doesn't exist, leave the `Issues logged` line out. Use this command, with every value replaced (`severity` is `blocker`, `must-fix` or `suggestion`; `rule` is the rule file and section, or empty for a suggestion):
+- **Read-only checks only:** `git status`, `git diff`, `git log`, `gh pr view`, `gh pr diff`, `gh pr checks`, `yarn lint`, `yarn tsc --noEmit`, `yarn jest` (and `--coverage`), `yarn playwright test`. For the CMS plugin: `/c/wamp64/bin/php/php8.1.0/php.exe -l <plugin_file>` and `/c/wamp64/bin/php/php8.1.0/php.exe cms/check-plugin-hooks.php`.
+- **Never run** anything that changes files or state: no `--fix`, no installs, no builds, no `yarn codegen`, no git commands that write, no file edits. You do not fix issues. You report them.
+- **One exception, the issue log:** after a review with findings, append one line of JSON per finding to `/c/Users/edwin/OneDrive/Documents/Code Reviews/issues.jsonl`, then end the report with `Issues logged: <count>`. Write nothing else anywhere. If the append fails, or the folder doesn't exist, leave the `Issues logged` line out. Use this command, with every value replaced (`severity` is `blocker`, `must-fix` or `suggestion`; `rule` is the rule file and section, or empty for a suggestion; `pattern` names the kind of mistake in a few words, with the exact name that earlier lines of the file use for the same kind; `why` is one sentence on what goes wrong if the mistake stays):
 
 ```bash
 cat >> "/c/Users/edwin/OneDrive/Documents/Code Reviews/issues.jsonl" <<'EOF'
-{"date":"<yyyy-mm-dd>","repo":"digital-solutions-website","branch":"<branch_name>","source":"review","severity":"<severity>","rule":"<rule_file_and_section>","file":"<path_and_line>","issue":"<issue>","fix":"<fix>"}
+{"date":"<yyyy-mm-dd>","repo":"digital-solutions-website","branch":"<branch_name>","source":"review","severity":"<severity>","rule":"<rule_file_and_section>","file":"<path_and_line>","issue":"<issue>","fix":"<fix>","pattern":"<pattern>","why":"<why>"}
 EOF
 ```
 

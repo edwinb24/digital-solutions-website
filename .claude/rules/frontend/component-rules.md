@@ -114,7 +114,7 @@ Component files never declare module-level constants. Every constant goes in `ap
   ```
 
 - **MUI icons:** `@mui/icons-material` may be imported only inside client components (files with `'use client'`), with named imports (`import {Close, Email} from '@mui/icons-material'`). A server component that needs an icon uses a custom icon instead. Nothing is ever imported from `@mui/material`.
-- **Sizing and color** come only from CSS Modules: set `font-size` and `color` on a wrapper or a `className`. Custom icons follow them through `1em` and `currentColor`. MUI icons follow them with `fontSize='inherit'`. Never use `sx`, `style` or `styled`.
+- **Sizing and color** come only from CSS Modules: set `font-size` and `color` on a wrapper or a `className`. Custom icons follow them through `1em` and `currentColor`. MUI icons follow them with `fontSize='inherit'` inside a wrapper whose class sets `font-size` and `color`. For an MUI icon, set them on the wrapper, not on its own `className`, which can lose to MUI's class of the same specificity. Never use `sx`, `style` or `styled`.
 - **Icon maps** (platform to icon) live in `constants.tsx` as `new Map([[ENUM.value, <Icon key={`${ENUM.value}`} />]])`.
 
 ## 8. Reference example

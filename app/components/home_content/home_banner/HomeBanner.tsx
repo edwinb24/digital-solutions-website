@@ -1,23 +1,24 @@
-import {BOOK_CODE_REVIEW_LINK, HOME_BANNER} from '@/app/utils/constants'
+import type {TypeHomeBanner} from '@/app/SharedTypes'
+import {BOOK_CODE_REVIEW_LINK} from '@/app/utils/constants'
 import Link from 'next/link'
 import ChessBoard from './chess_board/ChessBoard'
 import classes from './HomeBanner.module.css'
 
 // Renders the chessboard banner with the headline and the main call to action
-export default function HomeBanner() {
+export default function HomeBanner({homeBanner}: {homeBanner: TypeHomeBanner}) {
     return (
         <section className={classes.homeBanner}>
             <ChessBoard />
             <div className={classes.homeBannerBackdrop}></div>
             <div className={classes.homeBannerContent}>
                 <p className={classes.homeBannerEyebrow}>
-                    {HOME_BANNER.eyebrow}
+                    {homeBanner.eyebrow}
                 </p>
                 <h1 className={classes.homeBannerHeadline}>
-                    {HOME_BANNER.headline}
+                    {homeBanner.headline}
                 </h1>
                 <p className={classes.homeBannerParagraph}>
-                    {HOME_BANNER.paragraph}
+                    {homeBanner.paragraph}
                 </p>
                 <Link
                     className={classes.homeBannerCallToAction}

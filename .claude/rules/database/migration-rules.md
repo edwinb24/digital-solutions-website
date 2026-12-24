@@ -17,7 +17,7 @@ Any change to the CMS content model is a migration: adding, renaming or removing
 
 - **Version the content model.** Post types and ACF field groups are registered in PHP in the content-model plugin, `cms/e4-content-model/` (`database-rules.md` section 6). A person may also change the model in WordPress admin (`database-rules.md` section 1); the order in section 3 applies to that change too.
 - **Data changes** (backfills, moving values between fields) are done with WP-CLI commands or scripts that can be repeated safely. Never run hand-edited SQL against production.
-- **Rehearse on staging.** Every migration is rehearsed on a staging copy and preceded by a database backup. There is no staging CMS yet: until there is one, a migration that removes or renames anything needs the user's explicit approval and a database backup first. An expand-only change relies on the deploy workflow, which restores the previous plugin when the check query fails.
+- **Rehearse on staging.** Every migration is rehearsed on a staging copy and preceded by a database backup. There is no staging CMS yet: until there is one, a migration that removes or renames anything needs the user's explicit approval and a database backup first. An expand-only change in the plugin relies on the deploy workflow, which restores the previous plugin when the check query fails. A change in WordPress admin has no automatic restore, so back up the database first.
 
 ## 3. Backward-compatible order (expand, then contract)
 

@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Read-only reviewer that checks every code change against the project standards. Use proactively after frontend-developer, backend-developer or qa-engineer (or the main agent) finishes a change, before the work is reported as done, and whenever the user asks for a review. It checks each changed file against general-rules.md plus the rule folder for that file's area, and checks that each agent stayed within its boundaries. It returns findings and a verdict and never edits files.
+description: Read-only reviewer that checks every code change against the project standards. Use proactively after frontend-developer, backend-developer or qa-engineer (or the main agent) finishes a change, before the work is reported as done, and whenever the user asks for a review. In work that goes through the task-development skill, use it once per version of the pull request. It checks each changed file against general-rules.md plus the rule folder for that file's area, and checks that each agent stayed within its boundaries. It returns findings and a verdict and never edits files.
 tools: Read, Glob, Grep, Bash
 model: sonnet
 ---

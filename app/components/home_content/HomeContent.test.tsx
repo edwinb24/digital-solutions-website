@@ -72,6 +72,16 @@ const buildHomePageData = (
     },
 })
 
+// Rewrites every status list as the plain string of the radio fields
+const toStringStatusShape = (
+    homePageData: GetHomePageContentQuery,
+): GetHomePageContentQuery =>
+    JSON.parse(JSON.stringify(homePageData), (key, value) =>
+        ['serviceStatus', 'approachStepStatus'].includes(key)
+            ? value[0]
+            : value,
+    )
+
 // Reads the item titles of one list in the order they show
 const readListTitles = (list: HTMLElement): Array<string | null> =>
     within(list)
@@ -145,6 +155,30 @@ describe('HomeContent', () => {
             '2. Second step',
             '10. Last step',
         ])
+    })
+
+    it('shows only published items when the statuses are strings', () => {
+        const homePageData = toStringStatusShape(
+            buildHomePageData(
+                [
+                    buildServiceNode('Draft service', 'draft'),
+                    buildServiceNode('Shown service', 'published'),
+                    buildServiceNode('Hidden service', 'hidden'),
+                ],
+                [
+                    buildApproachStepNode('Draft step', 1, 'draft'),
+                    buildApproachStepNode('Shown step', 2, 'published'),
+                    buildApproachStepNode('Hidden step', 3, 'hidden'),
+                ],
+            ),
+        )
+
+        render(<HomeContent homePageData={homePageData} />)
+
+        const [serviceList, approachStepList] = screen.getAllByRole('list')
+
+        expect(readListTitles(serviceList)).toEqual(['Shown service'])
+        expect(readListTitles(approachStepList)).toEqual(['2. Shown step'])
     })
 
     it('shows the empty messages when no item is published', () => {

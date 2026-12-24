@@ -39,7 +39,7 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 
 ## 4. Security and operations
 
-- WPGraphQL exposes only the types and fields the site needs. Public introspection is off in production, and depth and complexity limits are set.
+- WPGraphQL exposes only the types and fields the site needs. Public introspection is on, because `yarn codegen` reads the schema without a login (`backend/security-rules.md` section 4). Depth and complexity limits are set.
 - The database user has least privilege, database admin tools are not publicly reachable, and automated backups exist before any change.
 
 ## 5. Specification format

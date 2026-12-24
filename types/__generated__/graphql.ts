@@ -2547,7 +2547,7 @@ export type GeneralSettings = Node & {
   timezone?: Maybe<Scalars['String']['output']>;
   /** Site title. */
   title?: Maybe<Scalars['String']['output']>;
-  /** Site URL. */
+  /** The URL where WordPress core files are served. May differ from the public site URL. */
   url?: Maybe<Scalars['String']['output']>;
 };
 
@@ -5998,6 +5998,8 @@ export type ReadingSettings = Node & {
   id: Scalars['ID']['output'];
   /** The ID of the page that should display the latest posts */
   pageForPosts?: Maybe<Scalars['Int']['output']>;
+  /** The ID of the page that should be displayed as the privacy policy page */
+  pageForPrivacyPolicy?: Maybe<Scalars['Int']['output']>;
   /** The ID of the page that should be displayed on the front page */
   pageOnFront?: Maybe<Scalars['Int']['output']>;
   /** Blog pages show at most. */
@@ -8637,6 +8639,8 @@ export type Settings = {
   /** Settings of the integer Settings Group */
   readingSettingsPageForPosts?: Maybe<Scalars['Int']['output']>;
   /** Settings of the integer Settings Group */
+  readingSettingsPageForPrivacyPolicy?: Maybe<Scalars['Int']['output']>;
+  /** Settings of the integer Settings Group */
   readingSettingsPageOnFront?: Maybe<Scalars['Int']['output']>;
   /** Settings of the integer Settings Group */
   readingSettingsPostsPerPage?: Maybe<Scalars['Int']['output']>;
@@ -9756,6 +9760,8 @@ export type UpdateSettingsInput = {
   generalSettingsTitle?: InputMaybe<Scalars['String']['input']>;
   /** The ID of the page that should display the latest posts */
   readingSettingsPageForPosts?: InputMaybe<Scalars['Int']['input']>;
+  /** The ID of the page that should be displayed as the privacy policy page */
+  readingSettingsPageForPrivacyPolicy?: InputMaybe<Scalars['Int']['input']>;
   /** The ID of the page that should be displayed on the front page */
   readingSettingsPageOnFront?: InputMaybe<Scalars['Int']['input']>;
   /** Blog pages show at most. */

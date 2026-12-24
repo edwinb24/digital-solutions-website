@@ -33,7 +33,7 @@ Common commands:
 | Type check | `yarn typecheck` (the same as `yarn tsc --noEmit`) |
 | Unit and component tests | `yarn jest` |
 | End-to-end tests | `yarn playwright test` |
-| Regenerate GraphQL types | `yarn codegen` (needs the Codegen credentials in `.env.local`, see `README.md`) |
+| Regenerate GraphQL types | `yarn codegen` (needs no login, see `README.md`) |
 
 ## 3. Approved libraries
 

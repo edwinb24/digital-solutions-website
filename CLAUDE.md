@@ -76,7 +76,7 @@ Every change goes through a pull request into `main`, whatever its size. The ste
 
 ## Commands
 
-`yarn dev` · `yarn build:standalone` (approval required) · `node .next/standalone/server.js` (run the standalone build) · `yarn lint` · `yarn tsc --noEmit` · `yarn jest` · `yarn playwright test` (once installed) · `yarn codegen` (needs the Codegen credentials in `.env.local`, see `README.md`)
+`yarn dev` · `yarn build:standalone` (approval required) · `node .next/standalone/server.js` (run the standalone build) · `yarn lint` · `yarn tsc --noEmit` · `yarn jest` · `yarn playwright test` (once installed) · `yarn codegen`
 
 ### Suggesting commands with values to replace
 

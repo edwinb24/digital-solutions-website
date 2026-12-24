@@ -22,7 +22,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Standalone production build | `yarn build:standalone` |
 | Run the standalone build locally | `node .next/standalone/server.js` |
 
-> **NOTE:** The standalone server listens on port 3000 on all network addresses by default, the same as in the container. Run `yarn build:standalone` first if the code changed: the server runs the last build.
+> **NOTE:** The standalone server listens on port 3000 on all network addresses by default, the same as in the container. The server runs the last build, which only a release makes. To see code changes, use `yarn dev`.
 
 ## Environment variables
 
@@ -233,7 +233,7 @@ On the server, as your own user:
 
 | Where | Error | Fix |
 |---|---|---|
-| GitHub Actions | `.next/standalone/server.js is missing` or `.next/standalone/.next/static is missing` | The standalone build isn't committed. Run `yarn build:standalone`, then `git add -A .next/standalone`, commit and push |
+| GitHub Actions | `.next/standalone/server.js is missing` or `.next/standalone/.next/static is missing` | The release has no complete standalone build. Make a new release, with its one build on the release branch ([Release a new version](#release-a-new-version)) |
 | GitHub Actions | `The SSH_HOST repository secret is missing or empty` (or `SSH_USER`), or `usage: ssh ...` | A repository secret is missing or empty. Set it in **Settings → Secrets and variables → Actions → Repository secrets**, then use **Run workflow** |
 | Your computer | `failed to connect to the docker API` | Start Docker Desktop and wait for **Engine running** |
 | Your computer | `bash: =: command not found` | You used PowerShell syntax in Git Bash. Use `sha=$(git rev-parse --short HEAD)` |
@@ -253,7 +253,7 @@ On the server, as your own user:
 
 ## CMS content model
 
-The CMS's post types and ACF field groups are code: the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules for changing it are in [database-rules.md](.claude/rules/database/database-rules.md), section 6. Post types and field groups are never changed in WordPress admin. Only content is entered there.
+The CMS's post types and ACF field groups are code: the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules for changing it are in [database-rules.md](.claude/rules/database/database-rules.md), section 6. An agent changes post types and field groups only in the plugin. A person may also create and change them in WordPress admin; section 1 of the same file says what to do after that.
 
 ### How a change reaches the CMS
 

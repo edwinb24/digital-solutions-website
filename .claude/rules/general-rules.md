@@ -37,7 +37,7 @@ Common commands:
 
 ## 3. Approved libraries
 
-Only these libraries may be used. Some are not installed yet.
+Only these libraries may be used. Check `package.json` for the ones that are installed.
 
 | Library | Purpose | Notes |
 |---|---|---|

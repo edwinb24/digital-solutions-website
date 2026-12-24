@@ -11,7 +11,7 @@ These are the shared standards for all code in this project. They apply to the m
 
 If two rules contradict each other, stop and report the conflict instead of picking one.
 
-Some existing files came from `create-next-app` and do not follow these standards yet (double quotes, semicolons, 2-space indentation). Any file you create must comply. If you modify an existing file, bring the whole file into compliance.
+Any file you create must comply. If you modify an existing file, bring the whole file into compliance.
 
 ## 2. Tech stack
 

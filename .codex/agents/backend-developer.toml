@@ -17,7 +17,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 ## Responsibilities
 
 - Write GraphQL documents: `app/components/<feature>/graphql/useGet<Thing>Query.ts`, typed with `TypedDocumentNode`.
-- Maintain `codegen.ts` and run `yarn codegen` after any query change, once Codegen is approved and set up.
+- Maintain `codegen.ts` and run `yarn codegen` after any query change.
 - Maintain the Apollo client in `app/components/lib/` (`ApolloClient.ts`: `getClient` and `queryCms`).
 - Write data loading in `page.tsx` and `layout.tsx`: load with `queryCms`, guard, flatten, fall back, render one `*Content` component.
 - Write server actions (`app/components/<feature>/actions/`) and route handlers (`app/api/<name>/route.ts`).

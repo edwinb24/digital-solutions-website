@@ -52,6 +52,7 @@ jobs:
                   for file in "$PLUGIN_SOURCE"/*.php; do
                     php -l "$file"
                   done
+                  php cms/check-plugin-hooks.php "$PLUGIN_SOURCE"
 
             - name: Set up SSH
               env:

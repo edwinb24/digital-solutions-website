@@ -216,7 +216,7 @@ On the server, as your own user:
 
 | Where | Error | Fix |
 |---|---|---|
-| GitHub Actions | `.next/standalone/server.js is missing` or `.next/standalone/.next/static is missing` | The release has no complete standalone build. Make a new release, with its one build on the release branch ("Releasing a new version") |
+| GitHub Actions | `.next/standalone/server.js is missing` or `.next/standalone/.next/static is missing` | The release has no complete standalone build. Make a new release, with its one build on the release branch ([Release a new version](#release-a-new-version)) |
 | GitHub Actions | `The SSH_HOST repository secret is missing or empty` (or `SSH_USER`), or `usage: ssh ...` | A repository secret is missing or empty. Set it in **Settings → Secrets and variables → Actions → Repository secrets**, then use **Run workflow** |
 | Your computer | `failed to connect to the docker API` | Start Docker Desktop and wait for **Engine running** |
 | Your computer | `bash: =: command not found` | You used PowerShell syntax in Git Bash. Use `sha=$(git rev-parse --short HEAD)` |

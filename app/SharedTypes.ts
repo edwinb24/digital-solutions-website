@@ -18,7 +18,7 @@ export type TypeServiceEntry = {
     numberLabel: string
     title: string
     description: string
-    chessPiece: CHESS_PIECE
+    chessPiece: CHESS_PIECE | null
 }
 
 export type TypeApproachStep = {

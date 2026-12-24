@@ -17,7 +17,7 @@ These extend `.claude/rules/general-rules.md`. Read that file first. These rules
 ## 2. Data flow from page to UI
 
 ```
-page.tsx (server)            → fetches with getClient().query(...), guards error and missing data,
+page.tsx (server)            → fetches with queryCms(...), guards missing data,
                                flattens CMS nodes, applies '' and enum fallbacks
   └─ <FeatureName>Content    → receives typed props (a generated <Operation>Query type or a Type* shape)
        ├─ <Thing>Entry        → one item of a list, built with .map in the parent
@@ -27,11 +27,11 @@ page.tsx (server)            → fetches with getClient().query(...), guards err
 - **One body component per page.** Each page renders a single `<FeatureName>Content` component, which contains the page's `<main>`.
 - **Props types.** Content components are typed with the generated query type (for example `servicesPageData: GetServicesPageQuery`) when they receive the raw query result. When they receive flattened fields, they use a `Type*` shape from `app/SharedTypes.ts`.
 - **CMS HTML** (`content`, `description`) is rendered only with `parseCmsHtml(...)` from `@/app/utils/htmlHandler`. Never import `html-react-parser` in a component and never use `dangerouslySetInnerHTML`.
-- **No fetching in UI components.** They must not call `getClient()`, `fetch` the CMS or define GraphQL documents. They receive data as props. Ask the backend-developer for any data you are missing.
+- **No fetching in UI components.** They must not call `getClient()` or `queryCms()`, `fetch` the CMS or define GraphQL documents. They receive data as props. Ask the backend-developer for any data you are missing.
 
 ## 3. Root layout and shared chrome
 
-- `app/layout.tsx` imports `globals.css` and `reset.css`, fetches shared data (menus, footer links) and renders `<html lang='en'><body><ApolloWrapper>{header}{children}{footer}</ApolloWrapper></body></html>`.
+- `app/layout.tsx` imports `globals.css` and `reset.css`, fetches shared data (menus, footer links) and renders `<html lang='en'><body>{header}{children}{footer}</body></html>`.
 - The header and footer are feature components in `app/components/header/` and `app/components/footer/`, typed with the generated query types of the layout's queries.
 - The page grid (header, main, footer) is defined in `reset.css` through `grid-template-areas`. Feature components put their content in a `<main>` element.
 
@@ -48,7 +48,7 @@ page.tsx (server)            → fetches with getClient().query(...), guards err
 - **Local state only:** `useState` for UI state and `useEffect` for timers and subscriptions.
 - **Effects** list complete dependency arrays and return a cleanup function (`clearInterval`, removing listeners).
 - **Derive, don't store.** Compute values during render (filtered lists, class names, labels) instead of keeping them in state.
-- **No server data in client state.** Server data stays in props, or in the Apollo cache when a client component queries.
+- **No server data in client state.** Server data stays in props.
 - **No global state libraries.** If state must be shared across distant components, propose a plan before adding React Context.
 
 ## 6. Forms

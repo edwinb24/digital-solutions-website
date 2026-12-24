@@ -1,0 +1,11 @@
+.errorPage {
+    padding-top: 120px;
+    padding-bottom: 120px;
+    text-align: center;
+}
+
+.errorPageTitle {
+    margin-bottom: 16px;
+    font-size: 32px;
+    font-weight: 800;
+}

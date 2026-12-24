@@ -28,78 +28,77 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
 
-| Variable | Where | Used by |
-|---|---|---|
-| `CODEGEN_CMS_USER_NAME` | `.env.local` only | `yarn codegen` |
-| `CODEGEN_CMS_APPLICATION_PASSWORD` | `.env.local` only | `yarn codegen` |
-
-The app itself needs no variables yet. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
+No variable is needed yet, for the app or for `yarn codegen`. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
 
 ## GraphQL types
 
 `yarn codegen` reads the CMS's GraphQL schema and generates TypeScript types: the schema types in `types/__generated__/graphql.ts`, and a `*.generated.ts` file next to each query file under `app/`. The generated files are committed. Never edit them by hand: change the query and run `yarn codegen` again, then `yarn tsc --noEmit`.
 
-Public introspection is turned off on the CMS, so Codegen reads the schema as a logged-in WordPress user. Set it up once:
+Public introspection is on in the CMS, so Codegen reads the schema without a login: it needs no WordPress account and no `.env.local`. The setting is **GraphQL → Settings → WPGraphQL General Settings → Let logged-out visitors read the schema (introspection)** in WordPress (`https://api.e4digitalsolutions.com/wp-admin`). If it is turned off, `yarn codegen` fails.
 
-1. In WordPress (`https://api.e4digitalsolutions.com/wp-admin`), create a user with the **Subscriber** role for Codegen only.
-2. Logged in as an administrator, open **Users → that user → Application Passwords**, enter a name such as `codegen` and click **Add New Application Password**. Copy the password: WordPress shows it only once.
-3. Add these lines to `.env.local` in the project root:
-   ```ini
-   CODEGEN_CMS_USER_NAME=<cms_user_name>
-   CODEGEN_CMS_APPLICATION_PASSWORD="<cms_application_password>"
-   ```
-   Make sure to replace `<cms_user_name>` with the Subscriber's user name, and `<cms_application_password>` with the Application Password from step 2. Keep the quotes: the password contains spaces.
-
-Then run it in the project root:
+Run it in the project root:
 
 ```bash
 yarn codegen
 ```
 
-`codegen.ts` loads `.env.local` itself and stops with an error naming the two variables if either is missing. It never prints their values.
+## Content edits
 
-> **CAUTION:** The CMS bans an IP address for 24 hours after 3 failed logins, and a request with a wrong Application Password counts as one. If `yarn codegen` fails with `401` or `403`, check the user name and password before running it again.
+An edit in WordPress shows on the site **after about a minute, plus one visit**. It needs no release and no other step.
+
+The server saves each page and refreshes it from the CMS at most every 60 seconds:
+
+1. For 60 seconds, every visit gets the saved page.
+2. The first visit after that still gets the saved page, and the server fetches the new content in the background.
+3. The next visit shows the edit.
+
+To check an edit, wait a minute, open the page, then reload it after a few seconds.
+
+- **WordPress is down:** visitors keep the last good page, and the server tries again on later visits.
+- **Right after a release:** the first visit can show the content from the time of the build. The refresh then works as above.
+
+The time is `revalidate` in `app/layout.tsx`. The rules for it are in [backend-rules.md](.claude/rules/backend/backend-rules.md), section 4.
 
 ## Deploying
 
 The app runs in a Docker container on an Ubuntu server, behind an Apache reverse proxy that handles HTTPS. The container listens on `127.0.0.1:3000` only. Images are stored in GitHub Container Registry (GHCR) as `ghcr.io/edwinb24/digital-solutions-website`, tagged with the short commit SHA and `latest`. The package is public, like this repository, so the server pulls it without a login. The image contains only the committed `.next/standalone` folder, never a `.env` file.
 
-The live version is the `prod` branch. Work is merged into `main` through pull requests, and merging into `main` never deploys. A release is a pull request from `main` into `prod`.
+The live version is the `prod` branch. Work is merged into `main` through pull requests, and merging into `main` never deploys. A release is a pull request from a release branch (`main` plus a new build) into `prod`.
 
 ### Release a new version
 
 Task pull requests into `main` carry source changes only. A release builds the app **once**, from the latest `main`, so the build always matches the code being released.
 
-Run steps 1 to 4 on your computer, in Git Bash, in the project root.
+Run steps 1 to 5 on your computer, in Git Bash, in the project root.
 
-1. Start a build branch from the latest `main`:
+1. Start a release branch from the latest `main`, and merge `prod` into it so that the release pull request has no conflict:
    ```bash
-   git checkout main && git pull --ff-only origin main && git checkout -b release/build-<release_date>
+   git fetch origin && git checkout -b release/<release_date> --no-track origin/main && git merge --no-edit origin/prod
+   git diff --quiet origin/main HEAD -- ':/' ':(top,exclude).next/standalone' && echo CLEAN
    ```
-   Make sure to replace `<release_date>` with today's date, for example `2026-11-28`.
+   Make sure to replace `<release_date>` with today's date, for example `2026-12-03`. The last command must print `CLEAN`. If it doesn't, or the merge has a conflict, `prod` has a change that `main` doesn't have: put that change into `main` with a task pull request first, then start again.
 2. Build the standalone app:
    ```bash
    yarn build:standalone
    ```
 3. Test the build: start `node server.js` from `.next/standalone`, then run `yarn test:e2e` (it reuses the server on port 3000). Stop the server, then delete `.next/standalone/.next/server/route-cache/` if the run created it.
-4. Commit **only the `.next/standalone` folder**, push the branch and open a pull request into `main`:
+4. Commit **only the `.next/standalone` folder** and push the branch:
    ```bash
    git add -A .next/standalone
    git commit -m "Standalone build for the <release_date> release"
-   git push -u origin release/build-<release_date>
+   git push -u origin release/<release_date>
    ```
-   Make sure to replace `<release_date>` with the same date as in step 1. `-A` also stages the build files that the new build deleted.
+   Make sure to replace `<release_date>` with the same date as in step 1. `-A` also stages the build files that the new build deleted. The build goes into `prod` only, so `main` keeps an older `.next/standalone`.
 
-   > **CAUTION:** The image is made from the committed `.next/standalone` folder. Without a new build, the previous build goes to production again.
+   > **CAUTION:** The deploy uses the committed `.next/standalone` folder as it is. Without a new build, the old build goes to production again.
 
-5. Merge the build pull request into `main`. If another pull request was merged into `main` after step 1, the build is out of date: start again at step 1.
-6. Open a release pull request from `main` into `prod`. On GitHub, go to **Pull requests → New pull request**, set **base** to `prod` and **compare** to `main`. Or run:
+5. Open the release pull request from the release branch into `prod`:
    ```bash
-   gh pr create --base prod --head main --title "Release <release_date>" --body "Release main to prod"
+   gh pr create --base prod --head release/<release_date> --title "Release <release_date>" --body "Release main to prod"
    ```
-   Make sure to replace `<release_date>` with today's date, for example `2026-11-28`.
-7. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
-8. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
+   Make sure to replace `<release_date>` with the same date as in step 1. On GitHub, the comparison `main...release/<release_date>` must show only `.next/standalone`.
+6. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
+7. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
 
 The workflow runs only when `.next/standalone/**`, `Dockerfile`, `.dockerignore` or `.github/workflows/deploy.yml` change, so a change to only `README.md` doesn't deploy. A release that changes the CMS plugin also starts **Deploy the CMS content model** (see [CMS content model](#cms-content-model)). To run it again without a new commit, use **Run workflow** on the same page and choose `prod`. A run started from any other branch skips the deploy job.
 
@@ -124,7 +123,7 @@ Use this only when GitHub Actions isn't available. You build and push the image 
 Run these in Git Bash, in the project root.
 
 1. Start Docker Desktop and wait until it shows **Engine running**.
-2. Do steps 1 to 4 of [Release a new version](#release-a-new-version), so that `prod` holds what you deploy. If GitHub Actions comes back later, it deploys the same commit again, which is harmless. Then check out the latest `prod`:
+2. Do steps 1 to 6 of [Release a new version](#release-a-new-version), so that `prod` holds what you deploy. If GitHub Actions comes back later, it deploys the same commit again, which is harmless. Then check out the latest `prod`:
    ```bash
    git checkout prod
    git pull --ff-only origin prod
@@ -259,9 +258,10 @@ The CMS's post types and ACF field groups are code: the WordPress plugin in [`cm
 ### How a change reaches the CMS
 
 1. A task pull request changes the plugin and [`cms/check-content-model.graphql`](cms/check-content-model.graphql), and is merged into `main` like any other change.
-2. A release (the pull request from `main` into `prod`) carries it to `prod`.
+2. A release (the release pull request into `prod`) carries it to `prod`.
 3. GitHub Actions runs **Deploy the CMS content model** (`.github/workflows/deploy-cms.yml`). It runs only when the plugin, the check query or the workflow changes, and separately from **Deploy to production**. It:
    - checks the plugin with `php -l` and stops if the plugin folder has a subfolder
+   - checks with [`cms/check-plugin-hooks.php`](cms/check-plugin-hooks.php) that every hook calls a function that exists
    - checks that the server folder belongs to the deploy user, with the group `www-data` and mode `2750`
    - saves the current plugin in the deploy user's home folder (`~/e4-content-model-previous`)
    - copies the plugin with `rsync`, then checks that every file has the group `www-data` and mode `640`
@@ -289,7 +289,7 @@ The change is live as soon as the run finishes. The plugin stays active, so no W
 
 **Phase 2: Release and activate**
 
-- **2.1** You, on GitHub, merge the release pull request from `main` into `prod`.
+- **2.1** You, on GitHub, merge the release pull request into `prod`.
 - **2.2** You or Claude, on GitHub, open **Actions → Deploy the CMS content model** and check that the run passes. On this first run the plugin isn't active yet, so the check query still tests the imported definitions. Step 2.4 is the real test of the plugin.
 - **2.3** You, in WordPress admin → **Plugins**, activate **E4 Content Model**. WordPress allows it only while ACF, WPGraphQL and WPGraphQL for ACF are active.
 - **2.4** Claude, on the developer's PC, runs the check query and `yarn codegen`. The description of `serviceOrder` must read "Ascending sort position of the service, from 1". Only the plugin has that text, so it shows that the plugin's definitions are live.
@@ -325,5 +325,6 @@ The post types and field groups that were imported in WordPress have the same na
 | `... It must belong to the deploy user, with the group www-data and mode 2750` | On the server, as your own user: `sudo chown <deploy_user>:www-data <plugin_folder> && sudo chmod 2750 <plugin_folder>`. Replace `<deploy_user>` as in step 1.1, and `<plugin_folder>` with the folder from step 1.1 |
 | `... may hold only files, no subfolders or links` | Move the code from the subfolder into `e4-content-model.php` |
 | `These plugin files aren't plain files with the group www-data and mode 640: ...` | `rsync` keeps the mode of a file that already exists, so a wrong mode stays until someone fixes it. On the server, as your own user: `sudo chgrp www-data <plugin_file> && sudo chmod 640 <plugin_file>`. Replace `<plugin_file>` with each path from the error. Then use **Re-run all jobs** |
+| `The hook '...' calls ..., which does not exist` | The run stopped before it copied anything. Correct the callback name in `e4-content-model.php` |
 | `The check query failed: ...` | The new plugin broke a field group or a post type. The run restored the previous plugin. Fix the plugin, or the check query if the change was intended |
 | `Permission denied (publickey)` or `Host key verification failed` | A repository secret is wrong. See [Common errors](#common-errors) of the site deploy |

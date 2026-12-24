@@ -25,7 +25,7 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 - **ACF field groups:**
   - One group per post type, named `<Thing> Fields` and exposed to GraphQL as `<thing>Fields` (`serviceFields`), with "Show in GraphQL" turned on.
   - Field GraphQL names are camelCase, descriptive and identical to the prop names the front end uses (`shortDescription`, `linkToBooking`, `featuredImage`). This lets the front end flatten nodes with a spread.
-- **Status fields:** every listable type has a select field `<thing>Status` with lowercase values (`published`, `draft`, `hidden`). Each one is mirrored by a string enum in `app/utils/constants.tsx` (`SERVICE_STATUS`). New values must be added in both places.
+- **Status fields:** every listable type has a radio field `<thing>Status` with lowercase values (`published`, `draft`, `hidden`), built by `buildStatusField()`. WPGraphQL returns a radio field as a `String` (a select field comes back as a list). Each one is mirrored by a string enum in `app/utils/constants.tsx` (`HOME_PAGE_SERVICE_STATUS`). New values must be added in both places.
 - **Repeaters** are for ordered child lists (for example sessions or features), with camelCase sub-field names prefixed by the parent context (`sessionStartTime`, `sessionNotes`).
 - **Image fields** return the media node. Alt text is required in the CMS for every image used by the site.
 - **Menus and global settings** (navigation flags such as `addToMainMenu`, social links) are modeled as fields or a dedicated post type so editors can change them without a deploy.
@@ -34,12 +34,12 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 ## 3. Performance
 
 - **Filter with taxonomies.** Use them instead of filtering on meta fields (`meta_query` is slow at scale).
-- **Bound every list query** with `first:`. Use cursor pagination beyond 100 items.
-- **Caching:** recommend persistent object caching (for example Redis) and WPGraphQL caching or invalidation at the CMS level. Front-end revalidation is driven by webhooks (see `backend/backend-rules.md` section 5).
+- **List size:** queries set `first:` only when a requirement names a limit (`backend/api-rules.md` section 2). Use cursor pagination beyond 100 items.
+- **Caching:** recommend persistent object caching (for example Redis) and WPGraphQL caching or invalidation at the CMS level. The front end refreshes every page every 60 seconds (`backend/backend-rules.md` section 4).
 
 ## 4. Security and operations
 
-- WPGraphQL exposes only the types and fields the site needs. Public introspection is off in production, and depth and complexity limits are set.
+- WPGraphQL exposes only the types and fields the site needs. Public introspection is on, because `yarn codegen` reads the schema without a login (`backend/security-rules.md` section 4). Depth and complexity limits are set.
 - The database user has least privilege, database admin tools are not publicly reachable, and automated backups exist before any change.
 
 ## 5. Specification format
@@ -64,5 +64,5 @@ The post types and ACF field groups are code: the WordPress plugin `cms/e4-conte
 - **Keys and names are permanent.** Saved values are linked to the field `name` (the meta key) and the field `key`. Keep both when you change a field. Renaming either is a breaking migration (`migration-rules.md` section 3). New keys follow the pattern `group_e4_<thing>_fields` and `field_e4_<thing>_<field_name>`.
 - **Check query.** `cms/check-content-model.graphql` asks for every field group on its type. Add each new post type and field to it in the same change. The deploy workflow runs it after every CMS deploy and restores the previous plugin when it fails.
 - **PHP style.** The general rules apply where they fit PHP: 4 spaces, single quotes, short array syntax with trailing commas, 80 columns, long descriptive names, and a one-line purpose comment above every named function. Functions are camelCase in the `E4ContentModel` namespace and are hooked as `__NAMESPACE__ . '\<functionName>'`. The plugin header block at the top of the file is the only other comment.
-- **Check before a PR.** Run `php -l` on the file (the WAMP PHP on the developer's PC works: `C:\wamp64\bin\php\php8.1.0\php.exe`). The CMS runs PHP 8.3, so the plugin needs PHP 8.1 or later only.
+- **Check before a PR.** Run `php -l` on the file (the WAMP PHP on the developer's PC works: `C:\wamp64\bin\php\php8.1.0\php.exe`), then `php cms/check-plugin-hooks.php`, which stops on a hook whose function does not exist (`php -l` doesn't see that). The deploy workflow runs both. The CMS runs PHP 8.3, so the plugin needs PHP 8.1 or later only.
 - **Required plugins.** The header's `Requires Plugins` line names ACF (free), WPGraphQL and WPGraphQL for ACF by their folder names. If the CMS ever moves to ACF Pro, change `advanced-custom-fields` to `advanced-custom-fields-pro`.

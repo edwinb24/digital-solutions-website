@@ -35,8 +35,8 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
       GetAllServicesQuery,
       GetAllServicesQueryVariables
   > = gql`
-      query GetAllServices($first: Int!) {
-          services(first: $first) {
+      query GetAllServices {
+          services {
               nodes {
                   id
                   title
@@ -57,14 +57,14 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
   `
   ```
 
-- **Typing:** documents are always typed as `TypedDocumentNode<Query, Variables>` with the generated types, so `getClient().query(...)` returns typed `data`.
+- **Typing:** documents are always typed as `TypedDocumentNode<Query, Variables>` with the generated types, so `queryCms(...)` returns typed `data`.
 - **Indentation:** GraphQL inside the template literal is indented 4 spaces per level.
 
 ## 2. WPGraphQL best practices
 
-- **Variables, never interpolation.** Pass values through typed variables (`$id: ID!`, `$first: Int!`). Never interpolate values into the `gql` template.
+- **Variables, never interpolation.** Pass values through typed variables (`$id: ID!`, `$slug: ID!`). Never interpolate values into the `gql` template.
 - **Request only what the UI uses.** Every node includes `id`, which Apollo needs for cache normalization. `__typename` is added automatically.
-- **Paginate connections.** Always set `first:`. WPGraphQL returns 10 items by default and caps at 100. For more than 100, use cursor pagination (`pageInfo {hasNextPage endCursor}` with `after:`).
+- **Set `first:` only when a requirement names a limit** (user decision, 2026-12-21, as in Blackcat). Without `first:`, WPGraphQL returns at most 10 items, so tell the user when a list may grow past 10. Past 100 items, use cursor pagination (`pageInfo {hasNextPage endCursor}` with `after:`).
 - **Look up single nodes** by global ID (constants `*_PAGE_ID`) or by slug or URI with `idType` (`service(id: $slug, idType: SLUG)`). Dynamic routes use the slug.
 - **ACF fields** are read through their GraphQL field-group name (`serviceFields { ... }`). Use the exact field names from the schema. Never guess.
 - **Images:** request `sourceUrl` and `altText`, plus `mediaDetails {width height}` when the layout needs the real dimensions.
@@ -81,7 +81,7 @@ Codegen is set up (task 3.4: `@graphql-codegen/cli` 8, `typescript` 7, `typescri
   ```ts
   const config: CodegenConfig = {
       overwrite: true,
-      schema: [{'<WPGraphQL endpoint, same value as SERVER_URL>': {headers: {Authorization: buildCmsAuthorizationHeader()}}}],
+      schema: '<WPGraphQL endpoint, same value as SERVER_URL>',
       documents: ['app/**/*.{ts,tsx}'],
       ignoreNoDocuments: true,
       generates: {
@@ -102,7 +102,7 @@ Codegen is set up (task 3.4: `@graphql-codegen/cli` 8, `typescript` 7, `typescri
   }
   ```
 
-- **Schema access.** Public introspection is off on the CMS (`database/database-rules.md` section 4). Codegen introspects with HTTP Basic auth: a WordPress Subscriber user and its Application Password, read from `.env.local` as `CODEGEN_CMS_USER_NAME` and `CODEGEN_CMS_APPLICATION_PASSWORD`. Only `codegen.ts` reads them, at codegen time (the exception in `security-rules.md` section 1). It writes the endpoint URL out, because Codegen's config loader can't load the JSX in `constants.tsx` (the exception in `backend-rules.md` section 2).
+- **Schema access.** Public introspection is on in the CMS (`database/database-rules.md` section 4), so `codegen.ts` sends no `Authorization` header and reads no `.env.local`. It writes the endpoint URL out, because Codegen's config loader can't load the JSX in `constants.tsx` (the exception in `backend-rules.md` section 2).
 - **`importSchemaTypesFrom`, not `presetConfig.baseTypesPath`.** With `typescript-operations` 7, `baseTypesPath` makes every `.generated.ts` file declare its own copies of the schema's enums and input types.
 - **Script:** `package.json` gets `"codegen": "graphql-codegen --config codegen.ts"`.
 - **Regenerate after every query change.** Run `yarn codegen` and then `yarn tsc --noEmit`. Generated files are committed and never edited by hand.

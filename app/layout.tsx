@@ -1,5 +1,4 @@
-import {ApolloWrapper} from '@/app/components/lib/ApolloWrapper'
-import {COMPANY_NAME} from '@/app/utils/constants'
+import {COMPANY_NAME, SITE_DESCRIPTION} from '@/app/utils/constants'
 import type {Metadata} from 'next'
 import {Manrope} from 'next/font/google'
 import SiteFooter from './components/footer/SiteFooter'
@@ -13,8 +12,14 @@ const manropeFont = Manrope({
     variable: '--manrope-font',
 })
 
+export const revalidate = 60
+
 export const metadata: Metadata = {
-    title: COMPANY_NAME,
+    title: {
+        default: COMPANY_NAME,
+        template: `%s | ${COMPANY_NAME}`,
+    },
+    description: SITE_DESCRIPTION,
 }
 
 // Wraps every page in the body grid with the header, footer and brand font
@@ -26,11 +31,9 @@ export default function RootLayout({
     return (
         <html className={manropeFont.variable} lang='en'>
             <body>
-                <ApolloWrapper>
-                    <SiteHeader />
-                    {children}
-                    <SiteFooter />
-                </ApolloWrapper>
+                <SiteHeader />
+                {children}
+                <SiteFooter />
             </body>
         </html>
     )

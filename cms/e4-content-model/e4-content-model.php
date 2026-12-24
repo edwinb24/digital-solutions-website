@@ -161,17 +161,18 @@ function buildField(array $field): array {
     );
 }
 
-// Builds a status select field with the published, draft and hidden values
+// Builds a status radio field with the published, draft and hidden values
 function buildStatusField(array $field): array {
     return buildField(array_merge(
         [
-            'type' => 'select',
+            'type' => 'radio',
             'choices' => STATUS_CHOICES,
             'default_value' => 'draft',
             'return_format' => 'value',
-            'multiple' => 0,
             'allow_null' => 0,
-            'ui' => 0,
+            'other_choice' => 0,
+            'save_other_choice' => 0,
+            'layout' => 'horizontal',
         ],
         $field,
     ));

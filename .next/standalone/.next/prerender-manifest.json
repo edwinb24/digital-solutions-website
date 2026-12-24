@@ -2,12 +2,10 @@
   "version": 4,
   "routes": {
     "/": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 38980,
-      "experimentalPPR": true,
+      "htmlSize": 38808,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -17,17 +15,12 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
-      "initialRevalidateSeconds": false,
+      "initialRevalidateSeconds": 60,
+      "initialExpireSeconds": 31536000,
       "srcRoute": "/",
       "dataRoute": "/index.rsc",
-      "prefetchDataRoute": "/index.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -38,12 +31,10 @@
       ]
     },
     "/_global-error": {
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 9644,
-      "experimentalPPR": true,
+      "htmlSize": 9192,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -53,17 +44,11 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
       "initialRevalidateSeconds": false,
       "srcRoute": "/_global-error",
       "dataRoute": "/_global-error.rsc",
-      "prefetchDataRoute": "/_global-error.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -75,12 +60,10 @@
     },
     "/_not-found": {
       "initialStatus": 404,
-      "renderingMode": "PARTIALLY_STATIC",
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 13984,
-      "experimentalPPR": true,
+      "htmlSize": 13712,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,17 +73,12 @@
           "type": "header",
           "key": "content-type",
           "value": "multipart/form-data;.*"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(?:[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight).*"
         }
       ],
-      "initialRevalidateSeconds": false,
+      "initialRevalidateSeconds": 60,
+      "initialExpireSeconds": 31536000,
       "srcRoute": "/_not-found",
       "dataRoute": "/_not-found.rsc",
-      "prefetchDataRoute": "/_not-found.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -116,7 +94,6 @@
         "content-type": "image/x-icon",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/favicon.ico/layout,_N_T_/favicon.ico/route,_N_T_/favicon.ico"
       },
-      "renderingMode": "STATIC",
       "routeType": "route",
       "response": "complete",
       "compute": "static",
@@ -147,8 +124,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "34bd9e6f84aa96e0fd8de9c592456813",
-    "previewModeSigningKey": "7352022f059317253ca3272b7fe1c9199b6304ddc717331ff9f993d68db58ef5",
-    "previewModeEncryptionKey": "6ec4c22424bb36463c9c173eed016f43a1e6689eebe64bc9aaec4e717969be04"
+    "previewModeId": "7251188d024ee15ba64bfae551e74c4e",
+    "previewModeSigningKey": "dd3083827e3ca0ee83a8703f23f1a5ff50a131ee527b954d46c81ad161f82e86",
+    "previewModeEncryptionKey": "b5c52337d48aaf7705ef6cdbe483f032bf2b658b037d3a1fd8bda9085e6986aa"
   }
 }

@@ -68,11 +68,11 @@ Every change goes through a pull request into `main`, whatever its size (tiny, s
   - Before proposing a package, evaluate adoption, maintenance, reliability, security and compatibility.
   - Only propose packages with 10,000+ weekly downloads. If none qualifies, ask the user for suggestions.
 - **Protected files:** never hand-edit generated GraphQL files, `yarn.lock` or `.env*`.
-- **Builds:** the application is built locally as a Next.js standalone output with `yarn build:standalone`. Never run it (or any other production build) without explicit user approval first. A request for a release is that approval for the release's one build. This applies to you and to every subagent. Use `yarn lint` and `yarn tsc --noEmit` for verification instead.
+- **Builds:** the application is built locally as a Next.js standalone output with `yarn build:standalone`. Only a release runs it (or any other production build), and a request for a release approves that one build. Tasks never build. This applies to you and to every subagent. Use `yarn lint` and `yarn tsc --noEmit` for verification instead.
 
 ## Commands
 
-`yarn dev` · `yarn build:standalone` (approval required) · `node .next/standalone/server.js` (run the standalone build) · `yarn lint` · `yarn tsc --noEmit` · `yarn jest` · `yarn playwright test` (once installed) · `yarn codegen`
+`yarn dev` · `yarn build:standalone` (releases only) · `node .next/standalone/server.js` (run the standalone build) · `yarn lint` · `yarn tsc --noEmit` · `yarn jest` · `yarn playwright test` · `yarn codegen`
 
 ### Suggesting commands with values to replace
 
@@ -108,7 +108,7 @@ Make sure to replace `<application_name>` with your application name.
 - Ask the user before any command that changes state: pulling or removing images, `docker rm`, `docker run`, restarts, editing files or installs. For these, give the user the command to run as their own account. Don't ask them to widen the read-only user's permissions.
 - For deploys and rollbacks, follow the "Deploying" section of `README.md`. Normal deploys run from `.github/workflows/deploy.yml` on a push to `prod` (a release pull request, merged with a merge commit) that changes `.next/standalone/**`, `Dockerfile`, `.dockerignore` or the workflow.
 - To find out which version is live, look at the image tag in `docker ps --format '{{.Image}}'`. The tag is the short SHA of the deployed commit.
-- **CMS content model:** post types and ACF field groups are the plugin in `cms/e4-content-model/`. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it, and restores the previous plugin when the check query fails. Never change post types or field groups in WordPress admin. The rules are in `database-rules.md` section 6, and the process and one-time setup are in the "CMS content model" section of `README.md`.
+- **CMS content model:** post types and ACF field groups are the plugin in `cms/e4-content-model/`. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it, and restores the previous plugin when the check query fails. An agent changes post types and field groups only through the plugin; a person may also change them in WordPress admin. The rules for both are in `database-rules.md` sections 1 and 6, and the process and one-time setup are in the "CMS content model" section of `README.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

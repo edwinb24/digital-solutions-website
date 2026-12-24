@@ -15,8 +15,10 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 
 - **Storage.** Content is stored in the MySQL database of a **headless WordPress** install. It is modeled with custom post types and **ACF** field groups and exposed only through **WPGraphQL**.
 - **No direct database access from this repository.** No SQL, no database drivers and no ORMs. Everything goes through the WPGraphQL endpoint (see `backend/api-rules.md`).
-- **Changes are specified, then coded in the plugin.** The database-specialist writes a content-model specification. The backend-developer codes it in the content-model plugin (section 6), and the user approves it by merging the PR. A release deploys it. The backend-developer then updates queries and runs Codegen.
-- **Never in the admin screens.** Post types and field groups are never created or changed in WordPress admin (ACF → Post Types, ACF → Field Groups, ACF → Tools → Import). Only content is entered there.
+- **An agent changes the model only in the plugin.** The database-specialist writes a content-model specification. The backend-developer codes it in the content-model plugin (section 6), and the user approves it by merging the PR. A release deploys it. The backend-developer then updates queries and runs Codegen.
+- **A person may also change it in WordPress admin** (ACF → Post Types, ACF → Field Groups; user decision, 2026-12-24). An agent never does.
+- **One place per post type and field group.** Change each one where it was made, and never define the same one in both places. ACF's admin screens don't list what the plugin registers in code, so a change to one of those always goes through the plugin.
+- **After a change in WordPress admin,** the person tells the main agent. The backend-developer runs `yarn codegen` and updates the queries, the types and the enums. A model made in WordPress is not in git: a release doesn't deploy it, and the check query and the automatic restore of the previous plugin don't cover it. To move it into the plugin, keep its keys and names (section 6) and remove it from WordPress admin, so that it is defined only once.
 
 ## 2. Content modeling
 
@@ -55,7 +57,7 @@ Every content-model proposal includes:
 
 ## 6. The content-model plugin
 
-The post types and ACF field groups are code: the WordPress plugin `cms/e4-content-model/e4-content-model.php`. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it (`README.md`, section "CMS content model").
+The post types and ACF field groups that agents manage are code: the WordPress plugin `cms/e4-content-model/e4-content-model.php`. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it (`README.md`, section "CMS content model").
 
 - **One folder of plain files.** The plugin folder holds files only, no subfolders or links. The server folder's setgid bit gives new files the group `www-data`, and rsync would drop that bit on new subfolders. The workflow stops when the folder has a subfolder. Keep the plugin in one file while it stays readable.
 - **Post types** use `register_post_type` on `init`, built by `buildPostTypeArguments()`, with `show_in_graphql`, `graphql_single_name` and `graphql_plural_name` (section 2). The plugin rebuilds the permalink rules only when it is activated. After a release that adds a post type or changes a `slug`, the user saves WordPress admin → Settings → Permalinks once. Say so in the PR.

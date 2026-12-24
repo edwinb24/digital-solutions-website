@@ -22,7 +22,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Standalone production build | `yarn build:standalone` |
 | Run the standalone build locally | `node .next/standalone/server.js` |
 
-> **NOTE:** The standalone server listens on port 3000 on all network addresses by default, the same as in the container. Run `yarn build:standalone` first if the code changed: the server runs the last build.
+> **NOTE:** The standalone server listens on port 3000 on all network addresses by default, the same as in the container. The server runs the last build, which only a release makes. To see code changes, use `yarn dev`.
 
 ## Environment variables
 
@@ -236,7 +236,7 @@ On the server, as your own user:
 
 ## CMS content model
 
-The CMS's post types and ACF field groups are code: the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules for changing it are in [database-rules.md](.claude/rules/database/database-rules.md), section 6. Post types and field groups are never changed in WordPress admin. Only content is entered there.
+The CMS's post types and ACF field groups are code: the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules for changing it are in [database-rules.md](.claude/rules/database/database-rules.md), section 6. An agent changes post types and field groups only in the plugin. A person may also create and change them in WordPress admin; section 1 of the same file says what to do after that.
 
 ### How a change reaches the CMS
 

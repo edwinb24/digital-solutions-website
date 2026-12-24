@@ -26,7 +26,7 @@ This repository is the front end. The backend is a **headless WordPress CMS** th
 - Environment variables and secrets (`app/utils/privateConstants.ts`). See `security-rules.md`.
 - `next.config.ts`.
 
-Changes to the CMS itself (post types, ACF fields, plugins, the database) are specified by the database-specialist agent and applied by a person in WordPress. Never assume a CMS field exists. Check the schema (generated types or introspection) or ask.
+Changes to the CMS itself (post types, ACF fields, plugins, the database) follow `database/database-rules.md`: an agent changes the content model only through the plugin in `cms/e4-content-model/`, and a person may also change it in WordPress admin. Never assume a CMS field exists. Check the schema (generated types or introspection) or ask.
 
 ## 2. Apollo client setup
 

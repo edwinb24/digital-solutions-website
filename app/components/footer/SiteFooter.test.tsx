@@ -17,10 +17,17 @@ describe('SiteFooter', () => {
         const footerLinks = within(footerNavigation).getAllByRole('link')
 
         expect(within(footer).getByText(COMPANY_NAME)).toBeInTheDocument()
-        expect(footerLinks).toHaveLength(MENU_PAGE_LINKS.length)
-        MENU_PAGE_LINKS.forEach((pageLink, index) => {
-            expect(footerLinks[index]).toHaveTextContent(pageLink.title)
-            expect(footerLinks[index]).toHaveAttribute('href', pageLink.link)
+        expect(footerLinks.map(footerLink => footerLink.textContent)).toEqual([
+            'Services',
+            'Approach',
+            'Insight',
+            'About',
+        ])
+        footerLinks.forEach((footerLink, index) => {
+            expect(footerLink).toHaveAttribute(
+                'href',
+                MENU_PAGE_LINKS[index].link,
+            )
         })
     })
 })

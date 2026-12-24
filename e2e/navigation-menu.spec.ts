@@ -89,6 +89,34 @@ test.describe('Navigation menu on mobile', () => {
         }
     })
 
+    test('hides the menu when the button is pressed again', async ({page}) => {
+        await page.goto('/')
+        await page
+            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
+            .click()
+        await expect(getMainNavigation(page)).toBeVisible()
+
+        await page
+            .getByRole('button', {name: CLOSE_NAVIGATION_MENU_LABEL})
+            .click()
+
+        await expect(getMainNavigation(page)).toBeHidden()
+    })
+
+    test('hides the menu when a link is clicked', async ({page}) => {
+        await page.goto('/')
+        await page
+            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
+            .click()
+        await expect(getMainNavigation(page)).toBeVisible()
+
+        await getMainNavigation(page)
+            .getByRole('link', {exact: true, name: MENU_PAGE_LINKS[0].title})
+            .click()
+
+        await expect(getMainNavigation(page)).toBeHidden()
+    })
+
     test('closes the menu and refocuses the button on Escape', async ({
         page,
     }) => {

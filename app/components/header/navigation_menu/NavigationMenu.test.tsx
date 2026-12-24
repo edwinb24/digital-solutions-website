@@ -11,9 +11,12 @@ describe('NavigationMenu', () => {
         })
         const menuLinks = within(navigation).getAllByRole('link')
 
-        expect(menuLinks.map(menuLink => menuLink.textContent)).toEqual(
-            MENU_PAGE_LINKS.map(pageLink => pageLink.title),
-        )
+        expect(menuLinks.map(menuLink => menuLink.textContent)).toEqual([
+            'Services',
+            'Approach',
+            'Insight',
+            'About',
+        ])
         menuLinks.forEach((menuLink, index) => {
             expect(menuLink).toHaveAttribute(
                 'href',

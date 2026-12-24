@@ -1,6 +1,5 @@
 import {
     CLOSE_NAVIGATION_MENU_LABEL,
-    NAVIGATION_MENU_PANEL_ID,
     OPEN_NAVIGATION_MENU_LABEL,
 } from '@/app/utils/constants'
 import {render, screen} from '@testing-library/react'
@@ -17,15 +16,9 @@ describe('HamburgerMenu', () => {
             />,
         )
 
-        const menuButton = screen.getByRole('button', {
-            name: OPEN_NAVIGATION_MENU_LABEL,
-        })
-
-        expect(menuButton).toHaveAttribute('aria-expanded', 'false')
-        expect(menuButton).toHaveAttribute(
-            'aria-controls',
-            NAVIGATION_MENU_PANEL_ID,
-        )
+        expect(
+            screen.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
+        ).toHaveAttribute('aria-expanded', 'false')
     })
 
     it('offers to close the menu when it is open', () => {

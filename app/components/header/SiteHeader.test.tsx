@@ -2,6 +2,7 @@ import {
     CLOSE_NAVIGATION_MENU_LABEL,
     HEADER_LOGO_TEXT,
     HOME_PAGE_PATH,
+    MAIN_NAVIGATION_LABEL,
     MENU_PAGE_LINKS,
     OPEN_NAVIGATION_MENU_LABEL,
     START_CONVERSATION_LINK,
@@ -30,6 +31,18 @@ describe('SiteHeader', () => {
         expect(callToAction).toHaveAttribute(
             'href',
             START_CONVERSATION_LINK.link,
+        )
+    })
+
+    it('names the panel that holds the main menu on its button', () => {
+        render(<SiteHeader />)
+
+        const menuPanelId = screen
+            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
+            .getAttribute('aria-controls')
+
+        expect(document.getElementById(menuPanelId || '')).toContainElement(
+            screen.getByRole('navigation', {name: MAIN_NAVIGATION_LABEL}),
         )
     })
 

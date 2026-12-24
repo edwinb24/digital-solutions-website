@@ -1,5 +1,8 @@
 import type {TypeServiceEntry} from '@/app/SharedTypes'
 import {CHESS_PIECE} from '@/app/utils/constants'
+import BishopIcon from '@/app/utils/icons/bishopIcon'
+import KnightIcon from '@/app/utils/icons/knightIcon'
+import RookIcon from '@/app/utils/icons/rookIcon'
 import {render, screen} from '@testing-library/react'
 import ServiceEntry from './ServiceEntry'
 
@@ -32,6 +35,30 @@ describe('ServiceEntry', () => {
             'aria-hidden',
             'true',
         )
+    })
+
+    it.each([
+        [CHESS_PIECE.bishop, BishopIcon],
+        [CHESS_PIECE.knight, KnightIcon],
+        [CHESS_PIECE.rook, RookIcon],
+    ])('shows the %s icon when it is the chess piece', (chessPiece, Icon) => {
+        const {container: expectedIcon} = render(<Icon />)
+
+        const {container} = render(
+            <ul>
+                <ServiceEntry
+                    id='code-doctors'
+                    numberLabel='02 — FIX'
+                    title='Code Doctors'
+                    description='We correct bugs and refactor your codebase.'
+                    chessPiece={chessPiece}
+                />
+            </ul>,
+        )
+
+        const shownIcons = container.querySelectorAll('svg')
+        expect(shownIcons).toHaveLength(1)
+        expect(shownIcons[0].outerHTML).toBe(expectedIcon.innerHTML)
     })
 
     it('renders no icon when the chess piece is null', () => {

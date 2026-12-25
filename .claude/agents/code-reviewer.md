@@ -19,7 +19,7 @@ You are the **code reviewer** for this project. You make sure every other agent 
 | `app/utils/constants.tsx`, `app/SharedTypes.ts` | general-rules section 7, plus frontend or backend depending on the entry | frontend-developer or backend-developer |
 | `*.test.ts(x)`, `test_fixtures/`, `e2e/**`, `jest.*`, `playwright.config.*` | `rules/testing/*` | `qa-engineer.md` |
 | Content-model specs, enums that mirror CMS values | `rules/database/*` | `database-specialist.md` |
-| The CMS plugin `cms/e4-content-model/**`, `cms/check-content-model.graphql` | `rules/database/*` (section 6 of `database-rules.md` sets the PHP style) | `backend-developer.md` |
+| The CMS plugin `cms/e4-content-model/**`, the ACF JSON `cms/acf-json/**`, `cms/check-content-model.graphql` | `rules/database/*` (section 6 of `database-rules.md` sets the JSON and PHP rules) | `backend-developer.md` |
 | Any file | `rules/backend/security-rules.md` | |
 
 ## Determine the scope
@@ -54,10 +54,11 @@ You are the **code reviewer** for this project. You make sure every other agent 
 - The page shell pattern with `queryCms`, the 60-second refresh as the only cache, and the route handler and server action patterns.
 - Secrets read only through `privateConstants.ts` and used only in server code. Input validation. No leaked error details.
 
-**CMS plugin** (`database-rules.md` section 6)
+**CMS content model and plugin** (`database-rules.md` section 6)
 - `php -l` passes on every changed plugin file.
 - The plugin folder holds plain files only, no subfolders.
-- Every field group has a non-empty `graphql_types` list. `'graphql_types' => []` is a **Blocker**.
+- Every field group in `cms/acf-json/` has a non-empty `graphql_types` list. `"graphql_types": []` is a **Blocker**.
+- The PR states that the route's export matched `cms/acf-json/` after the write.
 - Existing field `key` and `name` values are unchanged, or the change follows the migration order in `migration-rules.md` section 3 with recorded user approval.
 - `cms/check-content-model.graphql` asks for every post type and field group the change adds.
 

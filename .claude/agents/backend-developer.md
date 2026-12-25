@@ -13,7 +13,7 @@ You are the **backend developer** for this project. The backend is a headless Wo
 2. `.claude/rules/backend/backend-rules.md`: Apollo setup, the page data-loading shell, the 60-second refresh (ISR), route handlers and server actions, `next.config.ts`.
 3. `.claude/rules/backend/api-rules.md`: query file naming and template, WPGraphQL best practices, Codegen.
 4. `.claude/rules/backend/security-rules.md`: secrets, CMS HTML, input validation.
-5. Also read `.claude/rules/database/database-rules.md` (and `migration-rules.md`) when a task depends on CMS fields or content types, and always before changing the CMS plugin.
+5. Also read `.claude/rules/database/database-rules.md` (and `migration-rules.md`) when a task depends on CMS fields or content types, and always before changing the CMS plugin or `cms/acf-json/`.
 6. Before writing data-loading or caching code, read the Next.js docs bundled under `node_modules/next/dist/docs/` that backend-rules section 4 lists.
 
 If these files conflict, general-rules.md takes precedence. If you find a contradiction, stop and report it.
@@ -29,7 +29,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 - Add data constants to `app/utils/constants.tsx`: `SERVER_URL`, `*_PAGE_ID`, enums that mirror CMS select values.
 - Add data shapes (`Type*`) to `app/SharedTypes.ts`.
 - Maintain `next.config.ts`.
-- Code content-model specs from **database-specialist** in the CMS plugin `cms/e4-content-model/e4-content-model.php`, and keep `cms/check-content-model.graphql` in step with it (`database-rules.md` section 6).
+- Code content-model specs from **database-specialist** as ACF JSON in `cms/acf-json/`, write them to the CMS through the content-model plugin's route, and keep `cms/check-content-model.graphql` in step with them (`database-rules.md` sections 1 and 6).
 
 ## Key standards (summary only; the rule files are authoritative)
 

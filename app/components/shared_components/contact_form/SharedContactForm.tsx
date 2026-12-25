@@ -29,12 +29,12 @@ import {
     getContactFieldMessage,
     getContactFieldValues,
 } from '@/app/utils/contactFormHandler'
-import {focusElement} from '@/app/utils/focusHandler'
 import {CheckCircleOutlined} from '@mui/icons-material'
 import {
     type ChangeEvent,
     type FocusEvent,
     type SubmitEvent,
+    useCallback,
     useState,
 } from 'react'
 import {submitContactForm} from './actions/submitContactForm'
@@ -52,6 +52,12 @@ export default function SharedContactForm({
     const [formSubmitting, setFormSubmitting] = useState(false)
     const [formErrorMessage, setFormErrorMessage] = useState('')
     const [showSuccessMessage, setShowSuccessMessage] = useState(false)
+
+    // Moves keyboard focus to the thank-you title once it shows
+    const focusSuccessTitle = useCallback(
+        (successTitle: HTMLParagraphElement | null) => successTitle?.focus(),
+        [],
+    )
 
     // Saves a typed value and clears the field's message
     const handleFieldChange = (
@@ -236,7 +242,7 @@ export default function SharedContactForm({
             </span>
             <p
                 className={classes.contactFormThanksTitle}
-                ref={focusElement}
+                ref={focusSuccessTitle}
                 tabIndex={-1}
             >
                 {CONTACT_FORM_SUCCESS_TITLE}

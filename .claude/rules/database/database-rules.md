@@ -69,7 +69,7 @@ Every content-model proposal includes:
 ### 6.2 The route
 
 - **Where:** the content-model plugin adds it under the REST namespace `e4/v1`. Only an Administrator can call it. Agents call it with the agent's Administrator account, whose details are in the workspace's server notes, never in this repository. The requests are in `README.md`, section "CMS content model".
-- **Safety net:** the route keeps the previous version of each item it changes, refuses deletes, accepts only keys of the E4 patterns in section 6.1, and refuses a field group without a non-empty `graphql_types` list. A delete or a rename follows `migration-rules.md`.
+- **Safety net:** the route keeps the previous version of each item it changes, refuses deletes, accepts only keys of the E4 patterns in section 6.1, and refuses a field group without a non-empty `graphql_types` list. A delete or a rename follows `migration-rules.md`. After the user approves a delete and the database backup is taken, the user deletes the item in WordPress admin, and the backend-developer removes its JSON file from `cms/acf-json/` in a PR.
 - **After every write**, in this order:
   1. Run `cms/check-content-model.graphql`. It answers with `data` and no `errors`.
   2. Export the changed items through the route and diff them against `cms/acf-json/`. The diff is empty.
@@ -80,7 +80,7 @@ Every content-model proposal includes:
 
 ### 6.3 The plugin code
 
-The plugin `cms/e4-content-model/e4-content-model.php` holds the route and loads the ACF JSON. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it (`README.md`, section "CMS content model").
+The plugin `cms/e4-content-model/e4-content-model.php` holds the route. How the CMS loads the ACF JSON in `cms/acf-json/` is decided in E4 Website Pages task 2.2. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it (`README.md`, section "CMS content model").
 
 - **One folder of plain files.** The plugin folder holds files only, no subfolders or links. The server folder's setgid bit gives new files the group `www-data`, and rsync would drop that bit on new subfolders. The workflow stops when the folder has a subfolder. Keep the plugin in one file while it stays readable.
 - **PHP style.** The general rules apply where they fit PHP: 4 spaces, single quotes, short array syntax with trailing commas, 80 columns, long descriptive names, and a one-line purpose comment above every named function. Functions are camelCase in the `E4ContentModel` namespace and are hooked as `__NAMESPACE__ . '\<functionName>'`. The plugin header block at the top of the file is the only other comment.

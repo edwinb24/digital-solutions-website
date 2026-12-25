@@ -41,3 +41,27 @@ jobs:
 
             - name: Unit and component tests
               run: yarn jest
+
+    end-to-end:
+        name: End-to-end tests
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out the code
+              uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: yarn
+
+            - name: Install dependencies
+              run: yarn install --frozen-lockfile
+
+            - name: Install the Chromium browser for Playwright
+              run: yarn playwright install --with-deps chromium
+
+            - name: End-to-end tests on desktop and mobile
+              run: yarn playwright test

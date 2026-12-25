@@ -31,8 +31,7 @@ export const isUnsafeUrl = (value: string, tagName: string): boolean => {
 }
 
 // Tells whether an iframe source is an HTTPS address of an allowed video host
-const isAllowedIframe = (iframeSource: string | undefined): boolean => {
-    if (!iframeSource) return false
+const isAllowedIframe = (iframeSource: string): boolean => {
     try {
         const iframeUrl = new URL(iframeSource)
         return (
@@ -44,17 +43,17 @@ const isAllowedIframe = (iframeSource: string | undefined): boolean => {
     }
 }
 
-// Returns an attribute's value whatever the letter case of its name
-const getAttributeValue = (
+// Returns every value of an attribute, whatever the letter case of its name
+const getAttributeValues = (
     element: Element,
     attributeName: string,
-): string | undefined => {
-    const matchingName = Object.keys(element.attribs).find(
-        elementAttributeName =>
-            elementAttributeName.toLowerCase() === attributeName,
-    )
-    return matchingName ? element.attribs[matchingName] : undefined
-}
+): Array<string> =>
+    Object.keys(element.attribs)
+        .filter(
+            elementAttributeName =>
+                elementAttributeName.toLowerCase() === attributeName,
+        )
+        .map(elementAttributeName => element.attribs[elementAttributeName])
 
 // Adds the rel tokens that keep a new tab from controlling this page
 const getNewTabRel = (relValue: string): string => {
@@ -86,9 +85,10 @@ const cleanCmsElement = (element: Element): ReactElement | undefined => {
     const linkAttributes: Record<string, string> = {}
 
     if (BLOCKED_HTML_TAGS.has(tagName)) return createElement(Fragment)
+    const iframeSources = getAttributeValues(element, 'src')
     if (
         tagName === 'iframe' &&
-        !isAllowedIframe(getAttributeValue(element, 'src'))
+        (iframeSources.length === 0 || !iframeSources.every(isAllowedIframe))
     ) {
         return createElement(Fragment)
     }

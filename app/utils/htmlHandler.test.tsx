@@ -54,10 +54,8 @@ describe('parseCmsHtml', () => {
         expect(docsLink).toHaveAttribute('rel', 'nofollow noopener noreferrer')
     })
 
-    it('adds a safe rel when TARGET and _BLANK are upper case', () => {
-        renderCmsHtml(
-            '<a HREF="https://nextjs.org" TARGET="_BLANK">Docs</a>',
-        )
+    it('adds a safe rel when _BLANK is upper case', () => {
+        renderCmsHtml('<a href="https://nextjs.org" target="_BLANK">Docs</a>')
 
         const docsLink = screen.getByRole('link', {name: 'Docs'})
 

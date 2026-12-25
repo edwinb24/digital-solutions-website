@@ -1,10 +1,12 @@
 import {parseCmsHtml} from '@/app/utils/htmlHandler'
 import {render, screen} from '@testing-library/react'
+import type serverHtmlToDom from 'html-dom-parser/lib/server/html-to-dom'
 
 jest.mock('html-dom-parser', () => ({
     __esModule: true,
-    default: jest.requireActual('html-dom-parser/lib/server/html-to-dom')
-        .default,
+    default: jest.requireActual<{default: typeof serverHtmlToDom}>(
+        'html-dom-parser/lib/server/html-to-dom',
+    ).default,
 }))
 
 describe('parseCmsHtml with the server parser', () => {
@@ -50,5 +52,19 @@ describe('parseCmsHtml with the server parser', () => {
         )
 
         expect(screen.getByTitle('Video')).toBeInTheDocument()
+    })
+
+    it('removes an iframe when a second SRC points at another host', () => {
+        render(
+            <>
+                {parseCmsHtml(
+                    '<iframe title="Video" ' +
+                        'src="https://www.youtube.com/embed/abc" ' +
+                        'SRC="https://example.com/embed"></iframe>',
+                )}
+            </>,
+        )
+
+        expect(screen.queryByTitle('Video')).not.toBeInTheDocument()
     })
 })

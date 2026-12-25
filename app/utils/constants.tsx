@@ -1,4 +1,10 @@
-import type {TypeChessBoardPiece, TypePageLink} from '@/app/SharedTypes'
+import type {
+    TypeChessBoardPiece,
+    TypeContactFormFieldName,
+    TypeContactFormFieldRule,
+    TypeContactFormSettings,
+    TypePageLink,
+} from '@/app/SharedTypes'
 import type {ReactElement} from 'react'
 import BishopIcon from './icons/bishopIcon'
 import KingIcon from './icons/kingIcon'
@@ -19,6 +25,18 @@ export enum CHESS_PIECE {
 export enum PIECE_COLOR {
     'light' = 'light',
     'muted' = 'muted',
+}
+
+export enum CONTACT_TOPIC {
+    'general-question' = 'general-question',
+    'code-review' = 'code-review',
+    'ai-integration' = 'ai-integration',
+    'new-application' = 'new-application',
+}
+
+export enum CONTACT_FORM_KIND {
+    'contact' = 'contact',
+    'code-review' = 'code-review',
 }
 
 export enum HOME_PAGE_APPROACH_STEP_STATUS {
@@ -119,6 +137,137 @@ export const CLOSE_NAVIGATION_MENU_LABEL = 'Close menu'
 export const EMPTY_SERVICES_MESSAGE = 'Our services are coming soon.'
 
 export const EMPTY_APPROACH_STEPS_MESSAGE = 'Our approach is coming soon.'
+
+export const CONTACT_TOPIC_LABELS: Record<CONTACT_TOPIC, string> = {
+    [CONTACT_TOPIC['general-question']]: 'General question',
+    [CONTACT_TOPIC['code-review']]: 'Code review',
+    [CONTACT_TOPIC['ai-integration']]: 'AI integration',
+    [CONTACT_TOPIC['new-application']]: 'New application',
+}
+
+export const CONTACT_FORM_SETTINGS: Record<
+    CONTACT_FORM_KIND,
+    TypeContactFormSettings
+> = {
+    [CONTACT_FORM_KIND.contact]: {
+        title: 'Send us a message',
+        note: 'All fields are required unless they say optional.',
+        submitLabel: 'Send message',
+        topics: [
+            CONTACT_TOPIC['general-question'],
+            CONTACT_TOPIC['code-review'],
+            CONTACT_TOPIC['ai-integration'],
+            CONTACT_TOPIC['new-application'],
+        ],
+        showCodeLocationField: false,
+    },
+    [CONTACT_FORM_KIND['code-review']]: {
+        title: 'Code review request',
+        note: 'All fields are required unless they say optional.',
+        submitLabel: 'Request a code review',
+        topics: [
+            CONTACT_TOPIC['code-review'],
+            CONTACT_TOPIC['general-question'],
+            CONTACT_TOPIC['ai-integration'],
+            CONTACT_TOPIC['new-application'],
+        ],
+        showCodeLocationField: true,
+    },
+}
+
+export const CONTACT_FORM_FIELD_NAMES: Array<TypeContactFormFieldName> = [
+    'name',
+    'email',
+    'company',
+    'topic',
+    'codeLocation',
+    'message',
+]
+
+export const CONTACT_FORM_FIELD_RULES: Record<
+    TypeContactFormFieldName,
+    TypeContactFormFieldRule
+> = {
+    name: {
+        required: true,
+        maximumLength: 100,
+        requiredMessage: 'Enter your name.',
+    },
+    email: {
+        required: true,
+        maximumLength: 254,
+        requiredMessage: 'Enter your email address.',
+    },
+    company: {
+        required: false,
+        maximumLength: 100,
+        requiredMessage: '',
+    },
+    topic: {
+        required: true,
+        maximumLength: 50,
+        requiredMessage: 'Choose a topic from the list.',
+    },
+    codeLocation: {
+        required: false,
+        maximumLength: 300,
+        requiredMessage: 'Tell us where your code is.',
+    },
+    message: {
+        required: true,
+        maximumLength: 5000,
+        requiredMessage: 'Enter your message.',
+    },
+}
+
+export const EMAIL_ADDRESS_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export const CONTACT_FORM_HONEYPOT_FIELD_NAME = 'website'
+
+export const CONTACT_FORM_NAME_LABEL = 'Name'
+
+export const CONTACT_FORM_EMAIL_LABEL = 'Email'
+
+export const CONTACT_FORM_COMPANY_LABEL = 'Company'
+
+export const CONTACT_FORM_OPTIONAL_LABEL = '(optional)'
+
+export const CONTACT_FORM_TOPIC_LABEL = 'Topic'
+
+export const CONTACT_FORM_CODE_LOCATION_LABEL = 'Where is your code?'
+
+export const CONTACT_FORM_CODE_LOCATION_HELP =
+    'For example a GitHub or GitLab repository, or a live web address. Do not send passwords here.'
+
+export const CONTACT_FORM_MESSAGE_LABEL = 'Message'
+
+export const CONTACT_FORM_HONEYPOT_LABEL = 'Website'
+
+export const CONTACT_FORM_PRIVACY_NOTE =
+    'We use your details only to reply to you.'
+
+export const CONTACT_FORM_SENDING_LABEL = 'Sending…'
+
+export const CONTACT_FORM_SUCCESS_TITLE = 'Thank you, we will reply soon.'
+
+export const CONTACT_FORM_SUCCESS_TEXT =
+    'Your message is on its way to our team.'
+
+export const CONTACT_FORM_SEND_ANOTHER_LABEL = 'Send another message'
+
+export const CONTACT_FORM_INVALID_EMAIL_MESSAGE =
+    'Enter an email address like name@example.com.'
+
+export const CONTACT_FORM_INVALID_TOPIC_MESSAGE =
+    'Choose a topic from the list.'
+
+export const CONTACT_FORM_TOO_LONG_MESSAGE = 'This field is too long.'
+
+export const CONTACT_FORM_CHECK_FIELDS_MESSAGE =
+    'Check the fields marked above, then send the form again.'
+
+export const CONTACT_FORM_FAILED_MESSAGE =
+    'Your message could not be sent. Please try again in a few minutes.'
 
 export const CHESS_PIECE_ICONS = new Map<CHESS_PIECE, ReactElement>([
     [CHESS_PIECE.bishop, <BishopIcon key={`${CHESS_PIECE.bishop}`} />],

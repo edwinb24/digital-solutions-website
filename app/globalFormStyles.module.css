@@ -1,0 +1,149 @@
+.form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.formField {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.formFieldWide {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    gap: 8px;
+}
+
+.formLabel {
+    color: var(--main-color);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.formLabelOptional {
+    color: var(--form-help-text-color);
+    font-weight: 400;
+}
+
+.formInput,
+.formTextarea {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--form-input-border-color);
+    border-radius: 8px;
+    background-color: var(--form-input-background-color);
+    color: var(--main-color);
+    font: inherit;
+    font-size: 16px;
+}
+
+.formInput {
+    height: 48px;
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+.formTextarea {
+    min-height: 150px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 14px;
+    padding-right: 14px;
+    resize: vertical;
+}
+
+.formInput:focus-visible,
+.formTextarea:focus-visible,
+.submitButton:focus-visible,
+.formSecondaryButton:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
+.formInputInvalid {
+    border-color: var(--form-error-color);
+}
+
+.formFieldHelp {
+    margin: 0;
+    color: var(--form-help-text-color);
+    font-size: 14px;
+}
+
+.formFieldErrorMessage {
+    margin: 0;
+    color: var(--form-error-color);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.formHoneypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.formActions {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 20px;
+}
+
+.submitButton {
+    height: 52px;
+    padding-left: 32px;
+    padding-right: 32px;
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--secondary-color);
+    color: var(--font-color);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submitButton:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.formSecondaryButton {
+    height: 48px;
+    padding-left: 24px;
+    padding-right: 24px;
+    border: 1px solid var(--secondary-color);
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--secondary-color);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.formPrivacyNote {
+    margin: 0;
+    color: var(--form-help-text-color);
+    font-size: 14px;
+}
+
+.formErrorMessage {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--form-error-color);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+@media only screen and (max-width: 850px) {
+    .form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

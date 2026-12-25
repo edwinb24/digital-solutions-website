@@ -55,28 +55,28 @@ export const HEADER_LOGO_TEXT = 'E4 Digital'
 
 export const SERVICES_PAGE: TypePageLink = {
     id: 'services-page-link',
-    link: '#',
+    link: '/services',
     title: 'Services',
     __typename: 'MenuItem',
 }
 
 export const APPROACH_PAGE: TypePageLink = {
     id: 'approach-page-link',
-    link: '#',
+    link: '/approach',
     title: 'Approach',
     __typename: 'MenuItem',
 }
 
 export const INSIGHT_PAGE: TypePageLink = {
     id: 'insight-page-link',
-    link: '#',
+    link: '/insight',
     title: 'Insight',
     __typename: 'MenuItem',
 }
 
 export const ABOUT_PAGE: TypePageLink = {
     id: 'about-page-link',
-    link: '#',
+    link: '/about',
     title: 'About',
     __typename: 'MenuItem',
 }
@@ -94,14 +94,14 @@ export const CALL_TO_ACTION_ARROW = '→'
 
 export const START_CONVERSATION_LINK: TypePageLink = {
     id: 'start-conversation-link',
-    link: '#',
+    link: '/contact',
     title: 'Start a conversation',
     __typename: 'MenuItem',
 }
 
 export const BOOK_CODE_REVIEW_LINK: TypePageLink = {
     id: 'book-code-review-link',
-    link: '#',
+    link: '/code-review',
     title: 'Book a code review',
     __typename: 'MenuItem',
 }

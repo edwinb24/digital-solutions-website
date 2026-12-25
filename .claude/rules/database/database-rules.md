@@ -80,7 +80,7 @@ Every content-model proposal includes:
 
 ### 6.3 The plugin code
 
-The plugin `cms/e4-content-model/e4-content-model.php` holds the route. How the CMS loads the ACF JSON in `cms/acf-json/` is decided in E4 Website Pages task 2.2. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it (`README.md`, section "CMS content model").
+The plugin `cms/e4-content-model/e4-content-model.php` holds the route. How the CMS loads the ACF JSON in `cms/acf-json/` is decided in E4 Website Pages task 2.2. `.github/workflows/deploy-cms.yml` copies the plugin to the CMS on a push to `prod` that changes the plugin (`README.md`, section "CMS content model").
 
 - **One folder of plain files.** The plugin folder holds files only, no subfolders or links. The server folder's setgid bit gives new files the group `www-data`, and rsync would drop that bit on new subfolders. The workflow stops when the folder has a subfolder. Keep the plugin in one file while it stays readable.
 - **PHP style.** The general rules apply where they fit PHP: 4 spaces, single quotes, short array syntax with trailing commas, 80 columns, long descriptive names, and a one-line purpose comment above every named function. Functions are camelCase in the `E4ContentModel` namespace and are hooked as `__NAMESPACE__ . '\<functionName>'`. The plugin header block at the top of the file is the only other comment.

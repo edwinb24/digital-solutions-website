@@ -13,6 +13,20 @@ describe('getSlugFromLink', () => {
         expect(slug).toBe('about')
     })
 
+    it('returns the last path segment when the link has no end slash', () => {
+        const link = 'https://api.e4digitalsolutions.com/about'
+
+        const slug = getSlugFromLink(link)
+
+        expect(slug).toBe('about')
+    })
+
+    it('reads the path when the link is relative', () => {
+        const slug = getSlugFromLink('/insight/five-security-checks/')
+
+        expect(slug).toBe('five-security-checks')
+    })
+
     it('returns an empty slug when the link is empty or missing', () => {
         expect(getSlugFromLink('')).toBe('')
         expect(getSlugFromLink(null)).toBe('')
@@ -31,13 +45,18 @@ describe('getHrefFromLink', () => {
     })
 
     it('builds a root-level path when no prefix is given', () => {
-        const href = getHrefFromLink('https://api.e4digitalsolutions.com/about/')
+        const href = getHrefFromLink(
+            'https://api.e4digitalsolutions.com/about/',
+        )
 
         expect(href).toBe('/about')
     })
 
     it('returns the home path when the link has no slug', () => {
         expect(getHrefFromLink(null, '/insight')).toBe('/')
+        expect(getHrefFromLink('https://api.e4digitalsolutions.com/')).toBe(
+            '/',
+        )
     })
 })
 
@@ -69,10 +88,16 @@ describe('toInternalHref', () => {
     })
 
     it('leaves a link unchanged when its path would leave the site', () => {
-        const link = `${cmsOrigin}//example.com/`
+        const siteLeavingLinks = [
+            `${cmsOrigin}//example.com/`,
+            `${cmsOrigin}/\\example.com/`,
+            `${cmsOrigin}/\t/example.com/`,
+        ]
 
-        const href = toInternalHref(link, cmsOrigin)
+        const hrefs = siteLeavingLinks.map(link =>
+            toInternalHref(link, cmsOrigin),
+        )
 
-        expect(href).toBe(link)
+        expect(hrefs).toEqual(siteLeavingLinks)
     })
 })

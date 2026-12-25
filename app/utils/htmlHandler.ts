@@ -44,6 +44,18 @@ const isAllowedIframe = (iframeSource: string | undefined): boolean => {
     }
 }
 
+// Returns an attribute's value whatever the letter case of its name
+const getAttributeValue = (
+    element: Element,
+    attributeName: string,
+): string | undefined => {
+    const matchingName = Object.keys(element.attribs).find(
+        elementAttributeName =>
+            elementAttributeName.toLowerCase() === attributeName,
+    )
+    return matchingName ? element.attribs[matchingName] : undefined
+}
+
 // Adds the rel tokens that keep a new tab from controlling this page
 const getNewTabRel = (relValue: string): string => {
     const editorTokens = relValue
@@ -74,7 +86,10 @@ const cleanCmsElement = (element: Element): ReactElement | undefined => {
     const linkAttributes: Record<string, string> = {}
 
     if (BLOCKED_HTML_TAGS.has(tagName)) return createElement(Fragment)
-    if (tagName === 'iframe' && !isAllowedIframe(element.attribs.src)) {
+    if (
+        tagName === 'iframe' &&
+        !isAllowedIframe(getAttributeValue(element, 'src'))
+    ) {
         return createElement(Fragment)
     }
 

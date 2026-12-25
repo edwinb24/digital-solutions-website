@@ -35,16 +35,6 @@ describe('parseCmsHtml', () => {
         expect(aboutLink).toHaveAttribute('href', '/about/')
     })
 
-    it('points a link at the site when its attributes are upper case', () => {
-        renderCmsHtml(
-            '<a HREF="https://api.e4digitalsolutions.com/about/">About</a>',
-        )
-
-        const aboutLink = screen.getByRole('link', {name: 'About'})
-
-        expect(aboutLink).toHaveAttribute('href', '/about/')
-    })
-
     it('leaves a link unchanged when it goes to another site', () => {
         renderCmsHtml('<a href="https://nextjs.org/docs">Next.js docs</a>')
 

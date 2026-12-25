@@ -252,3 +252,9 @@ export const DATE_TIME_SEPARATOR = 'T'
 export const DATE_TIME_ZONE_PATTERN = /(z|[+-]\d{2}:?\d{2})$/i
 
 export const UTC_TIME_ZONE_SUFFIX = 'Z'
+
+export const URL_LINE_BREAK_CHARACTERS = /[\t\n\r]/g
+
+export const URL_BACKSLASH_CHARACTERS = /\\/g
+
+export const PROTOCOL_RELATIVE_PREFIX = '//'

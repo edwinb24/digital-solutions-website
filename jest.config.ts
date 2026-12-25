@@ -3,6 +3,15 @@ import nextJest from 'next/jest.js'
 
 const createJestConfig = nextJest({dir: './'})
 
+const ESM_ONLY_PACKAGES = [
+    'dom-serializer',
+    'domelementtype',
+    'domhandler',
+    'domutils',
+    'entities',
+    'htmlparser2',
+]
+
 const jestConfig: Config = {
     collectCoverageFrom: [
         'app/**/*.{ts,tsx}',
@@ -38,4 +47,17 @@ const jestConfig: Config = {
     testPathIgnorePatterns: ['/e2e/', '/.next/', '/node_modules/'],
 }
 
-export default createJestConfig(jestConfig)
+// Builds the Next.js Jest config so Jest compiles the ESM-only HTML parsers
+const createJestConfigWithEsmPackages = async (): Promise<Config> => {
+    const resolvedJestConfig = await createJestConfig(jestConfig)()
+
+    return {
+        ...resolvedJestConfig,
+        transformIgnorePatterns: [
+            `/node_modules/(?!(${ESM_ONLY_PACKAGES.join('|')})/)`,
+            '^.+\\.module\\.(css|sass|scss)$',
+        ],
+    }
+}
+
+export default createJestConfigWithEsmPackages

@@ -29,6 +29,7 @@ import {
     getContactFieldMessage,
     getContactFieldValues,
 } from '@/app/utils/contactFormHandler'
+import {focusElement} from '@/app/utils/focusHandler'
 import {CheckCircleOutlined} from '@mui/icons-material'
 import {
     type ChangeEvent,
@@ -235,7 +236,7 @@ export default function SharedContactForm({
             </span>
             <p
                 className={classes.contactFormThanksTitle}
-                ref={successTitle => successTitle?.focus()}
+                ref={focusElement}
                 tabIndex={-1}
             >
                 {CONTACT_FORM_SUCCESS_TITLE}

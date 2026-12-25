@@ -18,7 +18,7 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 - **The model is ACF JSON.** Every post type and ACF field group is one ACF JSON file in `cms/acf-json/` (section 6). This is the only form of the model (user decision, 2026-12-25). It replaces the PHP registration in the content-model plugin (task D30, 2026-12-01) and the model made in WordPress admin (task D59, 2026-12-24).
 - **An agent changes the model through the route.** The database-specialist writes a content-model specification. The backend-developer writes the JSON in `cms/acf-json/` and sends it to the CMS through the admin-only REST route of the content-model plugin (section 6). The backend-developer then runs the checks in section 6.2, updates the queries, and opens a PR with the JSON and the front-end change.
 - **Approval comes before the write.** A write through the route is live at once, so the user approves each change before it is sent. A planned task that names the change counts as that approval.
-- **Git equals the CMS.** After every write, the route's export and `cms/acf-json/` are identical. A person who changes an item in WordPress admin tells the main agent, and the backend-developer exports it through the route into `cms/acf-json/` in a PR.
+- **Git equals the CMS.** After every write, the route's export and `cms/acf-json/` are identical. When they differ, for example after an edit in WordPress admin, the backend-developer exports the item through the route into `cms/acf-json/` in a PR.
 - **Until the move is live.** The two post types (`service`, `approach_step`) and three field groups (Home Page, Service and Approach Step Fields) are still PHP in the plugin, and the route doesn't exist yet. Leave them as they are: the move to ACF JSON (E4 Website Pages, tasks 2.2 to 2.4) converts them, adds the route, and deletes this paragraph. A new post type or field waits for the route.
 
 ## 2. Content modeling
@@ -69,14 +69,14 @@ Every content-model proposal includes:
 ### 6.2 The route
 
 - **Where:** the content-model plugin adds it under the REST namespace `e4/v1`. Only an Administrator can call it. Agents call it with the agent's Administrator account, whose details are in the workspace's server notes, never in this repository. The requests are in `README.md`, section "CMS content model".
-- **Safety net:** the route keeps the previous version of each item it changes, refuses deletes, and accepts only keys of the E4 patterns in section 6.1. A delete or a rename follows `migration-rules.md`.
+- **Safety net:** the route keeps the previous version of each item it changes, refuses deletes, accepts only keys of the E4 patterns in section 6.1, and refuses a field group without a non-empty `graphql_types` list. A delete or a rename follows `migration-rules.md`.
 - **After every write**, in this order:
   1. Run `cms/check-content-model.graphql`. It answers with `data` and no `errors`.
   2. Export the changed items through the route and diff them against `cms/acf-json/`. The diff is empty.
   3. Run `yarn codegen`.
 
   When a check fails, write the previous version back through the route, run the checks again, and report.
-- **One failed login stops the work.** WordPress bans the address after a few failed logins. When a call returns 401 or 403, stop and check the account with the user.
+- **One failed call stops the work.** WordPress bans the address after a few failed logins, and the agent's account is an Administrator only while the user allows it. When a call returns 401 or 403, stop and ask the user to check the account and its role.
 
 ### 6.3 The plugin code
 

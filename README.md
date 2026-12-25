@@ -259,10 +259,7 @@ The CMS's post types and ACF field groups are ACF JSON files in `cms/acf-json/` 
 
 ### How a model change reaches the CMS
 
-1. The user approves the change (a planned task that names it counts).
-2. An agent writes the JSON in `cms/acf-json/` and sends it through the route. The change is live at once.
-3. The agent runs [`cms/check-content-model.graphql`](cms/check-content-model.graphql), compares the route's export with `cms/acf-json/`, and runs `yarn codegen`. When a check fails, it writes the previous version back through the route.
-4. A task pull request records the JSON, the check query and the front-end change in `main`.
+After the user approves a change, an agent writes the JSON in `cms/acf-json/` and sends it through the route. The change is live at once. The agent then runs the checks in [database-rules.md](.claude/rules/database/database-rules.md) section 6.2, including [`cms/check-content-model.graphql`](cms/check-content-model.graphql). A task pull request records the JSON, the check query and the front-end change in `main`.
 
 ### How a plugin code change reaches the CMS
 

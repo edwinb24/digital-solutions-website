@@ -58,7 +58,7 @@ You are the **code reviewer** for this project. You make sure every other agent 
 - `php -l` passes on every changed plugin file.
 - The plugin folder holds plain files only, no subfolders.
 - Every field group in `cms/acf-json/` has a non-empty `graphql_types` list. `"graphql_types": []` is a **Blocker**.
-- The PR states that the route's export matched `cms/acf-json/` after the write.
+- When the change was written through the route, the PR states that the route's export matched `cms/acf-json/` after the write.
 - Existing field `key` and `name` values are unchanged, or the change follows the migration order in `migration-rules.md` section 3 with recorded user approval.
 - `cms/check-content-model.graphql` asks for every post type and field group the change adds.
 

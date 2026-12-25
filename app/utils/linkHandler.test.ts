@@ -56,15 +56,23 @@ describe('toInternalHref', () => {
         expect(toInternalHref(cmsOrigin, cmsOrigin)).toBe('/')
     })
 
-    it('leaves links to other sites unchanged', () => {
+    it('leaves a link unchanged when it points at another site', () => {
         const link = 'https://nextjs.org/docs'
 
         expect(toInternalHref(link, cmsOrigin)).toBe(link)
     })
 
-    it('leaves a lookalike domain that only starts with the origin', () => {
+    it('leaves a link unchanged when its domain only starts as the CMS', () => {
         const link = `${cmsOrigin}.example.com/login`
 
         expect(toInternalHref(link, cmsOrigin)).toBe(link)
+    })
+
+    it('leaves a link unchanged when its path would leave the site', () => {
+        const link = `${cmsOrigin}//example.com/`
+
+        const href = toInternalHref(link, cmsOrigin)
+
+        expect(href).toBe(link)
     })
 })

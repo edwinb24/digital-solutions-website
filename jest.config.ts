@@ -12,6 +12,8 @@ const ESM_ONLY_PACKAGES = [
     'htmlparser2',
 ]
 
+const TRANSPILED_PACKAGES_PATTERN_START = '/node_modules/(?!.pnpm)(?!('
+
 const jestConfig: Config = {
     collectCoverageFrom: [
         'app/**/*.{ts,tsx}',
@@ -53,10 +55,14 @@ const createJestConfigWithEsmPackages = async (): Promise<Config> => {
 
     return {
         ...resolvedJestConfig,
-        transformIgnorePatterns: [
-            `/node_modules/(?!(${ESM_ONLY_PACKAGES.join('|')})/)`,
-            '^.+\\.module\\.(css|sass|scss)$',
-        ],
+        transformIgnorePatterns: (
+            resolvedJestConfig.transformIgnorePatterns || []
+        ).map(ignorePattern =>
+            ignorePattern.replace(
+                TRANSPILED_PACKAGES_PATTERN_START,
+                `${TRANSPILED_PACKAGES_PATTERN_START}${ESM_ONLY_PACKAGES.join('|')}|`,
+            ),
+        ),
     }
 }
 

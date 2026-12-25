@@ -3,11 +3,15 @@ import {
     BLOCKED_HTML_TAGS,
     CMS_ORIGIN,
     IGNORED_URL_CHARACTERS,
+    LINK_HTML_ATTRIBUTES,
+    NEW_TAB_REL_TOKENS,
+    NEW_TAB_TARGET,
+    OPENER_REL_TOKEN,
     URL_HTML_ATTRIBUTES,
 } from '@/app/utils/constants'
 import {toInternalHref} from '@/app/utils/linkHandler'
 import parse, {type DOMNode, Element} from 'html-react-parser'
-import {createElement, Fragment} from 'react'
+import {createElement, Fragment, type ReactElement} from 'react'
 
 // Tells whether a URL attribute would run script or load non-image data
 export const isUnsafeUrl = (value: string, tagName: string): boolean => {
@@ -40,9 +44,34 @@ const isAllowedIframe = (iframeSource: string | undefined): boolean => {
     }
 }
 
+// Adds the rel tokens that keep a new tab from controlling this page
+const getNewTabRel = (relValue: string): string => {
+    const editorTokens = relValue
+        .split(/\s+/)
+        .filter(
+            relToken => relToken && relToken.toLowerCase() !== OPENER_REL_TOKEN,
+        )
+    return [...new Set([...editorTokens, ...NEW_TAB_REL_TOKENS])].join(' ')
+}
+
+// Points a CMS link at the site and protects links that open a new tab
+const getCleanLinkAttributes = (
+    linkAttributes: Record<string, string>,
+): Record<string, string> => {
+    const cleanAttributes = {...linkAttributes}
+    if (linkAttributes.href) {
+        cleanAttributes.href = toInternalHref(linkAttributes.href, CMS_ORIGIN)
+    }
+    if ((linkAttributes.target || '').toLowerCase() === NEW_TAB_TARGET) {
+        cleanAttributes.rel = getNewTabRel(linkAttributes.rel || '')
+    }
+    return cleanAttributes
+}
+
 // Removes active content from one CMS element and points CMS links at the site
-const cleanCmsElement = (element: Element) => {
+const cleanCmsElement = (element: Element): ReactElement | undefined => {
     const tagName = element.name.toLowerCase()
+    const linkAttributes: Record<string, string> = {}
 
     if (BLOCKED_HTML_TAGS.has(tagName)) return createElement(Fragment)
     if (tagName === 'iframe' && !isAllowedIframe(element.attribs.src)) {
@@ -50,29 +79,32 @@ const cleanCmsElement = (element: Element) => {
     }
 
     for (const attributeName of Object.keys(element.attribs)) {
+        const attributeValue = element.attribs[attributeName]
         const lowerCaseName = attributeName.toLowerCase()
-        if (lowerCaseName.startsWith('on') || lowerCaseName === 'srcdoc') {
-            delete element.attribs[attributeName]
-        } else if (
-            URL_HTML_ATTRIBUTES.has(lowerCaseName) &&
-            isUnsafeUrl(element.attribs[attributeName], tagName)
+        if (
+            lowerCaseName.startsWith('on') ||
+            lowerCaseName === 'srcdoc' ||
+            (URL_HTML_ATTRIBUTES.has(lowerCaseName) &&
+                isUnsafeUrl(attributeValue, tagName))
         ) {
             delete element.attribs[attributeName]
+        } else if (tagName === 'a' && LINK_HTML_ATTRIBUTES.has(lowerCaseName)) {
+            delete element.attribs[attributeName]
+            linkAttributes[lowerCaseName] = attributeValue
         }
     }
 
-    if (tagName === 'a' && element.attribs.href) {
-        element.attribs.href = toInternalHref(element.attribs.href, CMS_ORIGIN)
-    }
-    if (tagName === 'a' && element.attribs.target === '_blank') {
-        element.attribs.rel = 'noopener noreferrer'
+    if (tagName === 'a') {
+        Object.assign(element.attribs, getCleanLinkAttributes(linkAttributes))
     }
 
     return undefined
 }
 
 // Converts trusted CMS editors' HTML to React elements without active content
-export const parseCmsHtml = (html: string | null | undefined) =>
+export const parseCmsHtml = (
+    html: string | null | undefined,
+): ReturnType<typeof parse> =>
     parse(html || '', {
         replace: (domNode: DOMNode) =>
             domNode instanceof Element ? cleanCmsElement(domNode) : undefined,

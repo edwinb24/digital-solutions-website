@@ -190,6 +190,9 @@ export const CHESS_BOARD_PIECES: Array<TypeChessBoardPiece> = [
 ]
 
 export const BLOCKED_HTML_TAGS = new Set([
+    'animate',
+    'animatemotion',
+    'animatetransform',
     'applet',
     'base',
     'button',
@@ -204,6 +207,7 @@ export const BLOCKED_HTML_TAGS = new Set([
     'object',
     'script',
     'select',
+    'set',
     'style',
     'template',
     'textarea',
@@ -234,3 +238,17 @@ export const POST_DATE_FORMAT: Intl.DateTimeFormatOptions = {
     timeZone: 'UTC',
     year: 'numeric',
 }
+
+export const LINK_HTML_ATTRIBUTES = new Set(['href', 'rel', 'target'])
+
+export const NEW_TAB_TARGET = '_blank'
+
+export const NEW_TAB_REL_TOKENS: Array<string> = ['noopener', 'noreferrer']
+
+export const OPENER_REL_TOKEN = 'opener'
+
+export const DATE_TIME_SEPARATOR = 'T'
+
+export const DATE_TIME_ZONE_PATTERN = /(z|[+-]\d{2}:?\d{2})$/i
+
+export const UTC_TIME_ZONE_SUFFIX = 'Z'

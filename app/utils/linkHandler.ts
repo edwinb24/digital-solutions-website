@@ -20,5 +20,7 @@ export const toInternalHref = (link: string, cmsOrigin: string): string => {
     const internalPath = link.substring(cmsOrigin.length)
     if (!internalPath) return '/'
 
-    return internalPath.startsWith('/') ? internalPath : link
+    return internalPath.startsWith('/') && !internalPath.startsWith('//')
+        ? internalPath
+        : link
 }

@@ -32,6 +32,10 @@ const fillRequiredFields = async () => {
 }
 
 describe('SharedContactForm', () => {
+    afterEach(() => {
+        jest.restoreAllMocks()
+    })
+
     beforeEach(() => {
         submitContactFormMock.mockReset()
         submitContactFormMock.mockResolvedValue({
@@ -88,6 +92,10 @@ describe('SharedContactForm', () => {
         const emailField = screen.getByRole('textbox', {name: 'Email'})
         await userEvent.type(emailField, 'ada@example')
         await userEvent.tab()
+        expect(emailField).toHaveAttribute('aria-invalid', 'true')
+        expect(emailField).toHaveAccessibleDescription(
+            CONTACT_FORM_INVALID_EMAIL_MESSAGE,
+        )
 
         await userEvent.type(emailField, '.com')
 
@@ -146,6 +154,7 @@ describe('SharedContactForm', () => {
         expect(screen.getByRole('status')).toHaveTextContent(
             CONTACT_FORM_SUCCESS_TITLE,
         )
+        expect(screen.getByText(CONTACT_FORM_SUCCESS_TITLE)).toHaveFocus()
 
         await userEvent.click(
             screen.getByRole('button', {
@@ -206,18 +215,12 @@ describe('SharedContactForm', () => {
             CONTACT_FORM_FAILED_MESSAGE,
         )
         expect(consoleErrorSpy).toHaveBeenCalledWith(requestError)
-        consoleErrorSpy.mockRestore()
     })
 
     it('sends the honeypot value when a bot fills it', async () => {
-        const {container} = render(
-            <SharedContactForm formKind={CONTACT_FORM_KIND.contact} />,
-        )
-        const honeypotField = container.querySelector(
-            'input[name="website"]',
-        )
+        render(<SharedContactForm formKind={CONTACT_FORM_KIND.contact} />)
 
-        await userEvent.type(honeypotField as HTMLInputElement, 'spam.example')
+        await userEvent.type(screen.getByLabelText('Website'), 'spam.example')
         await userEvent.click(
             screen.getByRole('button', {name: 'Send message'}),
         )

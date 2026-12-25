@@ -150,8 +150,6 @@ export default function SharedContactForm({
             .filter(Boolean)
             .join(' ') || undefined
 
-    const formSettings = CONTACT_FORM_SETTINGS[formKind]
-
     // Returns the props that every input of a field shares
     const getFieldControlProps = (
         fieldName: TypeContactFormFieldName,
@@ -194,6 +192,8 @@ export default function SharedContactForm({
             </p>
         ) : null
 
+    const formSettings = CONTACT_FORM_SETTINGS[formKind]
+
     const topicOptions = formSettings.topics.map(topic => (
         <option key={topic} value={topic}>
             {CONTACT_TOPIC_LABELS[topic]}
@@ -233,7 +233,11 @@ export default function SharedContactForm({
             <span className={classes.contactFormThanksIcon}>
                 <CheckCircleOutlined aria-hidden='true' fontSize='inherit' />
             </span>
-            <p className={classes.contactFormThanksTitle}>
+            <p
+                className={classes.contactFormThanksTitle}
+                ref={successTitle => successTitle?.focus()}
+                tabIndex={-1}
+            >
                 {CONTACT_FORM_SUCCESS_TITLE}
             </p>
             <p className={classes.contactFormThanksText}>

@@ -78,7 +78,7 @@ describe('parseCmsHtml', () => {
         expect(videoFrame).not.toHaveAttribute('srcdoc')
     })
 
-    it('keeps a Twitch iframe because its host is allowed', () => {
+    it('keeps an iframe when its host is the Twitch player', () => {
         renderCmsHtml(
             '<iframe title="Stream" ' +
                 'src="https://player.twitch.tv/?channel=abc"></iframe>',

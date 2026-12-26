@@ -28,7 +28,13 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
 
-No variable is needed yet, for the app or for `yarn codegen`. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
+No variable is required, for the app or for `yarn codegen`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GRAPHQL_URL` | No | WPGraphQL endpoint of the CMS. The default is `https://api.e4digitalsolutions.com/graphql`, which is public. |
+
+The app reads it in the `SERVER_URL` constant in `app/utils/constants.tsx`, and `codegen.ts` reads it too.
 
 ## GraphQL types
 

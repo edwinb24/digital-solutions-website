@@ -3,7 +3,9 @@ import {render, screen} from '@testing-library/react'
 
 describe('ErrorPage', () => {
     it('shows the error page and logs the error when a page fails', () => {
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
+        const consoleErrorSpy = jest
+            .spyOn(console, 'error')
+            .mockImplementation()
         const cmsError = new Error('The CMS query returned no data.')
 
         render(<ErrorPage error={cmsError} />)

@@ -1,10 +1,11 @@
+import Footer from '@/components/footer/Footer'
+import Header from '@/components/header/Header'
 import {COMPANY_NAME} from '@/utils/constants'
 import type {Metadata} from 'next'
 import {Manrope} from 'next/font/google'
-import SiteFooter from './components/footer/SiteFooter'
-import SiteHeader from './components/header/SiteHeader'
-import './globals.css'
+import type {ReactNode} from 'react'
 import './reset.css'
+import './globals.css'
 
 const manropeFont = Manrope({
     display: 'swap',
@@ -27,14 +28,14 @@ export const metadata: Metadata = {
 export default function RootLayout({
     children,
 }: Readonly<{
-    children: React.ReactNode
+    children: ReactNode
 }>) {
     return (
         <html className={manropeFont.variable} lang='en'>
             <body>
-                <SiteHeader />
+                <Header />
                 {children}
-                <SiteFooter />
+                <Footer />
             </body>
         </html>
     )

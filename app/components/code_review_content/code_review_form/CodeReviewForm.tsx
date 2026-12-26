@@ -4,7 +4,7 @@ import formClasses from '@/globalFormStyles.module.css'
 // Renders the code review form, whose button only logs the click
 export default function CodeReviewForm() {
     return (
-        <div className={formClasses.formCard}>
+        <div className={formClasses.formCard} id='review-form'>
             <h2 className={formClasses.formTitle}>Code review request</h2>
             <p className={formClasses.formDescription}>
                 All fields are required unless they say optional.
@@ -76,7 +76,7 @@ export default function CodeReviewForm() {
                     <textarea
                         className={formClasses.formFieldField}
                         name='message'
-                        rows={6}
+                        rows={5}
                     ></textarea>
                 </label>
                 <div className={formClasses.formFieldSubmitButton}>

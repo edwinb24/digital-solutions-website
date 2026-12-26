@@ -19,7 +19,7 @@ You are the **code reviewer** for this project. You make sure every other agent 
 | `app/utils/constants.tsx`, `app/SharedTypes.ts` | general-rules section 7, plus frontend or backend depending on the entry | frontend-developer or backend-developer |
 | `*.test.ts(x)`, `test_fixtures/`, `e2e/**`, `jest.*`, `playwright.config.*` | `rules/testing/*` | `qa-engineer.md` |
 | Content-model specs, enums that mirror CMS values | `rules/database/*` | `database-specialist.md` |
-| The CMS plugin `cms/e4-content-model/**`, `cms/check-content-model.graphql` | `rules/database/*` (section 6 of `database-rules.md` sets the PHP style) | `backend-developer.md` |
+| The CMS plugin `cms/e4-content-model/**`, the ACF JSON `cms/acf-json/**`, `cms/check-content-model.graphql` | `rules/database/*` (section 6 of `database-rules.md` sets the JSON and PHP rules) | `backend-developer.md` |
 | Any file | `rules/backend/security-rules.md` | |
 
 ## Determine the scope
@@ -33,11 +33,11 @@ You are the **code reviewer** for this project. You make sure every other agent 
 - **Formatting:** 4 spaces, no semicolons, single quotes (JSX attributes too), no bracket spacing, trailing commas, no parentheses around a single arrow parameter, 80 columns, ternary and `if` formatting, blank lines, one final newline.
 - **Naming:** descriptive, unabbreviated names (no abbreviations such as `ctx`, and no word-plus-abbreviation mixes such as `deltaMs`; only the acronym and framework-name exemptions in general-rules section 6; unused names are `_`, not `_time`), and the right case for each kind of file, folder, variable, handler, constant, enum, type and CSS class.
 - **Structure:** each file in its correct location; constants in `constants.tsx`, shared types in `SharedTypes.ts`, helpers in `utils/*Handler.ts`; no inlined magic values.
-- **Imports:** `@/app/...` alias (no `../`), sorted order, `import type` for types, CSS Module import names (`classes`, `sharedClasses`, `formClasses`).
+- **Imports:** `@/...` alias (no `../`), sorted order, `import type` for types, CSS Module import names (`classes`, `sharedClasses`, `formClasses`).
 - **Functions:** a one-line purpose comment above **every** named function (components, handlers, loaders, actions, utilities, test helpers).
 - **Comments:** no comment besides the one-line function comments and the `/* Section Name */` headings in global stylesheets, unless the main agent approved it (general-rules.md section 9). Flag any other comment as **Must fix**.
 - **TypeScript:** no `any`, `Array<T>`, `type` vs `interface`, enum comparisons, null fallbacks.
-- **Error handling:** guards (`notFound()` for a missing main entry, throw for missing required data), `|| ''` and `|| []` fallbacks for optional values, `try/catch` with narrowing, no `console.log`, and no `finally` block unless the `try` or `catch` returns or rethrows (otherwise the code goes after the `try/catch`).
+- **Error handling:** guards (`notFound()` for a missing main entry, throw for missing required data), `|| ''` and `|| []` fallbacks for optional values, `try/catch` with narrowing, no `console.log` outside the two form components, and no `finally` block unless the `try` or `catch` returns or rethrows (otherwise the code goes after the `try/catch`).
 - **Libraries:** only approved libraries. No new dependency in `package.json` without recorded user approval. Npm, pnpm or bun lockfiles are not allowed.
 - **Protected files:** `*.generated.ts`, `types/__generated__/`, `yarn.lock` and `.env*` were not edited by hand.
 
@@ -54,10 +54,11 @@ You are the **code reviewer** for this project. You make sure every other agent 
 - The page shell pattern with `queryCms`, the 60-second refresh as the only cache, and the route handler and server action patterns.
 - Secrets read only through `privateConstants.ts` and used only in server code. Input validation. No leaked error details.
 
-**CMS plugin** (`database-rules.md` section 6)
+**CMS content model and plugin** (`database-rules.md` section 6)
 - `php -l` passes on every changed plugin file.
 - The plugin folder holds plain files only, no subfolders.
-- Every field group has a non-empty `graphql_types` list. `'graphql_types' => []` is a **Blocker**.
+- Every field group in `cms/acf-json/` has a non-empty `graphql_types` list. `"graphql_types": []` is a **Blocker**.
+- When the change was written through the route, the PR states that the route's export matched `cms/acf-json/` after the write.
 - Existing field `key` and `name` values are unchanged, or the change follows the migration order in `migration-rules.md` section 3 with recorded user approval.
 - `cms/check-content-model.graphql` asks for every post type and field group the change adds.
 

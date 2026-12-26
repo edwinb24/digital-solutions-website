@@ -1,4 +1,4 @@
-import {SERVER_URL} from '@/app/utils/constants'
+import {SERVER_URL} from '@/utils/constants'
 import {
     type ApolloClient as BaseApolloClient,
     HttpLink,
@@ -14,7 +14,12 @@ import {
 export const {getClient} = registerApolloClient(() => {
     return new ApolloClient({
         cache: new InMemoryCache(),
-        link: new HttpLink({uri: SERVER_URL}),
+        link: new HttpLink({
+            uri: SERVER_URL,
+        }),
+        devtools: {
+            enabled: process.env.NODE_ENV === 'development',
+        },
     })
 })
 
@@ -23,11 +28,11 @@ export const queryCms = async <
     TData,
     TVariables extends OperationVariables = OperationVariables,
 >(
-    cmsQuery: TypedDocumentNode<TData, TVariables>,
+    query: TypedDocumentNode<TData, TVariables>,
     variables?: TVariables,
 ): Promise<TData> => {
     const {data, error} = await getClient().query({
-        query: cmsQuery,
+        query,
         variables,
     } as BaseApolloClient.QueryOptions<TData, TVariables>)
     if (error) throw error

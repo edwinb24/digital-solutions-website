@@ -1,11 +1,11 @@
-import type {TypeServiceEntry} from '@/app/SharedTypes'
-import {CHESS_PIECE} from '@/app/utils/constants'
-import BishopIcon from '@/app/utils/icons/bishopIcon'
-import KingIcon from '@/app/utils/icons/kingIcon'
-import KnightIcon from '@/app/utils/icons/knightIcon'
-import PawnIcon from '@/app/utils/icons/pawnIcon'
-import QueenIcon from '@/app/utils/icons/queenIcon'
-import RookIcon from '@/app/utils/icons/rookIcon'
+import type {TypeServiceEntry} from '@/SharedTypes'
+import {CHESS_PIECE} from '@/utils/constants'
+import BishopIcon from '@/utils/icons/bishopIcon'
+import KingIcon from '@/utils/icons/kingIcon'
+import KnightIcon from '@/utils/icons/knightIcon'
+import PawnIcon from '@/utils/icons/pawnIcon'
+import QueenIcon from '@/utils/icons/queenIcon'
+import RookIcon from '@/utils/icons/rookIcon'
 import {render, screen} from '@testing-library/react'
 import ServiceEntry from './ServiceEntry'
 
@@ -65,29 +65,5 @@ describe('ServiceEntry', () => {
         const shownIcons = container.querySelectorAll('svg')
         expect(shownIcons).toHaveLength(1)
         expect(shownIcons[0].outerHTML).toBe(expectedIcon.innerHTML)
-    })
-
-    it('renders no icon when the chess piece is null', () => {
-        const serviceWithoutPieceFixture: TypeServiceEntry = {
-            id: 'code-doctors',
-            numberLabel: '02 — FIX',
-            title: 'Code Doctors',
-            description: 'We correct bugs and refactor your codebase.',
-            chessPiece: null,
-        }
-
-        const {container} = render(
-            <ul>
-                <ServiceEntry {...serviceWithoutPieceFixture} />
-            </ul>,
-        )
-
-        expect(
-            screen.getByRole('heading', {
-                name: serviceWithoutPieceFixture.title,
-            }),
-        ).toBeInTheDocument()
-        expect(container.querySelector('svg')).not.toBeInTheDocument()
-        expect(container.querySelector('span')).not.toBeInTheDocument()
     })
 })

@@ -28,7 +28,7 @@ These extend `.claude/rules/general-rules.md`. Test code follows the same format
 - **`jest.config.ts`** at the root uses `next/jest` (`nextJest({dir: './'})`). Jest reads it through Node's built-in TypeScript support (type stripping, on by default from Node 22.18), so `ts-node` is not installed. The file may use only erasable TypeScript syntax: type annotations and `import type`, but no `enum` or `namespace`. It sets:
   - `testEnvironment: 'jsdom'`
   - `setupFilesAfterEnv: ['<rootDir>/jest.setup.ts']`, where `jest.setup.ts` imports `@testing-library/jest-dom`
-  - `moduleNameMapper: {'^@/(.*)$': '<rootDir>/$1'}` to match the `@/*` alias
+  - `moduleNameMapper` entries that match the two aliases in `tsconfig.json`
   - `testPathIgnorePatterns` that exclude `/e2e/`, `/.next/` and `/node_modules/`
   - coverage settings from `test-coverage-rules.md`
 - **`playwright.config.ts`** at the root sets:
@@ -42,7 +42,7 @@ These extend `.claude/rules/general-rules.md`. Test code follows the same format
 
 - **Unit tests** sit next to the file under test: `app/utils/dateHandler.test.ts`.
 - **Component tests** sit next to the component: `app/components/services_content/service_entry/ServiceEntry.test.tsx`.
-- **End-to-end tests** go in `e2e/<flow-name>.spec.ts`, in kebab-case: `e2e/navigation-menu.spec.ts`, `e2e/contact-form.spec.ts`.
+- **End-to-end tests** go in `e2e/<flow-name>.spec.ts`, in kebab-case: `e2e/home-page.spec.ts`, `e2e/navigation-menu.spec.ts`.
 - **Fixtures:**
   - Typed fixtures live inside the test file, typed with generated `<Operation>Query` types or `Type*` shapes, so they stay in step with the schema.
   - Fixtures reused by several test files go in a snake_case `test_fixtures/` folder next to the tests (`test_fixtures/serviceEntryFixture.ts`).
@@ -62,7 +62,7 @@ These extend `.claude/rules/general-rules.md`. Test code follows the same format
 - **Interactions** use `@testing-library/user-event` (`await userEvent.click(...)`) rather than `fireEvent`.
 - **Server components and pages** are not rendered in Jest. Test the `*Content`, `*Entry` and `Shared*` components with typed fixture props, and cover pages with Playwright.
 - **Mocks:**
-  - Mock only at module boundaries (`jest.mock('next/navigation')`, global `fetch` for submissions).
+  - Mock only at module boundaries (`jest.mock('next/navigation')`, global `fetch`).
   - Never mock the component under test or the utilities it relies on.
   - Reset mocks between tests.
 - **Timers:** use `jest.useFakeTimers()` for intervals and timeouts (carousels, auto-advance), and restore real timers afterward.

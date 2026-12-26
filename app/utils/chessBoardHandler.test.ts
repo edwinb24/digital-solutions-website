@@ -1,6 +1,6 @@
-import type {TypeChessBoardPiece} from '@/app/SharedTypes'
-import {buildChessBoardSquares} from '@/app/utils/chessBoardHandler'
-import {CHESS_PIECE, PIECE_COLOR} from '@/app/utils/constants'
+import type {TypeChessBoardPiece} from '@/SharedTypes'
+import {buildChessBoardSquares} from '@/utils/chessBoardHandler'
+import {CHESS_PIECE, PIECE_COLOR} from '@/utils/constants'
 
 const knightFixture: TypeChessBoardPiece = {
     square: 'd6',

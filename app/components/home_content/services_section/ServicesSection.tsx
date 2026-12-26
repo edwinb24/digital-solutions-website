@@ -1,6 +1,5 @@
-import sharedClasses from '@/app/sharedStyles.module.css'
-import type {TypeServiceEntry} from '@/app/SharedTypes'
-import {EMPTY_SERVICES_MESSAGE} from '@/app/utils/constants'
+import sharedClasses from '@/sharedStyles.module.css'
+import type {TypeServiceEntry} from '@/SharedTypes'
 import ServiceEntry from './service_entry/ServiceEntry'
 import classes from './ServicesSection.module.css'
 
@@ -19,7 +18,7 @@ export default function ServicesSection({
     const serviceList = serviceEntryItems.length ? (
         <ul className={classes.servicesSectionList}>{serviceEntryItems}</ul>
     ) : (
-        <p>{EMPTY_SERVICES_MESSAGE}</p>
+        <p>Our services are coming soon.</p>
     )
 
     return (

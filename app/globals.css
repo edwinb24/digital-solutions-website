@@ -9,7 +9,8 @@
     --board-dark-square-color: #0b0e2c;
     --muted-piece-color: #7d86b0;
     --style-font-family: var(--manrope-font), sans-serif;
-    --site-header-height: 84px;
+    --header-height: 84px;
+    --pure-white: #ffffff;
 }
 
 /* Base Elements */
@@ -22,6 +23,6 @@ body {
 
 @media only screen and (max-width: 850px) {
     :root {
-        --site-header-height: 72px;
+        --header-height: 72px;
     }
 }

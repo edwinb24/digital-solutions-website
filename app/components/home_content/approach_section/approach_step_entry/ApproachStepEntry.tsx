@@ -1,4 +1,4 @@
-import type {TypeApproachStep} from '@/app/SharedTypes'
+import type {TypeApproachStep} from '@/SharedTypes'
 import classes from './ApproachStepEntry.module.css'
 
 // Renders one numbered step of the approach with its description

@@ -1,6 +1,5 @@
 'use client'
-import sharedClasses from '@/app/sharedStyles.module.css'
-import {PAGE_ERROR_MESSAGE, PAGE_ERROR_TITLE} from '@/app/utils/constants'
+import sharedClasses from '@/sharedStyles.module.css'
 import {useEffect} from 'react'
 import classes from './error.module.css'
 
@@ -14,8 +13,10 @@ export default function ErrorPage({error}: {error: Error & {digest?: string}}) {
         <main
             className={`${sharedClasses.pageNarrowWrapper} ${classes.errorPage}`}
         >
-            <h1 className={classes.errorPageTitle}>{PAGE_ERROR_TITLE}</h1>
-            <p>{PAGE_ERROR_MESSAGE}</p>
+            <h1 className={classes.errorPageTitle}>
+                This page could not load.
+            </h1>
+            <p>Please come back in a few minutes.</p>
         </main>
     )
 }

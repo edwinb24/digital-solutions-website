@@ -1,0 +1,86 @@
+.formCard {
+    padding: 40px;
+    border-radius: 16px;
+    background-color: var(--font-color);
+    color: var(--main-color);
+}
+
+.formTitle {
+    margin-bottom: 6px;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.formDescription {
+    margin-bottom: 28px;
+    color: color-mix(in srgb, var(--main-color) 80%, transparent);
+    font-size: 15px;
+}
+
+.form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 20px;
+}
+
+.formField,
+.textFieldWrapper {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.textFieldWrapper,
+.formFieldSubmitButton {
+    grid-column: 1 / -1;
+}
+
+.formFieldField {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--main-color) 50%, transparent);
+    border-radius: 8px;
+    background-color: var(--pure-white);
+    color: var(--main-color);
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.formFieldNote {
+    margin-top: 8px;
+    color: color-mix(in srgb, var(--main-color) 75%, transparent);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.formFieldSubmitButton {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 20px;
+}
+
+.submitButton {
+    height: 52px;
+    padding-left: 32px;
+    padding-right: 32px;
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--secondary-color);
+    color: var(--font-color);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media only screen and (max-width: 850px) {
+    .formCard {
+        padding: 24px;
+    }
+
+    .form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

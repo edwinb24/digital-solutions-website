@@ -1,6 +1,6 @@
 /** @jest-environment node */
-import {queryCms} from '@/app/components/lib/ApolloClient'
-import {SERVER_URL} from '@/app/utils/constants'
+import {queryCms} from '@/components/lib/ApolloClient'
+import {SERVER_URL} from '@/utils/constants'
 import {gql, type TypedDocumentNode} from '@apollo/client'
 
 type TestPageQuery = {
@@ -8,7 +8,7 @@ type TestPageQuery = {
 }
 
 const getTestPage: TypedDocumentNode<TestPageQuery, {id: string}> = gql`
-    query GetTestPage($id: ID!) {
+    query getTestPage($id: ID!) {
         page(id: $id) {
             id
             title
@@ -59,7 +59,7 @@ describe('queryCms', () => {
         const [requestAddress, requestOptions] = fetchSpy.mock.calls[0]
         expect(requestAddress).toBe(SERVER_URL)
         expect(JSON.parse(String(requestOptions?.body))).toMatchObject({
-            operationName: 'GetTestPage',
+            operationName: 'getTestPage',
             variables: {id: 'home'},
         })
     })

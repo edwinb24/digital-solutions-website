@@ -26,29 +26,32 @@ This repository is the front end. The backend is a **headless WordPress CMS** th
 - Environment variables and secrets (`app/utils/privateConstants.ts`). See `security-rules.md`.
 - `next.config.ts`.
 
-Changes to the CMS itself (post types, ACF fields, plugins, the database) follow `database/database-rules.md`: an agent changes the content model only through the plugin in `cms/e4-content-model/`, and a person may also change it in WordPress admin. A person applies every other CMS change. Never assume a CMS field exists. Check the schema (generated types or introspection) or ask.
+Changes to the CMS itself (post types, ACF fields, plugins, the database) follow `database/database-rules.md`: an agent changes the content model only as ACF JSON in `cms/acf-json/`, written through the route of the plugin in `cms/e4-content-model/`. A person applies every other CMS change. Never assume a CMS field exists. Check the schema (generated types or introspection) or ask.
 
 ## 2. Apollo client setup
 
 - `app/components/lib/ApolloClient.ts` exports `getClient` from `registerApolloClient(...)` (from `@apollo/client-integration-nextjs`), and `queryCms`. `getClient` creates a new `ApolloClient` with `new InMemoryCache()` and `new HttpLink({uri: SERVER_URL})`.
 - **Pages and layouts load CMS data with `queryCms(query, variables)`.** It returns the typed `data`, and throws on a request error and on missing data, so the error page shows (as in Blackcat).
 - All CMS data loads on the server. The site has no client-side Apollo provider; adding one, for data that changes after a user interaction, needs the user's approval.
-- The endpoint URL is the `SERVER_URL` constant in `app/utils/constants.tsx`. Never repeat it anywhere else, except in `codegen.ts`, which can't import `constants.tsx` (`api-rules.md` section 3).
+- **Shared loaders and queries** are in `app/components/lib/` (`getPageContent.ts` with `fetchPageContent`, and `graphql/`). `fetchPageContent(id)` loads the title, content and featured image of a WordPress page, and returns `null` when the page has no title or content.
+- The endpoint URL is the `SERVER_URL` constant in `app/utils/constants.tsx`. It reads `GRAPHQL_URL` and falls back to the live CMS. Never repeat it anywhere else, except in `codegen.ts`, which can't import `constants.tsx` (`api-rules.md` section 3).
 
 ## 3. Loading data in pages and layouts
 
 The standard page shell:
 
 ```tsx
-import {queryCms} from '@/app/components/lib/ApolloClient'
-import {getServicesPageContent} from '@/app/components/services_content/graphql/useGetServicesPageContentQuery'
-import ServicesContent from '@/app/components/services_content/ServicesContent'
-import {SERVICES_PAGE_ID} from '@/app/utils/constants'
+import {queryCms} from '@/components/lib/ApolloClient'
+import {getServicesPageContent} from '@/components/services_content/graphql/useGetServicesPageContentQuery'
+import ServicesContent from '@/components/services_content/ServicesContent'
+import {SERVICES_PAGE_ID} from '@/utils/constants'
 import {notFound} from 'next/navigation'
 
-// Loads the services page content from the CMS and renders the page body
+// Loads the services page content and renders the page body
 export default async function ServicesPage() {
-    const data = await queryCms(getServicesPageContent, {id: SERVICES_PAGE_ID})
+    const data = await queryCms(getServicesPageContent, {
+        id: SERVICES_PAGE_ID,
+    })
     if (!data.post?.title) notFound()
 
     return <ServicesContent servicesPageData={data} />
@@ -56,6 +59,8 @@ export default async function ServicesPage() {
 ```
 
 - **Name pages** `<RouteName>Page`: `ServicesPage`, `ContactUsPage`, `ServiceDetailPage`.
+- **Loaders** used by several pages are arrow-function `const`s named `fetch<Thing>` in `app/components/lib/` (like `fetchPageContent`).
+- **No SEO code yet** (user decision, 2026-12-26). Pages export no `metadata` or `generateMetadata`, and the app has no sitemap, robots file, canonical URLs, Open Graph images or JSON-LD. `layout.tsx` sets one plain `title`, the name on the browser tab.
 - **Fetch once per operation.** Use one `queryCms(...)` per operation, and fetch everything the page needs in one operation where you can.
 - **Variables come from constants** (`*_PAGE_ID`) or route params. Await `params` and normalize them first: `const {serviceName} = await params`, then `const normalizedServiceName = serviceName.replaceAll('-', ' ')`.
 - **Guard in order:**
@@ -66,7 +71,6 @@ export default async function ServicesPage() {
 - **Flattening:**
   - When a page renders a single entity, flatten it in the page with a spread destructuring and `|| ''` / enum fallbacks.
   - When the page passes a list, pass the typed query result and let the Content component flatten each item.
-- **Shared data in the layout.** Menus, footer links and social links load in `app/layout.tsx` and go to the header and footer as props.
 
 ## 4. Prebuilt pages that refresh (ISR)
 
@@ -95,8 +99,8 @@ CMS edits reach the site through the 60-second refresh in section 4 alone. The r
   - Respond with `Response.json(...)` and correct status codes: 400 for bad input, 401 for a bad secret, 500 for an unexpected failure.
   - Wrap the work in `try/catch`, log with `console.error(e)`, and never return stack traces or internal messages.
 - **Server actions:**
-  - Location: `app/components/<feature>/actions/<verb><Thing>.ts`, with `'use server'` on the first line (for example `submitContactForm.ts`).
-  - Use them for form submissions or any request that needs a secret.
+  - Location: `app/components/<feature>/actions/<verb><Thing>.ts`, with `'use server'` on the first line.
+  - Use them for a request that needs a secret. The forms have none (`frontend/frontend-rules.md` section 6).
   - Return a typed result such as `{success: boolean, errorMessage: string}`. Do not throw to the client.
 - **Third-party REST calls:**
   - Use `fetch` with explicit `method` and `headers` (`'Content-Type': 'application/json'`, `Accept: 'application/json'`).

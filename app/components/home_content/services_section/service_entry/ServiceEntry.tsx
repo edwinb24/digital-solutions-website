@@ -1,5 +1,5 @@
-import type {TypeServiceEntry} from '@/app/SharedTypes'
-import {CHESS_PIECE_ICONS} from '@/app/utils/constants'
+import type {TypeServiceEntry} from '@/SharedTypes'
+import {CHESS_PIECE_ICONS} from '@/utils/constants'
 import classes from './ServiceEntry.module.css'
 
 // Renders one service card with its number label, chess piece and text

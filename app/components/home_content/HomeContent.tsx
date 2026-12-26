@@ -2,7 +2,7 @@ import {
     type CHESS_PIECE,
     HOME_PAGE_APPROACH_STEP_STATUS,
     HOME_PAGE_SERVICE_STATUS,
-} from '@/app/utils/constants'
+} from '@/utils/constants'
 import ApproachSection from './approach_section/ApproachSection'
 import type {GetHomePageContentQuery} from './graphql/useGetHomePageContentQuery.generated'
 import HomeBanner from './home_banner/HomeBanner'
@@ -25,9 +25,8 @@ export default function HomeContent({
 
     const publishedServiceNodes = (homePageData.services?.nodes || []).filter(
         serviceNode =>
-            serviceNode.serviceFields?.serviceStatus?.includes(
-                HOME_PAGE_SERVICE_STATUS.published,
-            ),
+            serviceNode.serviceFields?.serviceStatus ===
+            HOME_PAGE_SERVICE_STATUS.published,
     )
 
     const serviceEntries = publishedServiceNodes.map(serviceNode => ({
@@ -42,10 +41,10 @@ export default function HomeContent({
     const publishedApproachStepNodes = (
         homePageData.approachSteps?.nodes || []
     )
-        .filter(approachStepNode =>
-            approachStepNode.approachStepFields?.approachStepStatus?.includes(
+        .filter(
+            approachStepNode =>
+                approachStepNode.approachStepFields?.approachStepStatus ===
                 HOME_PAGE_APPROACH_STEP_STATUS.published,
-            ),
         )
         .sort(
             (firstStepNode, secondStepNode) =>

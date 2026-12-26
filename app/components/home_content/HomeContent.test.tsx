@@ -1,7 +1,4 @@
-import {
-    EMPTY_APPROACH_STEPS_MESSAGE,
-    EMPTY_SERVICES_MESSAGE,
-} from '@/app/utils/constants'
+import {BOOK_CODE_REVIEW_LINK} from '@/utils/constants'
 import {render, screen, within} from '@testing-library/react'
 import type {GetHomePageContentQuery} from './graphql/useGetHomePageContentQuery.generated'
 import HomeContent from './HomeContent'
@@ -27,7 +24,7 @@ const buildServiceNode = (
         numberLabel: `Label of ${title}`,
         description: `Description of ${title}`,
         chessPiece: ['rook'],
-        serviceStatus: [serviceStatus],
+        serviceStatus,
     },
 })
 
@@ -44,7 +41,7 @@ const buildApproachStepNode = (
         __typename: 'ApproachStepFields',
         stepNumber,
         description: `Description of ${title}`,
-        approachStepStatus: [approachStepStatus],
+        approachStepStatus,
     },
 })
 
@@ -72,16 +69,6 @@ const buildHomePageData = (
     },
 })
 
-// Rewrites every status list as the plain string of the radio fields
-const toStringStatusShape = (
-    homePageData: GetHomePageContentQuery,
-): GetHomePageContentQuery =>
-    JSON.parse(JSON.stringify(homePageData), (key, value) =>
-        ['serviceStatus', 'approachStepStatus'].includes(key)
-            ? value[0]
-            : value,
-    )
-
 // Reads the item titles of one list in the order they show
 const readListTitles = (list: HTMLElement): Array<string | null> =>
     within(list)
@@ -99,6 +86,9 @@ describe('HomeContent', () => {
         expect(headings[0]).toHaveTextContent('Test headline')
         expect(screen.getByText('Test eyebrow')).toBeInTheDocument()
         expect(screen.getByText('Test paragraph')).toBeInTheDocument()
+        expect(
+            screen.getByRole('link', {name: BOOK_CODE_REVIEW_LINK.title}),
+        ).toHaveAttribute('href', BOOK_CODE_REVIEW_LINK.link)
     })
 
     it('renders the banner, services and approach sections in order', () => {
@@ -155,30 +145,9 @@ describe('HomeContent', () => {
             '2. Second step',
             '10. Last step',
         ])
-    })
-
-    it('shows only published items when the statuses are strings', () => {
-        const homePageData = toStringStatusShape(
-            buildHomePageData(
-                [
-                    buildServiceNode('Draft service', 'draft'),
-                    buildServiceNode('Shown service', 'published'),
-                    buildServiceNode('Hidden service', 'hidden'),
-                ],
-                [
-                    buildApproachStepNode('Draft step', 1, 'draft'),
-                    buildApproachStepNode('Shown step', 2, 'published'),
-                    buildApproachStepNode('Hidden step', 3, 'hidden'),
-                ],
-            ),
-        )
-
-        render(<HomeContent homePageData={homePageData} />)
-
-        const [serviceList, approachStepList] = screen.getAllByRole('list')
-
-        expect(readListTitles(serviceList)).toEqual(['Shown service'])
-        expect(readListTitles(approachStepList)).toEqual(['2. Shown step'])
+        expect(
+            screen.getByText('Description of First step'),
+        ).toBeInTheDocument()
     })
 
     it('shows the empty messages when no item is published', () => {
@@ -189,9 +158,11 @@ describe('HomeContent', () => {
 
         render(<HomeContent homePageData={homePageData} />)
 
-        expect(screen.getByText(EMPTY_SERVICES_MESSAGE)).toBeInTheDocument()
         expect(
-            screen.getByText(EMPTY_APPROACH_STEPS_MESSAGE),
+            screen.getByText('Our services are coming soon.'),
+        ).toBeInTheDocument()
+        expect(
+            screen.getByText('Our approach is coming soon.'),
         ).toBeInTheDocument()
         expect(screen.queryByRole('list')).not.toBeInTheDocument()
     })
@@ -205,9 +176,11 @@ describe('HomeContent', () => {
 
         render(<HomeContent homePageData={homePageData} />)
 
-        expect(screen.getByText(EMPTY_SERVICES_MESSAGE)).toBeInTheDocument()
         expect(
-            screen.getByText(EMPTY_APPROACH_STEPS_MESSAGE),
+            screen.getByText('Our services are coming soon.'),
+        ).toBeInTheDocument()
+        expect(
+            screen.getByText('Our approach is coming soon.'),
         ).toBeInTheDocument()
     })
 
@@ -223,7 +196,7 @@ describe('HomeContent', () => {
                         numberLabel: null,
                         description: null,
                         chessPiece: null,
-                        serviceStatus: ['published'],
+                        serviceStatus: 'published',
                     },
                 },
             ],
@@ -236,7 +209,7 @@ describe('HomeContent', () => {
                         __typename: 'ApproachStepFields',
                         stepNumber: 1,
                         description: null,
-                        approachStepStatus: ['published'],
+                        approachStepStatus: 'published',
                     },
                 },
             ],

@@ -12,6 +12,30 @@
     width: min(800px, 100% - 64px);
 }
 
+.primaryButton,
+.secondaryButton {
+    display: inline-block;
+    padding-top: 14px;
+    padding-right: 27px;
+    padding-bottom: 14px;
+    padding-left: 27px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-weight: 700;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.primaryButton {
+    background-color: var(--font-color);
+    color: var(--main-color);
+}
+
+.secondaryButton {
+    border-color: color-mix(in srgb, var(--font-color) 45%, transparent);
+    color: var(--font-color);
+}
+
 @media only screen and (max-width: 850px) {
     .pageWideWrapper,
     .pageNarrowWrapper {

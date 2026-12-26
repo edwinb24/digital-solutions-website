@@ -54,6 +54,25 @@ describe('InsightContent', () => {
         expect(screen.queryByText('No articles yet.')).not.toBeInTheDocument()
     })
 
+    it('lists an article without its optional fields', () => {
+        render(
+            <InsightContent
+                articles={[
+                    {
+                        ...articleFixtures[0],
+                        date: null,
+                        excerpt: null,
+                        title: null,
+                    },
+                ]}
+            />,
+        )
+
+        expect(
+            within(screen.getByRole('listitem')).getByText('Read →'),
+        ).toHaveAttribute('href', '/insight/vibe-coded')
+    })
+
     it('shows a message with the contact link when there is no article', () => {
         render(<InsightContent articles={[]} />)
 

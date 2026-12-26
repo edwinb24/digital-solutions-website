@@ -22,11 +22,25 @@
     width: min(1240px, 100% - 64px);
 }
 
+.sectionTitle {
+    margin-bottom: 16px;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
 .pageNarrowWrapper {
     box-sizing: border-box;
     margin-left: auto;
     margin-right: auto;
     width: min(800px, 100% - 64px);
+}
+
+.pageSection {
+    padding-top: 96px;
+    padding-bottom: 96px;
+    line-height: 1.5;
 }
 
 .primaryButton,
@@ -53,9 +67,24 @@
     color: var(--font-color);
 }
 
+.textLink {
+    color: var(--font-color);
+    font-weight: 700;
+    text-underline-offset: 4px;
+}
+
 @media only screen and (max-width: 850px) {
+    .pageSection {
+        padding-top: 64px;
+        padding-bottom: 64px;
+    }
+
     .pageWideWrapper,
     .pageNarrowWrapper {
         width: calc(100% - 32px);
+    }
+
+    .sectionTitle {
+        font-size: 30px;
     }
 }

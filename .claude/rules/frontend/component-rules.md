@@ -88,7 +88,7 @@ Component files never declare module-level constants. Every constant goes in `ap
 
 - **Custom icons** (logos, chess pieces and any other drawing) are plain `<svg>` components in `app/utils/icons/<name>Icon.tsx`. They work as server components, so each one:
   - has no `'use client'` and imports nothing from MUI.
-  - sets a `viewBox`, `fill='currentColor'`, and a `width` and `height` of `'1em'`, so it follows its parent's `font-size` and `color`.
+  - sets a `viewBox`, `fill='currentColor'`, and a `width` and `height` of `'1em'`, so it follows its parent's `font-size` and `color`. A line drawing sets `fill='none'` and `stroke='currentColor'` instead (`shieldIcon.tsx`).
   - is hidden from assistive technology by default (`aria-hidden='true'`, `focusable='false'`). When an icon carries meaning, its parent gives the accessible name (for example the button's label).
   - accepts `React.SVGProps<SVGSVGElement>` and spreads them last, so a CSS Module `className` can size and color it.
 

@@ -76,7 +76,6 @@ export default function CodeReviewForm() {
                     <textarea
                         className={formClasses.formFieldField}
                         name='message'
-                        rows={5}
                     ></textarea>
                 </label>
                 <div className={formClasses.formFieldSubmitButton}>

@@ -80,6 +80,10 @@
     font-weight: 400;
 }
 
+textarea.formFieldField {
+    min-height: 150px;
+}
+
 .formFieldNote {
     margin-top: 8px;
     color: color-mix(in srgb, var(--main-color) 75%, transparent);

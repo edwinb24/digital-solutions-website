@@ -71,6 +71,18 @@ export const BOOK_CODE_REVIEW_LINK = {
     title: 'Book a code review',
 }
 
+export const REQUEST_CODE_REVIEW_LINK = {
+    id: 'request-code-review-link',
+    link: '#review-form',
+    title: 'Request a code review',
+}
+
+export const ABOUT_CODE_DOCTORS_LINK = {
+    id: 'about-code-doctors-link',
+    link: '/services#code-doctors',
+    title: 'About Code Doctors',
+}
+
 export const CHESS_PIECE_ICONS = new Map<CHESS_PIECE, ReactElement>([
     [CHESS_PIECE.bishop, <BishopIcon key={`${CHESS_PIECE.bishop}`} />],
     [CHESS_PIECE.king, <KingIcon key={`${CHESS_PIECE.king}`} />],

@@ -43,7 +43,7 @@ You are the **code reviewer** for this project. You make sure every other agent 
 
 **Frontend**
 - Server components by default, with `'use client'` on line 1 only when needed. No data fetching in UI components.
-- **Plain CSS Modules only.** No styling libraries or frameworks, `sx`, `styled` or inline `style`. Custom icons are plain `<svg>` components in `app/utils/icons/`: no `'use client'`, no MUI import, `aria-hidden` by default, `fill='currentColor'`, sized with `1em`. `@mui/icons-material` only inside client components, and never an `@mui/material` import.
+- **Plain CSS Modules only.** No styling libraries or frameworks, `sx`, `styled` or inline `style`. Custom icons are plain `<svg>` components in `app/utils/icons/`: no `'use client'`, no MUI import, `aria-hidden` by default, `fill='currentColor'` (a line drawing uses `stroke='currentColor'`), sized with `1em`. `@mui/icons-material` only inside client components, and never an `@mui/material` import.
 - **Fonts** load only with `next/font` in `app/layout.tsx`, never a hand-written `@font-face`, a Google Fonts `<link>` or `@import`.
 - **Single media query:** `@media only screen and (max-width: 850px)`, one block at the end of the file. No other breakpoints.
 - **CSS values:** units on every non-zero length, colors and fonts from variables, camelCase class names.

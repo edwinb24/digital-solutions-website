@@ -34,7 +34,7 @@ No variable is required, for the app or for `yarn codegen`.
 |---|---|---|
 | `GRAPHQL_URL` | No | WPGraphQL endpoint of the CMS. The default is `https://api.e4digitalsolutions.com/graphql`, which is public. |
 
-The app reads it in the `SERVER_URL` constant in `app/utils/constants.tsx`, and `codegen.ts` reads it too.
+The app reads it in the `SERVER_URL` constant in `app/utils/constants.tsx`. `yarn codegen` reads it from the shell only, not from `.env.local`.
 
 ## GraphQL types
 

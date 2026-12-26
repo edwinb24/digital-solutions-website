@@ -1,6 +1,6 @@
 # Home page content model
 
-The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `src/app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups move from PHP in the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin to ACF JSON in `cms/acf-json/` (E4 Website Pages, task 2.2), with the same keys, names and GraphQL names. Changes follow `.claude/rules/database/database-rules.md`.
+The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups move from PHP in the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin to ACF JSON in `cms/acf-json/` (E4 Website Pages, task 2.2), with the same keys, names and GraphQL names. Changes follow `.claude/rules/database/database-rules.md`.
 
 ## 1. Purpose
 
@@ -71,9 +71,9 @@ GraphQL details the front end must handle (task 3.5):
 
 ## 4. Front end
 
-- `src/app/utils/constants.tsx`: the enums `HOME_PAGE_APPROACH_STEP_STATUS`, `HOME_PAGE_SERVICE_STATUS` and `CHESS_PIECE` mirror the CMS values. `HOME_PAGE_ID` is the `id` that the check query in section 6 returns.
-- `src/app/SharedTypes.ts`: `TypeHomeBanner`, `TypeServiceEntry` and `TypeApproachStep`. `HomeContent` builds them from the query result and passes them down as props.
-- `src/app/components/home_content/graphql/useGetHomePageContentQuery.ts`: the one query of the page. It sets no `first:`, so WPGraphQL returns at most 10 services and 10 approach steps (user, 2026-12-21).
+- `app/utils/constants.tsx`: the enums `HOME_PAGE_APPROACH_STEP_STATUS`, `HOME_PAGE_SERVICE_STATUS` and `CHESS_PIECE` mirror the CMS values. `HOME_PAGE_ID` is the `id` that the check query in section 6 returns.
+- `app/SharedTypes.ts`: `TypeHomeBanner`, `TypeServiceEntry` and `TypeApproachStep`. `HomeContent` builds them from the query result and passes them down as props.
+- `app/components/home_content/graphql/useGetHomePageContentQuery.ts`: the one query of the page. It sets no `first:`, so WPGraphQL returns at most 10 services and 10 approach steps (user, 2026-12-21).
 
 ## 5. Migrations
 

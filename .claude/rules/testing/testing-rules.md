@@ -40,8 +40,8 @@ These extend `.claude/rules/general-rules.md`. Test code follows the same format
 
 ## 3. File placement and naming
 
-- **Unit tests** sit next to the file under test: `src/app/utils/dateHandler.test.ts`.
-- **Component tests** sit next to the component: `src/app/components/services_content/service_entry/ServiceEntry.test.tsx`.
+- **Unit tests** sit next to the file under test: `app/utils/dateHandler.test.ts`.
+- **Component tests** sit next to the component: `app/components/services_content/service_entry/ServiceEntry.test.tsx`.
 - **End-to-end tests** go in `e2e/<flow-name>.spec.ts`, in kebab-case: `e2e/home-page.spec.ts`, `e2e/navigation-menu.spec.ts`.
 - **Fixtures:**
   - Typed fixtures live inside the test file, typed with generated `<Operation>Query` types or `Type*` shapes, so they stay in step with the schema.

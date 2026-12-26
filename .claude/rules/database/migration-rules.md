@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/app/**/graphql/**"
+  - "app/**/graphql/**"
   - "cms/**"
   - "codegen.ts"
 ---
@@ -27,7 +27,7 @@ Any change to the CMS content model is a migration: adding, renaming or removing
 4. **Contract:** remove the old field or value only after the front end no longer queries it.
 
 - **Renaming a GraphQL field name or select value is a breaking change.** Do it with the steps above, never in place.
-- **Enum changes** (status values) update the matching enum in `src/app/utils/constants.tsx` in the same front-end change.
+- **Enum changes** (status values) update the matching enum in `app/utils/constants.tsx` in the same front-end change.
 - **Deleting** a field, type or value that holds content needs explicit user approval.
 
 ## 4. Reporting

@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/app/**/*.css"
-  - "src/app/**/*.tsx"
+  - "app/**/*.css"
+  - "app/**/*.tsx"
 ---
 
 # Frontend Rules: Styling
@@ -12,16 +12,16 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 
 - **Allowed:** plain CSS, CSS Modules for components, and the global stylesheets listed below.
 - **Not allowed:** any front-end styling library or framework. That includes Material UI styling (`sx`, `styled`, `makeStyles`, theme providers), Bootstrap, Tailwind, Sass/SCSS, styled-components, Emotion and other CSS-in-JS. MUI is allowed **only** for icons (see `component-rules.md` section 7).
-- **No inline styles:** no `style={{...}}` and no JavaScript style objects. The only exception is `src/app/global-error.tsx`: it replaces the root layout, so `globals.css` isn't loaded there, and `yarn lint` allows inline `style` in that one file.
+- **No inline styles:** no `style={{...}}` and no JavaScript style objects. The only exception is `app/global-error.tsx`: it replaces the root layout, so `globals.css` isn't loaded there, and `yarn lint` allows inline `style` in that one file.
 
 ## 2. Stylesheet locations
 
 | File | Purpose | Imported as |
 |---|---|---|
-| `src/app/globals.css` | `:root` custom properties (colors, and `--style-font-family` mapped from the `next/font` variable), base element colors | `import './globals.css'` in `layout.tsx` |
-| `src/app/reset.css` | Reset rules and the body grid (`header` / `main` / `footer` areas) | `import './reset.css'` in `layout.tsx` |
-| `src/app/sharedStyles.module.css` | Layout classes shared across pages (`pageNarrowWrapper`, `pageWideWrapper`) | `sharedClasses` |
-| `src/app/globalFormStyles.module.css` | Form classes (`form`, `formField`, `formFieldField`, `submitButton`) | `formClasses` |
+| `app/globals.css` | `:root` custom properties (colors, and `--style-font-family` mapped from the `next/font` variable), base element colors | `import './globals.css'` in `layout.tsx` |
+| `app/reset.css` | Reset rules and the body grid (`header` / `main` / `footer` areas) | `import './reset.css'` in `layout.tsx` |
+| `app/sharedStyles.module.css` | Layout classes shared across pages (`pageNarrowWrapper`, `pageWideWrapper`) | `sharedClasses` |
+| `app/globalFormStyles.module.css` | Form classes (`form`, `formField`, `formFieldField`, `submitButton`) | `formClasses` |
 | `<Component>.module.css` | Styles for one component (or one family of components), next to its `.tsx` | `classes` |
 
 - Before writing a new class, check whether `sharedStyles.module.css` or `globalFormStyles.module.css` already has it.
@@ -30,7 +30,7 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 ## 3. Naming
 
 - **Class names:** camelCase, starting with the component or feature context, and descriptive: `.serviceEntry`, `.serviceEntryTitle`, `.serviceExpandButton`. State modifiers describe the state: `.headerNavigationOpen`, `.serviceAvailable`.
-- **Custom properties:** kebab-case, defined only in `:root` in `globals.css`: `--main-color`, `--main-alternative-color`, `--secondary-color`, `--color-primary-lighter`, `--color-tertiary`, `--font-color`, `--style-font-family`.
+- **Custom properties:** kebab-case, defined only in `:root` in `globals.css`: `--main-color`, `--main-alternative-color`, `--secondary-color`, `--muted-piece-color`, `--header-height`, `--font-color`, `--style-font-family`.
 
 ## 4. Values
 
@@ -110,7 +110,7 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 - **Items picked by their neighbour become a class the component sets.** Where a selector would need `+` (`li + li`), add a class in the JSX when rendering the list (for example from the `map` index) and style that class.
 - Before writing `>` or `+`, try a class. Use one only when no class can do the job, and say why in the reply.
 - **Exception: list items.** `>` may select the items of a list (`ul > li`, `ol > li`), with the class on the list: `.footerLinks > li`. The `+` combinator has no exception.
-- **Exception: the page grid.** In the global reset stylesheet (`src/app/reset.css`), `>` may select the `header`, `main` and `footer` elements directly under `body` to place them in the body grid: `body > main { grid-area: main; }`.
+- **Exception: the page grid.** In the global reset stylesheet (`app/reset.css`), `>` may select the `header`, `main` and `footer` elements directly under `body` to place them in the body grid: `body > main { grid-area: main; }`.
 - **Exception: a specific element.** Positional pseudo-classes (`:first-child`, `:last-child`, `:nth-child()`, `:nth-of-type()`) may pick one specific element, together with the `>` that reaches it: `.headerMenu > li:first-child > .headerMenuLink`.
 
 Instead of:
@@ -153,7 +153,7 @@ Write:
 
 ## 8. Fonts
 
-- Fonts load **only** with `next/font` in `src/app/layout.tsx`, which self-hosts the files and avoids layout shift.
+- Fonts load **only** with `next/font` in `app/layout.tsx`, which self-hosts the files and avoids layout shift.
 - Each font sets `display: 'swap'` and a CSS variable, for example `variable: '--manrope-font'`. Put the font's `variable` class on `<html>`.
 - `globals.css` maps that variable to the font custom property: `--style-font-family: var(--manrope-font), sans-serif;`. Components use `var(--style-font-family)`, never the font variable directly.
 - Never use a hand-written `@font-face`, a Google Fonts `<link>` or a CSS `@import` for fonts. A font that isn't on Google Fonts loads with `next/font/local` from a file in the repo, never from a remote URL.

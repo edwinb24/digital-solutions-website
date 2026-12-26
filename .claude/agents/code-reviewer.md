@@ -14,9 +14,9 @@ You are the **code reviewer** for this project. You make sure every other agent 
 
 | Changed files | Rules to apply | Owner (`.claude/agents/`) |
 |---|---|---|
-| Components and CSS: `src/app/components/**/*.tsx` (outside `graphql/`, `actions/` and `lib/`), `src/app/**/*.css`, `src/app/utils/icons/**`, `src/app/utils/*Handler.ts`, the JSX returned by `page.tsx` and `layout.tsx` | `rules/frontend/*` | `frontend-developer.md` |
-| `src/app/components/**/graphql/**`, `src/app/components/lib/**`, `actions/**`, `src/app/api/**`, data loading in `page.tsx` and `layout.tsx`, `privateConstants.ts`, `codegen.ts`, `next.config.ts` | `rules/backend/*` | `backend-developer.md` |
-| `src/app/utils/constants.tsx`, `src/app/SharedTypes.ts` | general-rules section 7, plus frontend or backend depending on the entry | frontend-developer or backend-developer |
+| Components and CSS: `app/components/**/*.tsx` (outside `graphql/`, `actions/` and `lib/`), `app/**/*.css`, `app/utils/icons/**`, `app/utils/*Handler.ts`, the JSX returned by `page.tsx` and `layout.tsx` | `rules/frontend/*` | `frontend-developer.md` |
+| `app/components/**/graphql/**`, `app/components/lib/**`, `actions/**`, `app/api/**`, data loading in `page.tsx` and `layout.tsx`, `privateConstants.ts`, `codegen.ts`, `next.config.ts` | `rules/backend/*` | `backend-developer.md` |
+| `app/utils/constants.tsx`, `app/SharedTypes.ts` | general-rules section 7, plus frontend or backend depending on the entry | frontend-developer or backend-developer |
 | `*.test.ts(x)`, `test_fixtures/`, `e2e/**`, `jest.*`, `playwright.config.*` | `rules/testing/*` | `qa-engineer.md` |
 | Content-model specs, enums that mirror CMS values | `rules/database/*` | `database-specialist.md` |
 | The CMS plugin `cms/e4-content-model/**`, the ACF JSON `cms/acf-json/**`, `cms/check-content-model.graphql` | `rules/database/*` (section 6 of `database-rules.md` sets the JSON and PHP rules) | `backend-developer.md` |
@@ -39,12 +39,12 @@ You are the **code reviewer** for this project. You make sure every other agent 
 - **TypeScript:** no `any`, `Array<T>`, `type` vs `interface`, enum comparisons, null fallbacks.
 - **Error handling:** guards (`notFound()` for a missing main entry, throw for missing required data), `|| ''` and `|| []` fallbacks for optional values, `try/catch` with narrowing, no `console.log` outside the two form components, and no `finally` block unless the `try` or `catch` returns or rethrows (otherwise the code goes after the `try/catch`).
 - **Libraries:** only approved libraries. No new dependency in `package.json` without recorded user approval. Npm, pnpm or bun lockfiles are not allowed.
-- **Protected files:** `*.generated.ts`, `src/types/__generated__/`, `yarn.lock` and `.env*` were not edited by hand.
+- **Protected files:** `*.generated.ts`, `types/__generated__/`, `yarn.lock` and `.env*` were not edited by hand.
 
 **Frontend**
 - Server components by default, with `'use client'` on line 1 only when needed. No data fetching in UI components.
-- **Plain CSS Modules only.** No styling libraries or frameworks, `sx`, `styled` or inline `style`. Custom icons are plain `<svg>` components in `src/app/utils/icons/`: no `'use client'`, no MUI import, `aria-hidden` by default, `fill='currentColor'`, sized with `1em`. `@mui/icons-material` only inside client components, and never an `@mui/material` import.
-- **Fonts** load only with `next/font` in `src/app/layout.tsx`, never a hand-written `@font-face`, a Google Fonts `<link>` or `@import`.
+- **Plain CSS Modules only.** No styling libraries or frameworks, `sx`, `styled` or inline `style`. Custom icons are plain `<svg>` components in `app/utils/icons/`: no `'use client'`, no MUI import, `aria-hidden` by default, `fill='currentColor'`, sized with `1em`. `@mui/icons-material` only inside client components, and never an `@mui/material` import.
+- **Fonts** load only with `next/font` in `app/layout.tsx`, never a hand-written `@font-face`, a Google Fonts `<link>` or `@import`.
 - **Single media query:** `@media only screen and (max-width: 850px)`, one block at the end of the file. No other breakpoints.
 - **CSS values:** units on every non-zero length, colors and fonts from variables, camelCase class names.
 - **Next.js primitives:** `Link` and `Image` used correctly, semantic HTML, no `Link` inside a `<button>`, `rel` on `_blank` links.

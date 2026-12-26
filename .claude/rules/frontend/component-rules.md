@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/app/**/*.tsx"
+  - "app/**/*.tsx"
 ---
 
 # Frontend Rules: Components
@@ -11,11 +11,11 @@ These extend `.claude/rules/general-rules.md` (formatting, naming, comments) and
 
 | Role | Name pattern | Location |
 |---|---|---|
-| Page body | `<FeatureName>Content` or `<FeatureName>PageContent` | `src/app/components/<feature_name>/` |
-| List item | `<Thing>Entry` | `src/app/components/<feature_name>/<thing>_entry/` |
+| Page body | `<FeatureName>Content` or `<FeatureName>PageContent` | `app/components/<feature_name>/` |
+| List item | `<Thing>Entry` | `app/components/<feature_name>/<thing>_entry/` |
 | Feature-specific child | Descriptive PascalCase (`HamburgerMenu`, `ContactForm`) | A snake_case subfolder of the feature |
-| Reusable building block | `Shared<Thing>` (`SharedModal`, `SharedCarouselSlider`) | `src/app/components/shared_components/<thing_name>/` |
-| Custom icon | `<Name>Icon` | `src/app/utils/icons/<name>Icon.tsx` |
+| Reusable building block | `Shared<Thing>` (`SharedModal`, `SharedCarouselSlider`) | `app/components/shared_components/<thing_name>/` |
+| Custom icon | `<Name>Icon` | `app/utils/icons/<name>Icon.tsx` |
 
 - A component used by two or more features moves to `shared_components/` and gets the `Shared` prefix. Forms are the exception: each form keeps its own file (`frontend-rules.md` section 6).
 - A component made of several parts keeps its parts together in one folder with a shared stylesheet (for example `SharedCarouselSlider`, `SharedCarouselControls` and `SharedCarouselDots` with `SharedCarousel.module.css`).
@@ -29,7 +29,7 @@ Put the pieces of a component file in this order:
 3. Local exported types used by the component's props or by its children.
 4. A one-line purpose comment, then `export default function ComponentName(...)`.
 
-Component files never declare module-level constants. Every constant goes in `src/app/utils/constants.tsx`, even one that only this file uses (general-rules section 7).
+Component files never declare module-level constants. Every constant goes in `app/utils/constants.tsx`, even one that only this file uses (general-rules section 7).
 
 ## 3. Component body order
 
@@ -82,11 +82,11 @@ Component files never declare module-level constants. Every constant goes in `sr
 - `condition ? (<A />) : (<B />)` chooses between two elements. Assign it to a named variable when it is longer than a line.
 - `? ... : null` gives a variable that is either an element or nothing.
 - Combine classes with template literals: `` className={`${classes.serviceStatus} ${serviceAvailable ? classes.serviceAvailable : ''}`} ``.
-- Never use inline `style` objects, `sx` props or styled wrappers. All styling goes through CSS Modules. The one exception, `src/app/global-error.tsx`, is in `styling-rules.md` section 1.
+- Never use inline `style` objects, `sx` props or styled wrappers. All styling goes through CSS Modules. The one exception, `app/global-error.tsx`, is in `styling-rules.md` section 1.
 
 ## 7. Icons
 
-- **Custom icons** (logos, chess pieces and any other drawing) are plain `<svg>` components in `src/app/utils/icons/<name>Icon.tsx`. They work as server components, so each one:
+- **Custom icons** (logos, chess pieces and any other drawing) are plain `<svg>` components in `app/utils/icons/<name>Icon.tsx`. They work as server components, so each one:
   - has no `'use client'` and imports nothing from MUI.
   - sets a `viewBox`, `fill='currentColor'`, and a `width` and `height` of `'1em'`, so it follows its parent's `font-size` and `color`.
   - is hidden from assistive technology by default (`aria-hidden='true'`, `focusable='false'`). When an icon carries meaning, its parent gives the accessible name (for example the button's label).

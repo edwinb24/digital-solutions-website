@@ -16,10 +16,10 @@ const TRANSPILED_PACKAGES_PATTERN_START = '/node_modules/(?!.pnpm)(?!('
 
 const jestConfig: Config = {
     collectCoverageFrom: [
-        'src/app/**/*.{ts,tsx}',
+        'app/**/*.{ts,tsx}',
         '!**/*.generated.ts',
-        '!src/types/__generated__/**',
-        '!src/app/components/lib/**',
+        '!types/__generated__/**',
+        '!app/components/lib/**',
         '!**/page.tsx',
         '!**/layout.tsx',
         '!**/*.test.*',
@@ -33,7 +33,7 @@ const jestConfig: Config = {
             lines: 80,
             statements: 80,
         },
-        './src/app/utils/': {
+        './app/utils/': {
             branches: 95,
             functions: 100,
             lines: 95,
@@ -42,8 +42,8 @@ const jestConfig: Config = {
     },
     moduleNameMapper: {
         '^@/shared_components/(.*)$':
-            '<rootDir>/src/app/components/shared_components/$1',
-        '^@/(.*)$': '<rootDir>/src/app/$1',
+            '<rootDir>/app/components/shared_components/$1',
+        '^@/(.*)$': '<rootDir>/app/$1',
     },
     modulePathIgnorePatterns: ['<rootDir>/.next/'],
     setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],

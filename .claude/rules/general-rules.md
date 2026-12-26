@@ -47,8 +47,8 @@ Only these libraries may be used. Check `package.json` for the ones that are ins
 | `@apollo/client-integration-nextjs` | Apollo with the App Router (`registerApolloClient`) | |
 | `graphql` | GraphQL runtime | Required by Apollo |
 | `rxjs` | Apollo Client 4 peer dependency | Never import it directly |
-| `html-react-parser` | Renders HTML from the CMS | Only inside `src/app/utils/htmlHandler.ts`. Everything else calls `parseCmsHtml()`. See `backend/security-rules.md` |
-| `@mui/icons-material` | Icons only, and only inside client components (`'use client'`) | Never used for styling or layout. Server components use the custom `<svg>` icons in `src/app/utils/icons/` |
+| `html-react-parser` | Renders HTML from the CMS | Only inside `app/utils/htmlHandler.ts`. Everything else calls `parseCmsHtml()`. See `backend/security-rules.md` |
+| `@mui/icons-material` | Icons only, and only inside client components (`'use client'`) | Never used for styling or layout. Server components use the custom `<svg>` icons in `app/utils/icons/` |
 | `@mui/material` | Peer dependency of `@mui/icons-material` | Never imported, not even `SvgIcon`. Custom icons are plain `<svg>` components (`frontend/component-rules.md` section 7) |
 | `@emotion/react`, `@emotion/styled` | Peer dependencies of MUI icons | Never import them directly or use them for styling |
 | `typescript` (TypeScript 6 alias), `@typescript/native` (TypeScript 7) | Types and `tsc` | See section 2 |
@@ -124,9 +124,9 @@ Two kinds of name are exempt:
 
 | Item | Convention | Example |
 |---|---|---|
-| Route folders | kebab-case | `src/app/contact-us/`, `src/app/our-services/` |
-| Dynamic route segments | camelCase in brackets | `src/app/services/[serviceName]/` |
-| Feature and component folders | snake_case | `src/app/components/services_content/`, `service_entry/` |
+| Route folders | kebab-case | `app/contact-us/`, `app/our-services/` |
+| Dynamic route segments | camelCase in brackets | `app/services/[serviceName]/` |
+| Feature and component folders | snake_case | `app/components/services_content/`, `service_entry/` |
 | Component files | PascalCase, matching the component name | `ServiceEntry.tsx` |
 | Component CSS | Same name as the component plus `.module.css` | `ServiceEntry.module.css` |
 | Shared stylesheets | camelCase plus `.module.css` | `sharedStyles.module.css`, `globalFormStyles.module.css` |
@@ -145,47 +145,46 @@ Two kinds of name are exempt:
 | Shared domain types | PascalCase with a `Type` prefix | `TypeServiceEntry`, `TypeServiceContent` |
 | Component-local types | PascalCase, descriptive, no prefix | `PageContent`, `SliderImage` |
 | CSS classes | camelCase, starting with the component or feature context | `.serviceEntry`, `.serviceEntryTitle` |
-| CSS custom properties | kebab-case | `--main-color`, `--color-primary-lighter` |
+| CSS custom properties | kebab-case | `--main-color`, `--header-height` |
 
 Spell names correctly. Fix a misspelled identifier when you touch its file.
 
 ## 7. Project structure and shared locations
 
-The aliases in `tsconfig.json` are `@/*` → `src/app/*` and `@/shared_components/*` → `src/app/components/shared_components/*`. So app code is imported as `@/components/...`, `@/shared_components/...`, `@/utils/...`, `@/SharedTypes` and `@/sharedStyles.module.css`.
+The aliases in `tsconfig.json` are `@/*` → `app/*` and `@/shared_components/*` → `app/components/shared_components/*`. So app code is imported as `@/components/...`, `@/shared_components/...`, `@/utils/...`, `@/SharedTypes` and `@/sharedStyles.module.css`.
 
 ```
-src/
-├── app/
-│   ├── layout.tsx                      # Root layout: revalidate, browser tab title, font, header, footer
-│   ├── page.tsx                        # Home route
-│   ├── <route-name>/page.tsx           # One folder per route (kebab-case)
-│   ├── globals.css                     # :root CSS variables (colors, font variable), base element styles
-│   ├── reset.css                       # CSS reset
-│   ├── sharedStyles.module.css         # Shared layout classes (page wrappers, titles)
-│   ├── globalFormStyles.module.css     # Shared form classes
-│   ├── SharedTypes.ts                  # Shared domain types (Type* prefix)
-│   ├── components/
-│   │   ├── lib/                        # ApolloClient.ts (getClient, queryCms), shared loaders, shared queries in graphql/
-│   │   ├── shared_components/          # Reusable building blocks: <thing_name>/Shared<Thing>.tsx
-│   │   └── <feature_name>/             # One folder per feature or page section
-│   │       ├── <FeatureName>.tsx
-│   │       ├── <FeatureName>.module.css
-│   │       ├── graphql/
-│   │       │   ├── useGet<Thing>Query.ts
-│   │       │   └── useGet<Thing>Query.generated.ts   # Generated, never edit
-│   │       └── <sub_component_name>/<SubComponentName>.tsx (+ .module.css)
-│   └── utils/
-│       ├── constants.tsx               # All constants, enums, CMS IDs, page link objects, icon maps
-│       ├── privateConstants.ts         # Server-only values read from process.env (never hard-coded)
-│       ├── <domain>Handler.ts          # Pure helpers (dateHandler.ts, ...)
-│       └── icons/<name>Icon.tsx        # Custom icons as plain <svg> server components
-└── types/__generated__/graphql.ts      # Base schema types generated by Codegen
+app/
+├── layout.tsx                      # Root layout: revalidate, browser tab title, font, header, footer
+├── page.tsx                        # Home route
+├── <route-name>/page.tsx           # One folder per route (kebab-case)
+├── globals.css                     # :root CSS variables (colors, font variable), base element styles
+├── reset.css                       # CSS reset
+├── sharedStyles.module.css         # Shared layout classes (page wrappers)
+├── globalFormStyles.module.css     # Shared form classes
+├── SharedTypes.ts                  # Shared domain types (Type* prefix)
+├── components/
+│   ├── lib/                        # ApolloClient.ts (getClient, queryCms), shared loaders, shared queries in graphql/
+│   ├── shared_components/          # Reusable building blocks: <thing_name>/Shared<Thing>.tsx
+│   └── <feature_name>/             # One folder per feature or page section
+│       ├── <FeatureName>.tsx
+│       ├── <FeatureName>.module.css
+│       ├── graphql/
+│       │   ├── useGet<Thing>Query.ts
+│       │   └── useGet<Thing>Query.generated.ts   # Generated, never edit
+│       └── <sub_component_name>/<SubComponentName>.tsx (+ .module.css)
+└── utils/
+    ├── constants.tsx               # All constants, enums, CMS IDs, page link objects, icon maps
+    ├── privateConstants.ts         # Server-only values read from process.env (never hard-coded)
+    ├── <domain>Handler.ts          # Pure helpers (dateHandler.ts, ...)
+    └── icons/<name>Icon.tsx        # Custom icons as plain <svg> server components
+types/__generated__/graphql.ts          # Base schema types generated by Codegen
 e2e/<flow-name>.spec.ts                 # Playwright tests
 ```
 
-- **Shared types** go in `src/app/SharedTypes.ts`. Types used by only one component are exported from that component's file. Types generated from GraphQL come from the `.generated.ts` file next to the query, never redeclared by hand.
-- **Constants:** every constant goes in `src/app/utils/constants.tsx`. The file is `.tsx` because it holds icon maps. This includes CMS IDs, URLs, page link objects shaped `{id, link, title}`, image objects shaped `{alt, url}`, enums, icon maps (`new Map([[ENUM.value, <Icon key={...} />]])`) and numeric sizes. Never inline a magic value in a component. Text that only one component shows stays in that component, as in Blackcat.
-- **Utility functions** go in `src/app/utils/<domain>Handler.ts`. They are pure functions exported as named arrow-function `const`s, with explicit parameter and return types.
+- **Shared types** go in `app/SharedTypes.ts`. Types used by only one component are exported from that component's file. Types generated from GraphQL come from the `.generated.ts` file next to the query, never redeclared by hand.
+- **Constants:** every constant goes in `app/utils/constants.tsx`. The file is `.tsx` because it holds icon maps. This includes CMS IDs, URLs, page link objects shaped `{id, link, title}`, image objects shaped `{alt, url}`, enums, icon maps (`new Map([[ENUM.value, <Icon key={...} />]])`) and numeric sizes. Never inline a magic value in a component. Text that only one component shows stays in that component, as in Blackcat.
+- **Utility functions** go in `app/utils/<domain>Handler.ts`. They are pure functions exported as named arrow-function `const`s, with explicit parameter and return types.
 - **Imports:**
   - Import from the same folder or a child folder with a relative path (`./ServiceEntry.module.css`, `./graphql/...`).
   - Everything else uses the aliases above. Never use `../`.
@@ -228,7 +227,7 @@ e2e/<flow-name>.spec.ts                 # Playwright tests
 ## 10. Error handling and logging
 
 - Guard first and return early. Check missing data before using it.
-- **CMS data in pages:** `queryCms` throws on a request error and on missing data. A page calls `notFound()` for a missing main entry and throws for missing required data, and `src/app/error.tsx` shows the failed-to-load page; `src/app/global-error.tsx` covers a failure in the root layout. Optional values and lists use `|| ''` and `|| []` fallbacks (`backend-rules.md` section 3).
+- **CMS data in pages:** `queryCms` throws on a request error and on missing data. A page calls `notFound()` for a missing main entry and throws for missing required data, and `app/error.tsx` shows the failed-to-load page; `app/global-error.tsx` covers a failure in the root layout. Optional values and lists use `|| ''` and `|| []` fallbacks (`backend-rules.md` section 3).
 - Wrap every other `fetch` or async call that can reject (server actions, REST calls) in `try/catch`; `queryCms` in pages stays unwrapped so that the error page shows. Narrow the caught value (`typeof e === 'string'`, `e instanceof Error`), show the user a message through state, and log it with `console.error(e)`.
 - **No `finally` blocks when avoidable.** Put the code that would go in `finally` directly after the `try/catch`. Use `finally` only when the `try` or `catch` returns or rethrows, so code placed after the block would not run.
 - `console.error` is the only console method allowed in committed code. **Exception:** `ContactForm.tsx` and `CodeReviewForm.tsx` call `console.log` when their button is clicked, and nothing else (user decision, 2026-12-26). `yarn lint` allows it in those two files only.
@@ -236,7 +235,7 @@ e2e/<flow-name>.spec.ts                 # Playwright tests
 
 ## 11. Generated and protected files
 
-- Never hand-edit `*.generated.ts` or anything under `src/types/__generated__/`. Change the query, then regenerate with `yarn codegen`.
+- Never hand-edit `*.generated.ts` or anything under `types/__generated__/`. Change the query, then regenerate with `yarn codegen`.
 - Never edit `yarn.lock`, `.env*` files or anything in `node_modules/`.
 
 ## 12. Reporting format (all implementation agents)

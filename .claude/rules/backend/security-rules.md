@@ -1,9 +1,9 @@
 ---
 paths:
-  - "src/app/api/**"
-  - "src/app/**/actions/**"
-  - "src/app/utils/privateConstants.ts"
-  - "src/app/components/lib/**"
+  - "app/api/**"
+  - "app/**/actions/**"
+  - "app/utils/privateConstants.ts"
+  - "app/components/lib/**"
   - "next.config.ts"
 ---
 
@@ -14,7 +14,7 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`. Every agen
 ## 1. Secrets and environment variables
 
 - **Never hard-code** secrets (API keys, access keys, tokens, passwords, webhook secrets) in source files, constants or tests.
-- **Server-only secrets** live in `.env.local` (git-ignored by `.env*`) and are read through `process.env`, in **one place**: `src/app/utils/privateConstants.ts`. That file exports them as UPPER_SNAKE_CASE constants (`export const FORMS_ACCESS_KEY = process.env.FORMS_ACCESS_KEY || ''`).
+- **Server-only secrets** live in `.env.local` (git-ignored by `.env*`) and are read through `process.env`, in **one place**: `app/utils/privateConstants.ts`. That file exports them as UPPER_SNAKE_CASE constants (`export const FORMS_ACCESS_KEY = process.env.FORMS_ACCESS_KEY || ''`).
 - **Server only.** `privateConstants.ts` may be imported only by server code: pages, layouts, server actions and route handlers. Never import it from a `'use client'` file.
 - **Public values.** Only values that are safe to expose may use the `NEXT_PUBLIC_` prefix.
 - **Document variable names.** List every required variable name (never its value) in the README's setup section.
@@ -22,7 +22,7 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`. Every agen
 
 ## 2. CMS content
 
-- **One entry point for CMS HTML.** All CMS HTML goes through `parseCmsHtml()` in `src/app/utils/htmlHandler.ts`, the only file that may import `html-react-parser` (`yarn lint` enforces this).
+- **One entry point for CMS HTML.** All CMS HTML goes through `parseCmsHtml()` in `app/utils/htmlHandler.ts`, the only file that may import `html-react-parser` (`yarn lint` enforces this).
 - **Trusted HTML only.** `parseCmsHtml()` removes active tags, event attributes and unsafe URLs, as in Blackcat, but it isn't a full sanitizer. Use it only for HTML written by trusted CMS editors. Never use it for content submitted by site visitors or third parties. If untrusted HTML ever has to be rendered, propose a sanitizer under the package policy.
 - **No `dangerouslySetInnerHTML`.**
 - **Public data only.** The site queries only published, public content. Draft, private or preview content needs authenticated server-side requests and explicit user approval.

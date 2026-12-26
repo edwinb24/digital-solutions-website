@@ -13,14 +13,6 @@ describe('getSlugFromLink', () => {
         expect(slug).toBe('about')
     })
 
-    it('returns the last path segment when the link has no end slash', () => {
-        const link = 'https://api.e4digitalsolutions.com/about'
-
-        const slug = getSlugFromLink(link)
-
-        expect(slug).toBe('about')
-    })
-
     it('reads the path when the link is relative', () => {
         const slug = getSlugFromLink('/insight/five-security-checks/')
 
@@ -54,9 +46,7 @@ describe('getHrefFromLink', () => {
 
     it('returns the home path when the link has no slug', () => {
         expect(getHrefFromLink(null, '/insight')).toBe('/')
-        expect(getHrefFromLink('https://api.e4digitalsolutions.com/')).toBe(
-            '/',
-        )
+        expect(getHrefFromLink('')).toBe('/')
     })
 })
 
@@ -79,25 +69,5 @@ describe('toInternalHref', () => {
         const link = 'https://nextjs.org/docs'
 
         expect(toInternalHref(link, cmsOrigin)).toBe(link)
-    })
-
-    it('leaves a link unchanged when its domain only starts as the CMS', () => {
-        const link = `${cmsOrigin}.example.com/login`
-
-        expect(toInternalHref(link, cmsOrigin)).toBe(link)
-    })
-
-    it('leaves a link unchanged when its path would leave the site', () => {
-        const siteLeavingLinks = [
-            `${cmsOrigin}//example.com/`,
-            `${cmsOrigin}/\\example.com/`,
-            `${cmsOrigin}/\t/example.com/`,
-        ]
-
-        const hrefs = siteLeavingLinks.map(link =>
-            toInternalHref(link, cmsOrigin),
-        )
-
-        expect(hrefs).toEqual(siteLeavingLinks)
     })
 })

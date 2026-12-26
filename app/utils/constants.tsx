@@ -33,9 +33,8 @@ export enum HOME_PAGE_SERVICE_STATUS {
     'published' = 'published',
 }
 
-export const CMS_ORIGIN = 'https://api.e4digitalsolutions.com'
-
-export const SERVER_URL = `${CMS_ORIGIN}/graphql`
+export const SERVER_URL =
+    process.env.GRAPHQL_URL || 'https://api.e4digitalsolutions.com/graphql'
 
 export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
@@ -190,71 +189,41 @@ export const CHESS_BOARD_PIECES: Array<TypeChessBoardPiece> = [
 ]
 
 export const BLOCKED_HTML_TAGS = new Set([
-    'animate',
-    'animatemotion',
-    'animatetransform',
+    'script',
+    'style',
+    'object',
+    'embed',
     'applet',
     'base',
-    'button',
-    'embed',
-    'form',
-    'frame',
-    'frameset',
-    'input',
     'link',
     'meta',
-    'noscript',
-    'object',
-    'script',
-    'select',
-    'set',
-    'style',
-    'template',
+    'form',
+    'input',
+    'button',
     'textarea',
+    'select',
+    'frame',
+    'frameset',
+    'noscript',
+    'template',
 ])
 
 export const ALLOWED_IFRAME_HOSTS = new Set([
-    'player.vimeo.com',
-    'www.youtube-nocookie.com',
     'www.youtube.com',
     'youtube.com',
+    'www.youtube-nocookie.com',
+    'player.vimeo.com',
+    'player.twitch.tv',
 ])
 
 export const URL_HTML_ATTRIBUTES = new Set([
-    'action',
-    'background',
-    'formaction',
     'href',
-    'poster',
     'src',
+    'action',
+    'formaction',
     'xlink:href',
+    'poster',
+    'background',
 ])
 
 export const IGNORED_URL_CHARACTERS = /[\u0000- \u007f-\u009f]/g
-
-export const POST_DATE_FORMAT: Intl.DateTimeFormatOptions = {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-    year: 'numeric',
-}
-
-export const LINK_HTML_ATTRIBUTES = new Set(['href', 'rel', 'target'])
-
-export const NEW_TAB_TARGET = '_blank'
-
-export const NEW_TAB_REL_TOKENS: Array<string> = ['noopener', 'noreferrer']
-
-export const OPENER_REL_TOKEN = 'opener'
-
-export const DATE_TIME_SEPARATOR = 'T'
-
-export const DATE_TIME_ZONE_PATTERN = /(z|[+-]\d{2}:?\d{2})$/i
-
-export const UTC_TIME_ZONE_SUFFIX = 'Z'
-
-export const URL_LINE_BREAK_CHARACTERS = /[\t\n\r]/g
-
-export const URL_BACKSLASH_CHARACTERS = /\\/g
-
-export const PROTOCOL_RELATIVE_PREFIX = '//'

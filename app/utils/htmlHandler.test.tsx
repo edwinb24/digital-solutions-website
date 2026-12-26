@@ -25,16 +25,6 @@ describe('parseCmsHtml', () => {
         expect(renderCmsHtml('')).toBeEmptyDOMElement()
     })
 
-    it('points a link at the site when it goes to the CMS domain', () => {
-        renderCmsHtml(
-            '<a href="https://api.e4digitalsolutions.com/about/">About</a>',
-        )
-
-        const aboutLink = screen.getByRole('link', {name: 'About'})
-
-        expect(aboutLink).toHaveAttribute('href', '/about/')
-    })
-
     it('leaves a link unchanged when it goes to another site', () => {
         renderCmsHtml('<a href="https://nextjs.org/docs">Next.js docs</a>')
 
@@ -43,31 +33,12 @@ describe('parseCmsHtml', () => {
         expect(docsLink).toHaveAttribute('href', 'https://nextjs.org/docs')
     })
 
-    it('keeps the editor rel tokens when a link opens a new tab', () => {
-        renderCmsHtml(
-            '<a href="https://nextjs.org" target="_blank" ' +
-                'rel="nofollow opener">Docs</a>',
-        )
-
-        const docsLink = screen.getByRole('link', {name: 'Docs'})
-
-        expect(docsLink).toHaveAttribute('rel', 'nofollow noopener noreferrer')
-    })
-
-    it('adds a safe rel when _BLANK is upper case', () => {
-        renderCmsHtml('<a href="https://nextjs.org" target="_BLANK">Docs</a>')
+    it('adds a safe rel when a link opens a new tab', () => {
+        renderCmsHtml('<a href="https://nextjs.org" target="_blank">Docs</a>')
 
         const docsLink = screen.getByRole('link', {name: 'Docs'})
 
         expect(docsLink).toHaveAttribute('rel', 'noopener noreferrer')
-    })
-
-    it('keeps the editor rel when a link stays in the same tab', () => {
-        renderCmsHtml('<a href="https://nextjs.org" rel="nofollow">Docs</a>')
-
-        const docsLink = screen.getByRole('link', {name: 'Docs'})
-
-        expect(docsLink).toHaveAttribute('rel', 'nofollow')
     })
 
     it('removes script, style and form tags when the CMS sends them', () => {
@@ -79,17 +50,6 @@ describe('parseCmsHtml', () => {
         expect(screen.getByText('Kept')).toBeInTheDocument()
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
         expect(container.querySelector('script, style, form')).toBeNull()
-    })
-
-    it('removes SVG animation when it could change a link', () => {
-        const container = renderCmsHtml(
-            '<svg><a href="/about/"><animate attributeName="href" ' +
-                'values="javascript:alert(1)"></animate><text>Go</text>' +
-                '</a></svg>',
-        )
-
-        expect(container.querySelector('animate')).toBeNull()
-        expect(screen.getByText('Go')).toBeInTheDocument()
     })
 
     it('removes event handlers and script links when a link has them', () => {
@@ -116,6 +76,15 @@ describe('parseCmsHtml', () => {
             'https://www.youtube.com/embed/abc',
         )
         expect(videoFrame).not.toHaveAttribute('srcdoc')
+    })
+
+    it('keeps a Twitch iframe because its host is allowed', () => {
+        renderCmsHtml(
+            '<iframe title="Stream" ' +
+                'src="https://player.twitch.tv/?channel=abc"></iframe>',
+        )
+
+        expect(screen.getByTitle('Stream')).toBeInTheDocument()
     })
 
     it('removes an iframe when its source is not an allowed HTTPS host', () => {

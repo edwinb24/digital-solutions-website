@@ -40,7 +40,7 @@ describe('Header', () => {
         expect(currentLinks.map(link => link.textContent)).toEqual([title])
     })
 
-    it.each(['/', '/contact', '/code-review'])(
+    it.each(['/', '/contact', '/code-review', '/about-us'])(
         'marks no menu link on %s',
         path => {
             usePathnameMock.mockReturnValue(path)

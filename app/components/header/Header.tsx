@@ -18,7 +18,7 @@ export default function Header() {
         : ''
 
     const menuEntries = MENU_PAGE_LINKS.map(pageLink => {
-        const isCurrentPage = currentPath.startsWith(pageLink.link)
+        const isCurrentPage = `${currentPath}/`.startsWith(`${pageLink.link}/`)
 
         return (
             <li key={pageLink.id}>

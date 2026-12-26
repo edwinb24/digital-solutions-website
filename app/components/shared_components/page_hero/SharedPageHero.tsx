@@ -25,7 +25,7 @@ export default function SharedPageHero({
     children?: ReactNode
 }) {
     return (
-        <section className={classes.pageHero}>
+        <section className={`${sharedClasses.heroBoard} ${classes.pageHero}`}>
             <div
                 className={`${sharedClasses.pageWideWrapper} ${classes.pageHeroContent}`}
             >

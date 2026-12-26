@@ -259,13 +259,9 @@ On the server, as your own user:
 
 ## CMS content model
 
-The CMS's post types and ACF field groups are ACF JSON files in `cms/acf-json/` (user decision, 2026-12-25). An agent writes them to the CMS through an admin-only REST route of the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules are in [database-rules.md](.claude/rules/database/database-rules.md), sections 1 and 6.
+The CMS's post types and ACF field groups are ACF JSON files in `cms/acf-json/` (user decision, 2026-12-25). An agent writes them to the CMS through an admin-only REST route of the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The approval, the route and the checks after every write are in [database-rules.md](.claude/rules/database/database-rules.md), sections 1 and 6.
 
 > **NOTE:** Until the move to ACF JSON is released (E4 Website Pages, tasks 2.2 to 2.4), the existing post types and field groups are still PHP in the plugin, and the route doesn't exist yet. The task that adds the route also adds its requests to this section.
-
-### How a model change reaches the CMS
-
-After the user approves a change, an agent writes the JSON in `cms/acf-json/` and sends it through the route. The change is live at once. The agent then runs the checks in [database-rules.md](.claude/rules/database/database-rules.md) section 6.2, including [`cms/check-content-model.graphql`](cms/check-content-model.graphql). A task pull request records the JSON, the check query and the front-end change in `main`.
 
 ### How a plugin code change reaches the CMS
 

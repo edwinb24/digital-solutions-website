@@ -135,7 +135,7 @@ Two kinds of name are exempt:
 | GraphQL query files | `useGet<Thing>Query.ts` | `useGetServiceListQuery.ts` |
 | Components | PascalCase, with a role suffix or prefix (see `frontend/component-rules.md`) | `ServicesContent`, `ServiceEntry`, `SharedModal` |
 | Variables and functions | camelCase, descriptive | `filteredServiceEntries`, `normalizedServiceName` |
-| Event handlers | `handle<Action>` | `handleFormSubmission`, `handleFieldChange` |
+| Event handlers | `handle<Action>` | `handleSlideSelection`, `handleKeyPress` |
 | Toggles, validators, resets | `toggle<Thing>`, `validate<Thing>`, `clear<Thing>` | `toggleNavigationMenu`, `validateField`, `clearFields` |
 | Boolean state | Describes the state | `navigationMenuOpen`, `showSuccessMessage`, `descriptionExpanded` |
 | State setters | `set<StateName>` | `setNavigationMenuOpen` |
@@ -143,7 +143,7 @@ Two kinds of name are exempt:
 | Constants | UPPER_SNAKE_CASE with meaningful suffixes | `SERVER_URL`, `SERVICES_PAGE_ID`, `CONTACT_US_PAGE`, `LOGO_IMAGE`, `CARD_ICON_SIZE` |
 | Enums | UPPER_SNAKE_CASE name; quoted lowercase string members | `enum SERVICE_STATUS {'published' = 'published'}` |
 | Shared domain types | PascalCase with a `Type` prefix | `TypeServiceEntry`, `TypeServiceContent` |
-| Component-local types | PascalCase, descriptive, no prefix | `ContactFormInput`, `SliderImage` |
+| Component-local types | PascalCase, descriptive, no prefix | `PageContent`, `SliderImage` |
 | CSS classes | camelCase, starting with the component or feature context | `.serviceEntry`, `.serviceEntryTitle` |
 | CSS custom properties | kebab-case | `--main-color`, `--color-primary-lighter` |
 
@@ -184,7 +184,7 @@ e2e/<flow-name>.spec.ts                 # Playwright tests
 ```
 
 - **Shared types** go in `src/app/SharedTypes.ts`. Types used by only one component are exported from that component's file. Types generated from GraphQL come from the `.generated.ts` file next to the query, never redeclared by hand.
-- **Constants:** every constant goes in `src/app/utils/constants.tsx`. The file is `.tsx` because it holds icon maps. This includes CMS IDs, URLs, page link objects shaped `{id, link, title, __typename}`, image objects shaped `{alt, url}`, enums, icon maps (`new Map([[ENUM.value, <Icon key={...} />]])`) and numeric sizes. Never inline a magic value in a component.
+- **Constants:** every constant goes in `src/app/utils/constants.tsx`. The file is `.tsx` because it holds icon maps. This includes CMS IDs, URLs, page link objects shaped `{id, link, title}`, image objects shaped `{alt, url}`, enums, icon maps (`new Map([[ENUM.value, <Icon key={...} />]])`) and numeric sizes. Never inline a magic value in a component. Text that only one component shows stays in that component, as in Blackcat.
 - **Utility functions** go in `src/app/utils/<domain>Handler.ts`. They are pure functions exported as named arrow-function `const`s, with explicit parameter and return types.
 - **Imports:**
   - Import from the same folder or a child folder with a relative path (`./ServiceEntry.module.css`, `./graphql/...`).
@@ -229,20 +229,9 @@ e2e/<flow-name>.spec.ts                 # Playwright tests
 
 - Guard first and return early. Check missing data before using it.
 - **CMS data in pages:** `queryCms` throws on a request error and on missing data. A page calls `notFound()` for a missing main entry and throws for missing required data, and `src/app/error.tsx` shows the failed-to-load page; `src/app/global-error.tsx` covers a failure in the root layout. Optional values and lists use `|| ''` and `|| []` fallbacks (`backend-rules.md` section 3).
-- Wrap every other `fetch` or async call that can reject (forms, server actions, REST calls) in `try/catch`; `queryCms` in pages stays unwrapped so that the error page shows. Narrow the caught value (`typeof e === 'string'`, `e instanceof Error`), show the user a message through state, and log it with `console.error(e)`.
+- Wrap every other `fetch` or async call that can reject (server actions, REST calls) in `try/catch`; `queryCms` in pages stays unwrapped so that the error page shows. Narrow the caught value (`typeof e === 'string'`, `e instanceof Error`), show the user a message through state, and log it with `console.error(e)`.
 - **No `finally` blocks when avoidable.** Put the code that would go in `finally` directly after the `try/catch`. Use `finally` only when the `try` or `catch` returns or rethrows, so code placed after the block would not run.
-
-  ```tsx
-  try {
-      await submitContactForm(formValues)
-      setShowSuccessMessage(true)
-  } catch (e) {
-      if (e instanceof Error) setErrorMessage(e.message)
-      console.error(e)
-  }
-  setFormSubmitting(false)
-  ```
-- `console.error` is the only console method allowed in committed code. No `console.log`.
+- `console.error` is the only console method allowed in committed code. **Exception:** `ContactForm.tsx` and `CodeReviewForm.tsx` call `console.log` when their button is clicked, and nothing else (user decision, 2026-12-26). `yarn lint` allows it in those two files only.
 - No logging or error-tracking libraries without approval.
 
 ## 11. Generated and protected files
@@ -270,7 +259,7 @@ One or two sentences on what was done.
 - Tests run, if any, and their results.
 
 ## Follow-ups
-- Work for other agents (for example "backend-developer: add `shortDescription` to GetServiceList").
+- Work for other agents (for example "backend-developer: add `shortDescription` to `getServiceList`").
 - Approvals needed (packages, CMS changes).
 
 ## Comment requests

@@ -39,7 +39,7 @@ page.tsx (server)            → fetches with queryCms(...), guards missing data
 
 - **Internal links** use `Link` from `next/link`.
 - **External links** use `target='_blank'` with `rel='noopener noreferrer'`.
-- **Route links** come from page link objects in `src/app/utils/constants.tsx` (`CONTACT_US_PAGE.link`, `CONTACT_US_PAGE.title`), never from hard-coded strings.
+- **Route links** come from page link objects in `src/app/utils/constants.tsx` (`BOOK_CODE_REVIEW_LINK.link`, `BOOK_CODE_REVIEW_LINK.title`), never from hard-coded strings.
 - **Images** use `Image` from `next/image`, always with `width`, `height` and a meaningful `alt`. Images above the fold get `preload` (or `loading='eager'`). Logos and fixed images come from image objects in `constants.tsx` (`LOGO_IMAGE.url`, `LOGO_IMAGE.alt`).
 - **Back links** on interior pages use the same pattern as the other pages: `<Link href='/'>{'Return to Home >'}</Link>`.
 
@@ -53,18 +53,9 @@ page.tsx (server)            → fetches with queryCms(...), guards missing data
 
 ## 6. Forms
 
+- **One file per form.** Each form is its own component in its feature folder: `contact_content/contact_form/ContactForm.tsx` and `code_review_content/code_review_form/CodeReviewForm.tsx`. Forms are never shared or merged, even when they look alike (user decision, 2026-12-26).
+- **No submit workflow.** The button is `type='button'`, and its `onClick` only calls `console.log`. A form has no `onSubmit`, state, validation, messages, server action or request (user decision, 2026-12-26).
 - **Shared styles:** build forms with the classes in `src/app/globalFormStyles.module.css` (`formClasses`).
-- **Field state** is a single `Record<string, {value: string, validationMessage: string, edited: boolean}>` held in one `useState`.
-- **Handlers:**
-  - `handleFieldChange(field, value)` updates the value and clears its message.
-  - `validateField(field, value)` runs on blur and sets `edited: true` with a message.
-  - `handleFormSubmission` validates every field first, then submits.
-  - `clearFields` resets the form after success.
-- **Messages:**
-  - Each field's message renders in a `<p className={formClasses.formFieldErrorMessage}>` under the field.
-  - A form-level error renders under the submit button.
-  - A success message shows when a `show<Something>Message` boolean is set.
-- **Submission:** the `onSubmit` handler calls `e.preventDefault()` and then the submission handler. Requests that need a secret go through a server action or route handler owned by the backend layer. Never call them from the client.
 
 ## 7. Accessibility and semantics
 

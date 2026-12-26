@@ -21,7 +21,7 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 | `src/app/globals.css` | `:root` custom properties (colors, and `--style-font-family` mapped from the `next/font` variable), base element colors | `import './globals.css'` in `layout.tsx` |
 | `src/app/reset.css` | Reset rules and the body grid (`header` / `main` / `footer` areas) | `import './reset.css'` in `layout.tsx` |
 | `src/app/sharedStyles.module.css` | Layout classes shared across pages (`pageNarrowWrapper`, `pageWideWrapper`, `mainTitle`) | `sharedClasses` |
-| `src/app/globalFormStyles.module.css` | Form classes (`form`, `formField`, `formFieldErrorMessage`, `submitButton`) | `formClasses` |
+| `src/app/globalFormStyles.module.css` | Form classes (`form`, `formField`, `formFieldField`, `submitButton`) | `formClasses` |
 | `<Component>.module.css` | Styles for one component (or one family of components), next to its `.tsx` | `classes` |
 
 - Before writing a new class, check whether `sharedStyles.module.css` or `globalFormStyles.module.css` already has it.

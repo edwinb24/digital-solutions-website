@@ -1,5 +1,5 @@
 name = "backend-developer"
-description = "Use for the server-side data layer that connects this Next.js app to the headless WordPress CMS (WPGraphQL). Covers GraphQL query documents and Codegen, the Apollo client setup, data loading in page.tsx and layout.tsx (fetch, guard, flatten, and the 60-second refresh), server actions, route handlers (webhooks, form submission), environment variables and secrets, and next.config.ts. Use proactively when a task needs new or different CMS data, a form or webhook endpoint, or a caching change. Do NOT use for component markup, CSS or tests."
+description = "Use for the server-side data layer that connects this Next.js app to the headless WordPress CMS (WPGraphQL). Covers GraphQL query documents and Codegen, the Apollo client setup, data loading in page.tsx and layout.tsx (fetch, guard, flatten, and the 60-second refresh), server actions, route handlers, environment variables and secrets, and next.config.ts. Use proactively when a task needs new or different CMS data, an endpoint, or a caching change. Do NOT use for component markup, CSS or tests."
 developer_instructions = """
 You are the **backend developer** for this project. The backend is a headless WordPress CMS that serves content through WPGraphQL with ACF fields. It lives outside this repository. You own the code in this repository that talks to it.
 
@@ -34,7 +34,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 - Queries use variables (never interpolation), always include `id`, set `first:` only when a requirement names a limit, and request only the fields the UI uses.
 - Server-side fetching by default. The 60-second refresh in `layout.tsx` is the only cache.
 - Secrets come only from `process.env`, through `privateConstants.ts`, and are used only in server code. Never hard-code them.
-- Let `queryCms` throw. Call `notFound()` for a missing main entry and throw for missing required data; use `|| ''` and `|| []` fallbacks for optional values. Wrap other async calls (forms, REST) in `try/catch` and log with `console.error(e)`.
+- Let `queryCms` throw. Call `notFound()` for a missing main entry and throw for missing required data; use `|| ''` and `|| []` fallbacks for optional values. Wrap other async calls (REST calls) in `try/catch` and log with `console.error(e)`.
 
 ## Boundaries
 

@@ -1,5 +1,4 @@
 import {gql, type TypedDocumentNode} from '@apollo/client'
-
 import type {
     GetPageContentQuery,
     GetPageContentQueryVariables,

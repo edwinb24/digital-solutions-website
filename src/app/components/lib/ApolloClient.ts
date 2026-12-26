@@ -23,6 +23,7 @@ export const {getClient} = registerApolloClient(() => {
     })
 })
 
+// Runs one CMS query and returns its data, or throws when there is none
 export const queryCms = async <
     TData,
     TVariables extends OperationVariables = OperationVariables,

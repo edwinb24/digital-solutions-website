@@ -108,8 +108,8 @@ CMS edits reach the site through the 60-second refresh in section 4 alone. The r
   - Respond with `Response.json(...)` and correct status codes: 400 for bad input, 401 for a bad secret, 500 for an unexpected failure.
   - Wrap the work in `try/catch`, log with `console.error(e)`, and never return stack traces or internal messages.
 - **Server actions:**
-  - Location: `src/app/components/<feature>/actions/<verb><Thing>.ts`, with `'use server'` on the first line (for example `submitContactForm.ts`).
-  - Use them for form submissions or any request that needs a secret.
+  - Location: `src/app/components/<feature>/actions/<verb><Thing>.ts`, with `'use server'` on the first line.
+  - Use them for a request that needs a secret. The forms have none (`frontend/frontend-rules.md` section 6).
   - Return a typed result such as `{success: boolean, errorMessage: string}`. Do not throw to the client.
 - **Third-party REST calls:**
   - Use `fetch` with explicit `method` and `headers` (`'Content-Type': 'application/json'`, `Accept: 'application/json'`).

@@ -13,11 +13,11 @@ These extend `.claude/rules/general-rules.md` (formatting, naming, comments) and
 |---|---|---|
 | Page body | `<FeatureName>Content` or `<FeatureName>PageContent` | `src/app/components/<feature_name>/` |
 | List item | `<Thing>Entry` | `src/app/components/<feature_name>/<thing>_entry/` |
-| Feature-specific child | Descriptive PascalCase (`NavigationMenu`, `HamburgerMenu`) | A snake_case subfolder of the feature |
+| Feature-specific child | Descriptive PascalCase (`HamburgerMenu`, `ContactForm`) | A snake_case subfolder of the feature |
 | Reusable building block | `Shared<Thing>` (`SharedModal`, `SharedCarouselSlider`) | `src/app/components/shared_components/<thing_name>/` |
 | Custom icon | `<Name>Icon` | `src/app/utils/icons/<name>Icon.tsx` |
 
-- A component used by two or more features moves to `shared_components/` and gets the `Shared` prefix.
+- A component used by two or more features moves to `shared_components/` and gets the `Shared` prefix. Forms are the exception: each form keeps its own file (`frontend-rules.md` section 6).
 - A component made of several parts keeps its parts together in one folder with a shared stylesheet (for example `SharedCarouselSlider`, `SharedCarouselControls` and `SharedCarouselDots` with `SharedCarousel.module.css`).
 
 ## 2. File layout

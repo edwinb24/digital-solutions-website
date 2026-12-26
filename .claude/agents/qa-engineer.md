@@ -25,7 +25,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 
 - Write unit tests next to utilities (`src/app/utils/<name>Handler.test.ts`).
 - Write component tests next to components (`<ComponentName>.test.tsx`) for `*Content`, `*Entry`, `Shared*` and interactive client components. Use typed fixtures.
-- Write Playwright specs in `e2e/<flow-name>.spec.ts`: route smoke tests, navigation (desktop, and mobile at 850px or narrower), forms with the requests intercepted.
+- Write Playwright specs in `e2e/<flow-name>.spec.ts`: route smoke tests, navigation (desktop, and mobile at 850px or narrower).
 - Maintain `jest.config.ts`, `jest.setup.ts` and `playwright.config.ts` as `testing-rules.md` section 2 describes.
 - Add regression tests for fixed bugs.
 

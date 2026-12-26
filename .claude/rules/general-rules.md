@@ -119,7 +119,7 @@ Use long, descriptive, multi-word names that say what a value holds or what a fu
 
 Two kinds of name are exempt:
 
-- **Widely recognised acronyms** used as words: `URL`, `ID`, `CMS`, `API`, `HTML`, `CSS`, `SEO` (`SERVER_URL`, `SERVICES_PAGE_ID`).
+- **Widely recognised acronyms** used as words: `URL`, `ID`, `CMS`, `API`, `HTML`, `CSS` (`SERVER_URL`, `SERVICES_PAGE_ID`).
 - **Names fixed by a framework, library or the CMS schema**, which you cannot rename: `props`, `params`, `searchParams`, `href`, `src`, `alt`, `__typename`, ACF field names.
 
 | Item | Convention | Example |
@@ -156,7 +156,7 @@ The aliases in `tsconfig.json` are `@/*` → `src/app/*` and `@/shared_component
 ```
 src/
 ├── app/
-│   ├── layout.tsx                      # Root layout: revalidate, metadata, shared data, header, footer
+│   ├── layout.tsx                      # Root layout: revalidate, browser tab title, shared data, header, footer
 │   ├── page.tsx                        # Home route
 │   ├── <route-name>/page.tsx           # One folder per route (kebab-case)
 │   ├── globals.css                     # :root CSS variables (colors, font variable), base element styles

@@ -15,14 +15,7 @@ const manropeFont = Manrope({
 
 export const revalidate = 60
 
-export const metadata: Metadata = {
-    title: {
-        default: COMPANY_NAME,
-        template: `%s | ${COMPANY_NAME}`,
-    },
-    description:
-        'E4 Digital Solutions builds AI solutions, adds AI to existing software and reviews code.',
-}
+export const metadata: Metadata = {title: COMPANY_NAME}
 
 // Wraps every page in the body grid with the header, footer and brand font
 export default function RootLayout({

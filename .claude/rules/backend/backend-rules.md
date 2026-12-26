@@ -45,22 +45,13 @@ import {queryCms} from '@/components/lib/ApolloClient'
 import {getServicesPageContent} from '@/components/services_content/graphql/useGetServicesPageContentQuery'
 import ServicesContent from '@/components/services_content/ServicesContent'
 import {SERVICES_PAGE_ID} from '@/utils/constants'
-import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
-
-// Loads the services page content from the CMS
-const fetchServicesPage = () =>
-    queryCms(getServicesPageContent, {id: SERVICES_PAGE_ID})
-
-// Takes the page title from the CMS
-export const generateMetadata = async (): Promise<Metadata> => {
-    const data = await fetchServicesPage()
-    return {title: data.post?.title || 'Services'}
-}
 
 // Loads the services page content and renders the page body
 export default async function ServicesPage() {
-    const data = await fetchServicesPage()
+    const data = await queryCms(getServicesPageContent, {
+        id: SERVICES_PAGE_ID,
+    })
     if (!data.post?.title) notFound()
 
     return <ServicesContent servicesPageData={data} />
@@ -68,7 +59,8 @@ export default async function ServicesPage() {
 ```
 
 - **Name pages** `<RouteName>Page`: `ServicesPage`, `ContactUsPage`, `ServiceDetailPage`.
-- **Loaders** are arrow-function `const`s named `fetch<Thing>`, above `generateMetadata` in the page file. A loader used by several pages goes in `src/app/components/lib/` (like `fetchPageContent`).
+- **Loaders** used by several pages are arrow-function `const`s named `fetch<Thing>` in `src/app/components/lib/` (like `fetchPageContent`).
+- **No SEO code yet** (user decision, 2026-12-26). Pages export no `metadata` or `generateMetadata`, and the app has no sitemap, robots file, canonical URLs, Open Graph images or JSON-LD. `layout.tsx` sets one plain `title`, the name on the browser tab.
 - **Fetch once per operation.** Use one `queryCms(...)` per operation, and fetch everything the page needs in one operation where you can.
 - **Variables come from constants** (`*_PAGE_ID`) or route params. Await `params` and normalize them first: `const {serviceName} = await params`, then `const normalizedServiceName = serviceName.replaceAll('-', ' ')`.
 - **Guard in order:**

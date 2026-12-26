@@ -59,6 +59,12 @@ export const START_CONVERSATION_LINK = {
     title: 'Start a conversation',
 }
 
+export const SEE_SERVICES_LINK = {
+    id: 'see-services-link',
+    link: '/services',
+    title: 'See our services',
+}
+
 export const BOOK_CODE_REVIEW_LINK = {
     id: 'book-code-review-link',
     link: '/code-review',

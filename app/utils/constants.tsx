@@ -47,6 +47,12 @@ export const MENU_PAGE_LINKS = [
     {id: 'about-page', link: '/about', title: 'About'},
 ]
 
+export const RETURN_TO_HOME_LINK = {
+    id: 'return-to-home-link',
+    link: '/',
+    title: 'Return to Home >',
+}
+
 export const START_CONVERSATION_LINK = {
     id: 'start-conversation-link',
     link: '/contact',

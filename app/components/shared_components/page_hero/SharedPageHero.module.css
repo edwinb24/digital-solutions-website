@@ -1,0 +1,106 @@
+.pageHero {
+    margin-top: calc(var(--header-height) * -1);
+    padding-top: calc(var(--header-height) + 48px);
+    padding-bottom: 104px;
+    background:
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--secondary-color) 94%, transparent) 35%,
+            color-mix(in srgb, var(--secondary-color) 60%, transparent)
+        ),
+        linear-gradient(transparent 65%, var(--main-alternative-color)),
+        repeating-conic-gradient(
+            var(--board-dark-square-color) 0 25%,
+            var(--board-hero-square-color) 0 50%
+        )
+        0 0 / 160px 160px;
+    line-height: 1.5;
+}
+
+.pageHeroContent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 288px;
+    align-items: center;
+    gap: 64px;
+}
+
+.pageHeroBackLink {
+    display: inline-block;
+    margin-bottom: 40px;
+    color: color-mix(in srgb, var(--font-color) 80%, transparent);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.pageHeroEyebrow {
+    margin-bottom: 18px;
+    color: color-mix(in srgb, var(--font-color) 75%, transparent);
+    font-size: 13px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.pageHeroTitle {
+    max-width: 13em;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+}
+
+.pageHeroLead {
+    max-width: 640px;
+    margin-top: 24px;
+    color: color-mix(in srgb, var(--font-color) 85%, transparent);
+    font-size: 20px;
+    line-height: 1.55;
+}
+
+.pageHeroActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+}
+
+.pageHeroChessPiece {
+    display: grid;
+    place-items: center;
+    height: 288px;
+    border: 1px solid color-mix(in srgb, var(--font-color) 12%, transparent);
+    border-radius: 16px;
+    background: repeating-conic-gradient(
+            var(--board-light-square-color) 0 25%,
+            var(--board-dark-square-color) 0 50%
+        )
+        0 0 / 96px 96px;
+    color: var(--muted-piece-color);
+    font-size: 200px;
+}
+
+@media only screen and (max-width: 850px) {
+    .pageHero {
+        padding-top: calc(var(--header-height) + 24px);
+        padding-bottom: 72px;
+    }
+
+    .pageHeroContent {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pageHeroBackLink {
+        margin-bottom: 28px;
+    }
+
+    .pageHeroTitle {
+        font-size: 40px;
+    }
+
+    .pageHeroLead {
+        font-size: 17px;
+    }
+
+    .pageHeroChessPiece {
+        display: none;
+    }
+}

@@ -1,3 +1,4 @@
+import sharedClasses from '@/sharedStyles.module.css'
 import type {TypeHomeBanner} from '@/SharedTypes'
 import {BOOK_CODE_REVIEW_LINK} from '@/utils/constants'
 import Link from 'next/link'
@@ -21,7 +22,7 @@ export default function HomeBanner({homeBanner}: {homeBanner: TypeHomeBanner}) {
                     {homeBanner.paragraph}
                 </p>
                 <Link
-                    className={classes.homeBannerCallToAction}
+                    className={sharedClasses.primaryButton}
                     href={BOOK_CODE_REVIEW_LINK.link}
                 >
                     {BOOK_CODE_REVIEW_LINK.title}

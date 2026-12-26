@@ -97,7 +97,13 @@ describe('InsightArticleContent', () => {
     it('renders an article without its optional fields', () => {
         render(
             <InsightArticleContent
-                article={{...articleFixture, content: null, excerpt: null}}
+                article={{
+                    ...articleFixture,
+                    content: null,
+                    date: null,
+                    excerpt: null,
+                    title: null,
+                }}
                 latestArticles={[]}
             />,
         )

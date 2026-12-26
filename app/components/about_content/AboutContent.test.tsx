@@ -1,8 +1,7 @@
-import type {PageContent} from '@/components/lib/getPageContent'
 import {render, screen} from '@testing-library/react'
 import AboutContent from './AboutContent'
 
-const aboutPageFixture: PageContent = {
+const aboutPageFixture = {
     title: 'About E4 Digital Solutions',
     content:
         '<p>We are a small software studio.</p><h2>What we stand for</h2><ul><li><strong>Security first.</strong> We close the holes.</li></ul>',

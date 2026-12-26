@@ -1,4 +1,3 @@
-import type {PageContent} from '@/components/lib/getPageContent'
 import SharedClosingBand from '@/shared_components/closing_band/SharedClosingBand'
 import SharedPageHero from '@/shared_components/page_hero/SharedPageHero'
 import sharedClasses from '@/sharedStyles.module.css'
@@ -12,7 +11,12 @@ export default function AboutContent({
     content,
     featuredImageUrl,
     altText,
-}: PageContent) {
+}: {
+    title: string
+    content: string
+    featuredImageUrl: string
+    altText: string
+}) {
     return (
         <main>
             <SharedPageHero title={title} />

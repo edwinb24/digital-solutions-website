@@ -108,7 +108,7 @@ export const getHomePageContent: TypedDocumentNode<
     GetHomePageContentQuery,
     GetHomePageContentQueryVariables
 > = gql`
-    query GetHomePageContent($id: ID!) {
+    query getHomePageContent($id: ID!) {
         page(id: $id) {
             id
             homePageFields {

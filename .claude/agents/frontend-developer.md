@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: Use for UI work in app/. Covers creating or changing React components (*Content, *Entry, Shared*), client interactivity (useState/useEffect, forms, menus, carousels), CSS Modules and global stylesheets, MUI icons and custom SVG icons, and the JSX a page.tsx or layout.tsx renders. Use proactively whenever a task creates or edits a .tsx component or a .css file. Do NOT use for GraphQL queries, Apollo setup, server actions, route handlers or tests.
+description: Use for UI work in src/app/. Covers creating or changing React components (*Content, *Entry, Shared*), client interactivity (useState/useEffect, forms, menus, carousels), CSS Modules and global stylesheets, MUI icons and custom SVG icons, and the JSX a page.tsx or layout.tsx renders. Use proactively whenever a task creates or edits a .tsx component or a .css file. Do NOT use for GraphQL queries, Apollo setup, server actions, route handlers or tests.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 model: sonnet
 ---

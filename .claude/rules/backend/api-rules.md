@@ -18,8 +18,8 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
 
   | Item | Pattern | Example |
   |---|---|---|
-  | Operation name | PascalCase, starting with `Get` | `GetServicesPageContent`, `GetAllServices`, `GetNavigationMenuList`, `GetSingleService` |
-  | Exported document | Operation name with a lowercase first letter | `getServicesPageContent` |
+  | Operation name | camelCase, starting with `get` | `getServicesPageContent`, `getAllServices`, `getNavigationMenuList`, `getSingleService` |
+  | Exported document | The same as the operation name | `getServicesPageContent` |
   | Generated types | `<Operation>Query`, `<Operation>QueryVariables` | `GetAllServicesQuery`, `GetAllServicesQueryVariables` |
 
 - **Template:**
@@ -35,7 +35,7 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
       GetAllServicesQuery,
       GetAllServicesQueryVariables
   > = gql`
-      query GetAllServices {
+      query getAllServices {
           services {
               nodes {
                   id

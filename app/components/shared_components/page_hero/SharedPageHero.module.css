@@ -40,6 +40,13 @@
     text-transform: uppercase;
 }
 
+.pageHeroMeta {
+    margin-bottom: 18px;
+    color: color-mix(in srgb, var(--font-color) 75%, transparent);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+}
+
 .pageHeroTitle {
     max-width: 13em;
     font-size: 64px;

@@ -53,6 +53,14 @@ export const RETURN_TO_HOME_LINK = {
     title: 'Return to Home >',
 }
 
+export const BACK_TO_INSIGHT_LINK = {
+    id: 'back-to-insight-link',
+    link: '/insight',
+    title: '< Back to Insight',
+}
+
+export const MORE_ARTICLES_COUNT = 2
+
 export const START_CONVERSATION_LINK = {
     id: 'start-conversation-link',
     link: '/contact',

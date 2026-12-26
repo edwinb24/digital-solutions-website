@@ -57,7 +57,6 @@ export default function ContactForm() {
                     <textarea
                         className={formClasses.formFieldField}
                         name='message'
-                        rows={5}
                     ></textarea>
                 </label>
                 <div className={formClasses.formFieldSubmitButton}>

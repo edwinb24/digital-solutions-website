@@ -33,7 +33,8 @@ export enum HOME_PAGE_SERVICE_STATUS {
     'published' = 'published',
 }
 
-export const SERVER_URL = 'https://api.e4digitalsolutions.com/graphql'
+export const SERVER_URL =
+    process.env.GRAPHQL_URL || 'https://api.e4digitalsolutions.com/graphql'
 
 export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
@@ -186,3 +187,43 @@ export const CHESS_BOARD_PIECES: Array<TypeChessBoardPiece> = [
         highlighted: false,
     },
 ]
+
+export const BLOCKED_HTML_TAGS = new Set([
+    'script',
+    'style',
+    'object',
+    'embed',
+    'applet',
+    'base',
+    'link',
+    'meta',
+    'form',
+    'input',
+    'button',
+    'textarea',
+    'select',
+    'frame',
+    'frameset',
+    'noscript',
+    'template',
+])
+
+export const ALLOWED_IFRAME_HOSTS = new Set([
+    'www.youtube.com',
+    'youtube.com',
+    'www.youtube-nocookie.com',
+    'player.vimeo.com',
+    'player.twitch.tv',
+])
+
+export const URL_HTML_ATTRIBUTES = new Set([
+    'href',
+    'src',
+    'action',
+    'formaction',
+    'xlink:href',
+    'poster',
+    'background',
+])
+
+export const IGNORED_URL_CHARACTERS = /[\u0000- \u007f-\u009f]/g

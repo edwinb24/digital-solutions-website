@@ -1,4 +1,4 @@
-import type {TypeChessBoardPiece, TypePageLink} from '@/SharedTypes'
+import type {TypeChessBoardPiece} from '@/SharedTypes'
 import type {ReactElement} from 'react'
 import BishopIcon from './icons/bishopIcon'
 import KingIcon from './icons/kingIcon'
@@ -38,88 +38,26 @@ export const SERVER_URL =
 
 export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
-export const HOME_PAGE_PATH = '/'
-
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
-export const SITE_DESCRIPTION =
-    'E4 Digital Solutions builds AI solutions, adds AI to existing ' +
-    'software and reviews code.'
-
-export const PAGE_ERROR_TITLE = 'This page could not load.'
-
-export const PAGE_ERROR_MESSAGE = 'Please come back in a few minutes.'
-
-export const GLOBAL_ERROR_TITLE = `Sorry, ${COMPANY_NAME} could not load.`
-
-export const HEADER_LOGO_TEXT = 'E4 Digital'
-
-export const SERVICES_PAGE: TypePageLink = {
-    id: 'services-page-link',
-    link: '/services',
-    title: 'Services',
-    __typename: 'MenuItem',
-}
-
-export const APPROACH_PAGE: TypePageLink = {
-    id: 'approach-page-link',
-    link: '/approach',
-    title: 'Approach',
-    __typename: 'MenuItem',
-}
-
-export const INSIGHT_PAGE: TypePageLink = {
-    id: 'insight-page-link',
-    link: '/insight',
-    title: 'Insight',
-    __typename: 'MenuItem',
-}
-
-export const ABOUT_PAGE: TypePageLink = {
-    id: 'about-page-link',
-    link: '/about',
-    title: 'About',
-    __typename: 'MenuItem',
-}
-
-export const MENU_PAGE_LINKS: Array<TypePageLink> = [
-    SERVICES_PAGE,
-    APPROACH_PAGE,
-    INSIGHT_PAGE,
-    ABOUT_PAGE,
+export const MENU_PAGE_LINKS = [
+    {id: 'services-page', link: '/services', title: 'Services'},
+    {id: 'approach-page', link: '/approach', title: 'Approach'},
+    {id: 'insight-page', link: '/insight', title: 'Insight'},
+    {id: 'about-page', link: '/about', title: 'About'},
 ]
 
-export const FOOTER_LINK_SEPARATOR = '·'
-
-export const CALL_TO_ACTION_ARROW = '→'
-
-export const START_CONVERSATION_LINK: TypePageLink = {
+export const START_CONVERSATION_LINK = {
     id: 'start-conversation-link',
     link: '/contact',
     title: 'Start a conversation',
-    __typename: 'MenuItem',
 }
 
-export const BOOK_CODE_REVIEW_LINK: TypePageLink = {
+export const BOOK_CODE_REVIEW_LINK = {
     id: 'book-code-review-link',
     link: '/code-review',
     title: 'Book a code review',
-    __typename: 'MenuItem',
 }
-
-export const MAIN_NAVIGATION_LABEL = 'Main'
-
-export const FOOTER_NAVIGATION_LABEL = 'Footer'
-
-export const NAVIGATION_MENU_PANEL_ID = 'navigation-menu-panel'
-
-export const OPEN_NAVIGATION_MENU_LABEL = 'Open menu'
-
-export const CLOSE_NAVIGATION_MENU_LABEL = 'Close menu'
-
-export const EMPTY_SERVICES_MESSAGE = 'Our services are coming soon.'
-
-export const EMPTY_APPROACH_STEPS_MESSAGE = 'Our approach is coming soon.'
 
 export const CHESS_PIECE_ICONS = new Map<CHESS_PIECE, ReactElement>([
     [CHESS_PIECE.bishop, <BishopIcon key={`${CHESS_PIECE.bishop}`} />],

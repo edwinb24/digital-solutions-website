@@ -1,4 +1,4 @@
-import {MAIN_NAVIGATION_LABEL, MENU_PAGE_LINKS} from '@/utils/constants'
+import {MENU_PAGE_LINKS} from '@/utils/constants'
 import {render, screen, within} from '@testing-library/react'
 import NavigationMenu from './NavigationMenu'
 
@@ -7,7 +7,7 @@ describe('NavigationMenu', () => {
         render(<NavigationMenu />)
 
         const navigation = screen.getByRole('navigation', {
-            name: MAIN_NAVIGATION_LABEL,
+            name: 'Main',
         })
         const menuLinks = within(navigation).getAllByRole('link')
 

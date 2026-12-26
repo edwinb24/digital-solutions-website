@@ -1,7 +1,3 @@
-import {
-    CLOSE_NAVIGATION_MENU_LABEL,
-    OPEN_NAVIGATION_MENU_LABEL,
-} from '@/utils/constants'
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import HamburgerMenu from './HamburgerMenu'
@@ -17,7 +13,7 @@ describe('HamburgerMenu', () => {
         )
 
         expect(
-            screen.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
+            screen.getByRole('button', {name: 'Open menu'}),
         ).toHaveAttribute('aria-expanded', 'false')
     })
 
@@ -27,7 +23,7 @@ describe('HamburgerMenu', () => {
         )
 
         expect(
-            screen.getByRole('button', {name: CLOSE_NAVIGATION_MENU_LABEL}),
+            screen.getByRole('button', {name: 'Close menu'}),
         ).toHaveAttribute('aria-expanded', 'true')
     })
 

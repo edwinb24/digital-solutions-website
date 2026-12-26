@@ -178,7 +178,7 @@ export type ApproachStepConnectionPageInfo = {
 export type ApproachStepFields = AcfFieldGroup & AcfFieldGroupFields & ApproachStepFields_Fields & {
   __typename?: 'ApproachStepFields';
   /** Display status of the step */
-  approachStepStatus?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  approachStepStatus?: Maybe<Scalars['String']['output']>;
   /** Plain text description of the step */
   description?: Maybe<Scalars['String']['output']>;
   /** The name of the GraphQL Type that represents this field group */
@@ -190,7 +190,7 @@ export type ApproachStepFields = AcfFieldGroup & AcfFieldGroupFields & ApproachS
 /** Interface representing fields of the ACF &quot;ApproachStepFields&quot; Field Group */
 export type ApproachStepFields_Fields = {
   /** Display status of the step */
-  approachStepStatus?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  approachStepStatus?: Maybe<Scalars['String']['output']>;
   /** Plain text description of the step */
   description?: Maybe<Scalars['String']['output']>;
   /** The name of the GraphQL Type that represents this field group */
@@ -8521,7 +8521,7 @@ export type ServiceFields = AcfFieldGroup & AcfFieldGroupFields & ServiceFields_
   /** Ascending sort position of the service, from 1 */
   serviceOrder?: Maybe<Scalars['Float']['output']>;
   /** Display status of the service */
-  serviceStatus?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  serviceStatus?: Maybe<Scalars['String']['output']>;
 };
 
 /** Interface representing fields of the ACF &quot;ServiceFields&quot; Field Group */
@@ -8537,7 +8537,7 @@ export type ServiceFields_Fields = {
   /** Ascending sort position of the service, from 1 */
   serviceOrder?: Maybe<Scalars['Float']['output']>;
   /** Display status of the service */
-  serviceStatus?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  serviceStatus?: Maybe<Scalars['String']['output']>;
 };
 
 /** Identifier types for retrieving a specific Service. Specifies which unique attribute is used to find an exact Service. */

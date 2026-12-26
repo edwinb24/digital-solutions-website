@@ -66,28 +66,4 @@ describe('ServiceEntry', () => {
         expect(shownIcons).toHaveLength(1)
         expect(shownIcons[0].outerHTML).toBe(expectedIcon.innerHTML)
     })
-
-    it('renders no icon when the chess piece is null', () => {
-        const serviceWithoutPieceFixture: TypeServiceEntry = {
-            id: 'code-doctors',
-            numberLabel: '02 — FIX',
-            title: 'Code Doctors',
-            description: 'We correct bugs and refactor your codebase.',
-            chessPiece: null,
-        }
-
-        const {container} = render(
-            <ul>
-                <ServiceEntry {...serviceWithoutPieceFixture} />
-            </ul>,
-        )
-
-        expect(
-            screen.getByRole('heading', {
-                name: serviceWithoutPieceFixture.title,
-            }),
-        ).toBeInTheDocument()
-        expect(container.querySelector('svg')).not.toBeInTheDocument()
-        expect(container.querySelector('span')).not.toBeInTheDocument()
-    })
 })

@@ -1,12 +1,5 @@
 import type {CHESS_PIECE, PIECE_COLOR} from '@/utils/constants'
 
-export type TypePageLink = {
-    id: string
-    link: string
-    title: string
-    __typename: string
-}
-
 export type TypeHomeBanner = {
     eyebrow: string
     headline: string

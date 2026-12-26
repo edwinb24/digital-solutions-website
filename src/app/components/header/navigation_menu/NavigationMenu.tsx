@@ -1,4 +1,4 @@
-import {MAIN_NAVIGATION_LABEL, MENU_PAGE_LINKS} from '@/utils/constants'
+import {MENU_PAGE_LINKS} from '@/utils/constants'
 import Link from 'next/link'
 import classes from './NavigationMenu.module.css'
 
@@ -13,7 +13,7 @@ export default function NavigationMenu() {
     ))
 
     return (
-        <nav aria-label={MAIN_NAVIGATION_LABEL}>
+        <nav aria-label='Main'>
             <ul className={classes.navigationMenu}>{menuEntries}</ul>
         </nav>
     )

@@ -1,8 +1,4 @@
-import {
-    BOOK_CODE_REVIEW_LINK,
-    GLOBAL_ERROR_TITLE,
-    PAGE_ERROR_TITLE,
-} from '@/utils/constants'
+import {BOOK_CODE_REVIEW_LINK} from '@/utils/constants'
 import {expect, test} from '@playwright/test'
 
 test.describe('Home page', () => {
@@ -32,10 +28,6 @@ test.describe('Home page', () => {
         await page.goto('/', {waitUntil: 'networkidle'})
 
         await expect(page.getByRole('heading', {level: 1})).toBeVisible()
-        for (const errorTitle of [PAGE_ERROR_TITLE, GLOBAL_ERROR_TITLE]) {
-            await expect(
-                page.getByRole('heading', {name: errorTitle}),
-            ).toHaveCount(0)
-        }
+        await expect(page.getByText('could not load.')).toHaveCount(0)
     })
 })

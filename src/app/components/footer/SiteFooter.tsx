@@ -1,10 +1,5 @@
 import sharedClasses from '@/sharedStyles.module.css'
-import {
-    COMPANY_NAME,
-    FOOTER_LINK_SEPARATOR,
-    FOOTER_NAVIGATION_LABEL,
-    MENU_PAGE_LINKS,
-} from '@/utils/constants'
+import {COMPANY_NAME, MENU_PAGE_LINKS} from '@/utils/constants'
 import KnightIcon from '@/utils/icons/knightIcon'
 import Link from 'next/link'
 import classes from './SiteFooter.module.css'
@@ -18,7 +13,7 @@ export default function SiteFooter() {
                     aria-hidden='true'
                     className={classes.siteFooterLinksSeparator}
                 >
-                    {FOOTER_LINK_SEPARATOR}
+                    {'·'}
                 </span>
             )}
             <Link className={classes.siteFooterLink} href={pageLink.link}>
@@ -36,7 +31,7 @@ export default function SiteFooter() {
                     <KnightIcon className={classes.siteFooterLogoIcon} />
                     <span>{COMPANY_NAME}</span>
                 </div>
-                <nav aria-label={FOOTER_NAVIGATION_LABEL}>
+                <nav aria-label='Footer'>
                     <ul className={classes.siteFooterLinks}>{footerLinks}</ul>
                 </nav>
             </div>

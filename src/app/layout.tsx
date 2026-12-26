@@ -1,4 +1,4 @@
-import {COMPANY_NAME, SITE_DESCRIPTION} from '@/utils/constants'
+import {COMPANY_NAME} from '@/utils/constants'
 import type {Metadata} from 'next'
 import {Manrope} from 'next/font/google'
 import SiteFooter from './components/footer/SiteFooter'
@@ -19,7 +19,8 @@ export const metadata: Metadata = {
         default: COMPANY_NAME,
         template: `%s | ${COMPANY_NAME}`,
     },
-    description: SITE_DESCRIPTION,
+    description:
+        'E4 Digital Solutions builds AI solutions, adds AI to existing software and reviews code.',
 }
 
 // Wraps every page in the body grid with the header, footer and brand font

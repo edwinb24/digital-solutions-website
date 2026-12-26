@@ -1,12 +1,6 @@
 'use client'
 import sharedClasses from '@/sharedStyles.module.css'
-import {
-    CALL_TO_ACTION_ARROW,
-    HEADER_LOGO_TEXT,
-    HOME_PAGE_PATH,
-    NAVIGATION_MENU_PANEL_ID,
-    START_CONVERSATION_LINK,
-} from '@/utils/constants'
+import {START_CONVERSATION_LINK} from '@/utils/constants'
 import KnightIcon from '@/utils/icons/knightIcon'
 import Link from 'next/link'
 import {type KeyboardEvent, useRef, useState} from 'react'
@@ -37,9 +31,9 @@ export default function SiteHeader() {
                 role='presentation'
                 onKeyDown={handleEscapeKeyDown}
             >
-                <Link className={classes.siteHeaderLogo} href={HOME_PAGE_PATH}>
+                <Link className={classes.siteHeaderLogo} href='/'>
                     <KnightIcon className={classes.siteHeaderLogoIcon} />
-                    <span>{HEADER_LOGO_TEXT}</span>
+                    <span>E4 Digital</span>
                 </Link>
                 <HamburgerMenu
                     hamburgerOpen={hamburgerOpen}
@@ -48,7 +42,6 @@ export default function SiteHeader() {
                 />
                 <div
                     className={`${classes.siteHeaderMenuPanel} ${openMenuPanelClass}`}
-                    id={NAVIGATION_MENU_PANEL_ID}
                     role='presentation'
                     onClick={() => setHamburgerOpen(false)}
                 >
@@ -58,7 +51,7 @@ export default function SiteHeader() {
                         href={START_CONVERSATION_LINK.link}
                     >
                         {START_CONVERSATION_LINK.title}{' '}
-                        <span aria-hidden='true'>{CALL_TO_ACTION_ARROW}</span>
+                        <span aria-hidden='true'>{'→'}</span>
                     </Link>
                 </div>
             </div>

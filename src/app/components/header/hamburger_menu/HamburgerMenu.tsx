@@ -1,8 +1,3 @@
-import {
-    CLOSE_NAVIGATION_MENU_LABEL,
-    NAVIGATION_MENU_PANEL_ID,
-    OPEN_NAVIGATION_MENU_LABEL,
-} from '@/utils/constants'
 import type {Ref} from 'react'
 import classes from './HamburgerMenu.module.css'
 
@@ -26,13 +21,8 @@ export default function HamburgerMenu({
 
     return (
         <button
-            aria-controls={NAVIGATION_MENU_PANEL_ID}
             aria-expanded={hamburgerOpen}
-            aria-label={
-                hamburgerOpen
-                    ? CLOSE_NAVIGATION_MENU_LABEL
-                    : OPEN_NAVIGATION_MENU_LABEL
-            }
+            aria-label={hamburgerOpen ? 'Close menu' : 'Open menu'}
             className={classes.hamburger}
             ref={ref}
             type='button'

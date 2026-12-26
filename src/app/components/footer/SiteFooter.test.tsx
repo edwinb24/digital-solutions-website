@@ -1,8 +1,4 @@
-import {
-    COMPANY_NAME,
-    FOOTER_NAVIGATION_LABEL,
-    MENU_PAGE_LINKS,
-} from '@/utils/constants'
+import {COMPANY_NAME, MENU_PAGE_LINKS} from '@/utils/constants'
 import {render, screen, within} from '@testing-library/react'
 import SiteFooter from './SiteFooter'
 
@@ -12,7 +8,7 @@ describe('SiteFooter', () => {
 
         const footer = screen.getByRole('contentinfo')
         const footerNavigation = within(footer).getByRole('navigation', {
-            name: FOOTER_NAVIGATION_LABEL,
+            name: 'Footer',
         })
         const footerLinks = within(footerNavigation).getAllByRole('link')
 

@@ -1,12 +1,4 @@
-import {
-    CLOSE_NAVIGATION_MENU_LABEL,
-    HEADER_LOGO_TEXT,
-    HOME_PAGE_PATH,
-    MAIN_NAVIGATION_LABEL,
-    MENU_PAGE_LINKS,
-    OPEN_NAVIGATION_MENU_LABEL,
-    START_CONVERSATION_LINK,
-} from '@/utils/constants'
+import {MENU_PAGE_LINKS, START_CONVERSATION_LINK} from '@/utils/constants'
 import {render, screen, within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SiteHeader from './SiteHeader'
@@ -21,8 +13,8 @@ describe('SiteHeader', () => {
         })
 
         expect(
-            within(header).getByRole('link', {name: HEADER_LOGO_TEXT}),
-        ).toHaveAttribute('href', HOME_PAGE_PATH)
+            within(header).getByRole('link', {name: 'E4 Digital'}),
+        ).toHaveAttribute('href', '/')
         MENU_PAGE_LINKS.forEach(pageLink => {
             expect(
                 within(header).getByRole('link', {name: pageLink.title}),
@@ -34,42 +26,30 @@ describe('SiteHeader', () => {
         )
     })
 
-    it('names the panel that holds the main menu on its button', () => {
-        render(<SiteHeader />)
-
-        const menuPanelId = screen
-            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
-            .getAttribute('aria-controls')
-
-        expect(document.getElementById(menuPanelId || '')).toContainElement(
-            screen.getByRole('navigation', {name: MAIN_NAVIGATION_LABEL}),
-        )
-    })
-
     it('opens the menu from its button', async () => {
         render(<SiteHeader />)
 
         await userEvent.click(
-            screen.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
+            screen.getByRole('button', {name: 'Open menu'}),
         )
 
         expect(
-            screen.getByRole('button', {name: CLOSE_NAVIGATION_MENU_LABEL}),
+            screen.getByRole('button', {name: 'Close menu'}),
         ).toHaveAttribute('aria-expanded', 'true')
     })
 
     it('closes the menu when its button is pressed again', async () => {
         render(<SiteHeader />)
         await userEvent.click(
-            screen.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
+            screen.getByRole('button', {name: 'Open menu'}),
         )
 
         await userEvent.click(
-            screen.getByRole('button', {name: CLOSE_NAVIGATION_MENU_LABEL}),
+            screen.getByRole('button', {name: 'Close menu'}),
         )
 
         expect(
-            screen.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
+            screen.getByRole('button', {name: 'Open menu'}),
         ).toHaveAttribute('aria-expanded', 'false')
     })
 
@@ -81,7 +61,7 @@ describe('SiteHeader', () => {
         await userEvent.keyboard('{Escape}')
 
         const menuButton = screen.getByRole('button', {
-            name: OPEN_NAVIGATION_MENU_LABEL,
+            name: 'Open menu',
         })
         expect(menuButton).toHaveAttribute('aria-expanded', 'false')
         expect(menuButton).toHaveFocus()

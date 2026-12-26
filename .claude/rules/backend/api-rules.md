@@ -1,8 +1,8 @@
 ---
 paths:
-  - "app/**/graphql/**"
-  - "app/api/**"
-  - "app/**/actions/**"
+  - "src/app/**/graphql/**"
+  - "src/app/api/**"
+  - "src/app/**/actions/**"
   - "codegen.ts"
 ---
 
@@ -12,14 +12,14 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
 
 ## 1. Query files
 
-- **Location:** `app/components/<feature_name>/graphql/useGet<Thing>Query.ts`. Even though it holds a document and not a hook, the file keeps the `use...Query` name so that Codegen produces `useGet<Thing>Query.generated.ts` next to it.
+- **Location:** `src/app/components/<feature_name>/graphql/useGet<Thing>Query.ts`. Even though it holds a document and not a hook, the file keeps the `use...Query` name so that Codegen produces `useGet<Thing>Query.generated.ts` next to it.
 - **One operation per file.** Mutations use `use<Verb><Thing>Mutation.ts`.
 - **Naming:**
 
   | Item | Pattern | Example |
   |---|---|---|
-  | Operation name | PascalCase, starting with `Get` | `GetServicesPageContent`, `GetAllServices`, `GetNavigationMenuList`, `GetSingleService` |
-  | Exported document | Operation name with a lowercase first letter | `getServicesPageContent` |
+  | Operation name | camelCase, starting with `get` | `getServicesPageContent`, `getAllServices`, `getNavigationMenuList`, `getSingleService` |
+  | Exported document | The same as the operation name | `getServicesPageContent` |
   | Generated types | `<Operation>Query`, `<Operation>QueryVariables` | `GetAllServicesQuery`, `GetAllServicesQueryVariables` |
 
 - **Template:**
@@ -35,7 +35,7 @@ These extend `.claude/rules/general-rules.md` and `backend-rules.md`.
       GetAllServicesQuery,
       GetAllServicesQueryVariables
   > = gql`
-      query GetAllServices {
+      query getAllServices {
           services {
               nodes {
                   id
@@ -81,11 +81,11 @@ Codegen is set up (task 3.4: `@graphql-codegen/cli` 8, `typescript` 7, `typescri
   ```ts
   const config: CodegenConfig = {
       overwrite: true,
-      schema: '<WPGraphQL endpoint, same value as SERVER_URL>',
-      documents: ['app/**/*.{ts,tsx}'],
+      schema: process.env.GRAPHQL_URL || '<WPGraphQL endpoint, same value as SERVER_URL>',
+      documents: ['src/**/*.{ts,tsx}'],
       ignoreNoDocuments: true,
       generates: {
-          './types/__generated__/graphql.ts': {
+          './src/types/__generated__/graphql.ts': {
               plugins: ['typescript'],
           },
           './': {
@@ -93,7 +93,7 @@ Codegen is set up (task 3.4: `@graphql-codegen/cli` 8, `typescript` 7, `typescri
               plugins: ['typescript-operations'],
               config: {
                   defaultScalarType: 'unknown',
-                  importSchemaTypesFrom: './types/__generated__/graphql.ts',
+                  importSchemaTypesFrom: './src/types/__generated__/graphql.ts',
                   nonOptionalTypename: true,
                   skipTypeNameForRoot: true,
               },

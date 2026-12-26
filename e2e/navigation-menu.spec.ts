@@ -4,7 +4,7 @@ import {
     MENU_PAGE_LINKS,
     OPEN_NAVIGATION_MENU_LABEL,
     START_CONVERSATION_LINK,
-} from '@/app/utils/constants'
+} from '@/utils/constants'
 import {expect, type Page, test} from '@playwright/test'
 
 // Finds the main navigation inside the site header

@@ -1,12 +1,12 @@
 ---
 paths:
-  - "app/**/page.tsx"
-  - "app/**/layout.tsx"
-  - "app/components/lib/**"
-  - "app/**/graphql/**"
-  - "app/**/actions/**"
-  - "app/api/**"
-  - "app/utils/privateConstants.ts"
+  - "src/app/**/page.tsx"
+  - "src/app/**/layout.tsx"
+  - "src/app/components/lib/**"
+  - "src/app/**/graphql/**"
+  - "src/app/**/actions/**"
+  - "src/app/api/**"
+  - "src/app/utils/privateConstants.ts"
   - "codegen.ts"
   - "next.config.ts"
 ---
@@ -19,36 +19,48 @@ These extend `.claude/rules/general-rules.md`. Read that file first.
 
 This repository is the front end. The backend is a **headless WordPress CMS** that exposes its content through **WPGraphQL**, with ACF (Advanced Custom Fields) holding custom fields. It is not in this repository. In this repository, the backend layer is the server-side data layer of the Next.js app:
 
-- The Apollo client in `app/components/lib/`.
-- GraphQL documents in `app/components/<feature>/graphql/` and Codegen (`codegen.ts`). See `api-rules.md`.
+- The Apollo client in `src/app/components/lib/`.
+- GraphQL documents in `src/app/components/<feature>/graphql/` and Codegen (`codegen.ts`). See `api-rules.md`.
 - Data loading in `page.tsx` and `layout.tsx`.
-- Server actions in `app/components/<feature>/actions/` and route handlers in `app/api/`.
-- Environment variables and secrets (`app/utils/privateConstants.ts`). See `security-rules.md`.
+- Server actions in `src/app/components/<feature>/actions/` and route handlers in `src/app/api/`.
+- Environment variables and secrets (`src/app/utils/privateConstants.ts`). See `security-rules.md`.
 - `next.config.ts`.
 
-Changes to the CMS itself (post types, ACF fields, plugins, the database) follow `database/database-rules.md`: an agent changes the content model only through the plugin in `cms/e4-content-model/`, and a person may also change it in WordPress admin. A person applies every other CMS change. Never assume a CMS field exists. Check the schema (generated types or introspection) or ask.
+Changes to the CMS itself (post types, ACF fields, plugins, the database) follow `database/database-rules.md`: an agent changes the content model only as ACF JSON in `cms/acf-json/`, written through the route of the plugin in `cms/e4-content-model/`. A person applies every other CMS change. Never assume a CMS field exists. Check the schema (generated types or introspection) or ask.
 
 ## 2. Apollo client setup
 
-- `app/components/lib/ApolloClient.ts` exports `getClient` from `registerApolloClient(...)` (from `@apollo/client-integration-nextjs`), and `queryCms`. `getClient` creates a new `ApolloClient` with `new InMemoryCache()` and `new HttpLink({uri: SERVER_URL})`.
+- `src/app/components/lib/ApolloClient.ts` exports `getClient` from `registerApolloClient(...)` (from `@apollo/client-integration-nextjs`), and `queryCms`. `getClient` creates a new `ApolloClient` with `new InMemoryCache()` and `new HttpLink({uri: SERVER_URL})`.
 - **Pages and layouts load CMS data with `queryCms(query, variables)`.** It returns the typed `data`, and throws on a request error and on missing data, so the error page shows (as in Blackcat).
 - All CMS data loads on the server. The site has no client-side Apollo provider; adding one, for data that changes after a user interaction, needs the user's approval.
-- The endpoint URL is the `SERVER_URL` constant in `app/utils/constants.tsx`. Never repeat it anywhere else, except in `codegen.ts`, which can't import `constants.tsx` (`api-rules.md` section 3).
+- **Shared loaders and queries** are in `src/app/components/lib/` (`getPageContent.ts` with `fetchPageContent`, and `graphql/`). `fetchPageContent(id)` loads the title, content and featured image of a WordPress page, and returns `null` when the page has no title or content.
+- The endpoint URL is the `SERVER_URL` constant in `src/app/utils/constants.tsx`. It reads `GRAPHQL_URL` and falls back to the live CMS. Never repeat it anywhere else, except in `codegen.ts`, which can't import `constants.tsx` (`api-rules.md` section 3).
 
 ## 3. Loading data in pages and layouts
 
 The standard page shell:
 
 ```tsx
-import {queryCms} from '@/app/components/lib/ApolloClient'
-import {getServicesPageContent} from '@/app/components/services_content/graphql/useGetServicesPageContentQuery'
-import ServicesContent from '@/app/components/services_content/ServicesContent'
-import {SERVICES_PAGE_ID} from '@/app/utils/constants'
+import {queryCms} from '@/components/lib/ApolloClient'
+import {getServicesPageContent} from '@/components/services_content/graphql/useGetServicesPageContentQuery'
+import ServicesContent from '@/components/services_content/ServicesContent'
+import {SERVICES_PAGE_ID} from '@/utils/constants'
+import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 
-// Loads the services page content from the CMS and renders the page body
+// Loads the services page content from the CMS
+const fetchServicesPage = () =>
+    queryCms(getServicesPageContent, {id: SERVICES_PAGE_ID})
+
+// Takes the page title from the CMS
+export const generateMetadata = async (): Promise<Metadata> => {
+    const data = await fetchServicesPage()
+    return {title: data.post?.title || 'Services'}
+}
+
+// Loads the services page content and renders the page body
 export default async function ServicesPage() {
-    const data = await queryCms(getServicesPageContent, {id: SERVICES_PAGE_ID})
+    const data = await fetchServicesPage()
     if (!data.post?.title) notFound()
 
     return <ServicesContent servicesPageData={data} />
@@ -56,6 +68,7 @@ export default async function ServicesPage() {
 ```
 
 - **Name pages** `<RouteName>Page`: `ServicesPage`, `ContactUsPage`, `ServiceDetailPage`.
+- **Loaders** are arrow-function `const`s named `fetch<Thing>`, above `generateMetadata` in the page file. A loader used by several pages goes in `src/app/components/lib/` (like `fetchPageContent`).
 - **Fetch once per operation.** Use one `queryCms(...)` per operation, and fetch everything the page needs in one operation where you can.
 - **Variables come from constants** (`*_PAGE_ID`) or route params. Await `params` and normalize them first: `const {serviceName} = await params`, then `const normalizedServiceName = serviceName.replaceAll('-', ' ')`.
 - **Guard in order:**
@@ -66,13 +79,13 @@ export default async function ServicesPage() {
 - **Flattening:**
   - When a page renders a single entity, flatten it in the page with a spread destructuring and `|| ''` / enum fallbacks.
   - When the page passes a list, pass the typed query result and let the Content component flatten each item.
-- **Shared data in the layout.** Menus, footer links and social links load in `app/layout.tsx` and go to the header and footer as props.
+- **Shared data in the layout.** Menus, footer links and social links load in `src/app/layout.tsx` and go to the header and footer as props.
 
 ## 4. Prebuilt pages that refresh (ISR)
 
 Before changing data loading or caching, read the Next.js docs bundled with the installed version: `node_modules/next/dist/docs/01-app/02-guides/incremental-static-regeneration.md` and `node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md`.
 
-- **Pages are prebuilt, then refreshed every 60 seconds** (Incremental Static Regeneration, as in Blackcat). `yarn build:standalone` renders every page once. `app/layout.tsx` sets `export const revalidate = 60`, which applies to every page below it:
+- **Pages are prebuilt, then refreshed every 60 seconds** (Incremental Static Regeneration, as in Blackcat). `yarn build:standalone` renders every page once. `src/app/layout.tsx` sets `export const revalidate = 60`, which applies to every page below it:
   1. A saved page is fresh for 60 seconds, and every visit gets it from the cache.
   2. The first visit after that still gets the saved page, and the server refreshes it from the CMS in the background.
   3. Later visits get the refreshed page.
@@ -90,12 +103,12 @@ CMS edits reach the site through the 60-second refresh in section 4 alone. The r
 ## 6. Route handlers and server actions
 
 - **Route handlers:**
-  - Location: `app/api/<kebab-name>/route.ts`, exporting named `GET` or `POST` functions, each with its one-line comment.
+  - Location: `src/app/api/<kebab-name>/route.ts`, exporting named `GET` or `POST` functions, each with its one-line comment.
   - Validate every input (body, query, headers) before using it.
   - Respond with `Response.json(...)` and correct status codes: 400 for bad input, 401 for a bad secret, 500 for an unexpected failure.
   - Wrap the work in `try/catch`, log with `console.error(e)`, and never return stack traces or internal messages.
 - **Server actions:**
-  - Location: `app/components/<feature>/actions/<verb><Thing>.ts`, with `'use server'` on the first line (for example `submitContactForm.ts`).
+  - Location: `src/app/components/<feature>/actions/<verb><Thing>.ts`, with `'use server'` on the first line (for example `submitContactForm.ts`).
   - Use them for form submissions or any request that needs a secret.
   - Return a typed result such as `{success: boolean, errorMessage: string}`. Do not throw to the client.
 - **Third-party REST calls:**

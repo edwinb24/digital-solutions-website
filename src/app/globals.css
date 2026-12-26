@@ -1,0 +1,28 @@
+/* Custom Properties */
+
+:root {
+    --main-color: #111111;
+    --main-alternative-color: #202023;
+    --secondary-color: #030623;
+    --font-color: #eeeeee;
+    --board-light-square-color: #2a2d3c;
+    --board-dark-square-color: #0b0e2c;
+    --muted-piece-color: #7d86b0;
+    --style-font-family: var(--manrope-font), sans-serif;
+    --site-header-height: 84px;
+    --pure-white: #ffffff;
+}
+
+/* Base Elements */
+
+body {
+    background-color: var(--main-alternative-color);
+    color: var(--font-color);
+    font-family: var(--style-font-family);
+}
+
+@media only screen and (max-width: 850px) {
+    :root {
+        --site-header-height: 72px;
+    }
+}

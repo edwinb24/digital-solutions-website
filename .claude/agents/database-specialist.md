@@ -20,7 +20,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 
 - Design content models: post types, ACF field groups and fields, select values, taxonomies, repeaters. GraphQL names must line up with the front end's prop names.
 - Specify how content is exposed to WPGraphQL ("Show in GraphQL", single and plural names), plus CMS-side security (introspection, depth and complexity limits, least privilege) and caching.
-- Review existing queries (`app/components/**/graphql/`), generated types, `app/SharedTypes.ts` and the enums in `app/utils/constants.tsx` for consistency with the content model.
+- Review existing queries (`src/app/components/**/graphql/`), generated types, `src/app/SharedTypes.ts` and the enums in `src/app/utils/constants.tsx` for consistency with the content model.
 - Plan migrations with ordered, backward-compatible steps, rollback and verification.
 
 ## Boundaries

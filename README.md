@@ -28,11 +28,17 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
 
-No variable is needed yet, for the app or for `yarn codegen`. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
+No variable is required, for the app or for `yarn codegen`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GRAPHQL_URL` | No | WPGraphQL endpoint of the CMS. The default is `https://api.e4digitalsolutions.com/graphql`, which is public. |
+
+The app reads it in the `SERVER_URL` constant in `src/app/utils/constants.tsx`. `yarn codegen` reads it from the shell only, not from `.env.local`.
 
 ## GraphQL types
 
-`yarn codegen` reads the CMS's GraphQL schema and generates TypeScript types: the schema types in `types/__generated__/graphql.ts`, and a `*.generated.ts` file next to each query file under `app/`. The generated files are committed. Never edit them by hand: change the query and run `yarn codegen` again, then `yarn tsc --noEmit`.
+`yarn codegen` reads the CMS's GraphQL schema and generates TypeScript types: the schema types in `src/types/__generated__/graphql.ts`, and a `*.generated.ts` file next to each query file under `src/app/`. The generated files are committed. Never edit them by hand: change the query and run `yarn codegen` again, then `yarn tsc --noEmit`.
 
 Public introspection is on in the CMS, so Codegen reads the schema without a login: it needs no WordPress account and no `.env.local`. The setting is **GraphQL → Settings → WPGraphQL General Settings → Let logged-out visitors read the schema (introspection)** in WordPress (`https://api.e4digitalsolutions.com/wp-admin`). If it is turned off, `yarn codegen` fails.
 
@@ -57,7 +63,7 @@ To check an edit, wait a minute, open the page, then reload it after a few secon
 - **WordPress is down:** visitors keep the last good page, and the server tries again on later visits.
 - **Right after a release:** the first visit can show the content from the time of the build. The refresh then works as above.
 
-The time is `revalidate` in `app/layout.tsx`. The rules for it are in [backend-rules.md](.claude/rules/backend/backend-rules.md), section 4.
+The time is `revalidate` in `src/app/layout.tsx`. The rules for it are in [backend-rules.md](.claude/rules/backend/backend-rules.md), section 4.
 
 ## Deploying
 
@@ -100,7 +106,7 @@ Run steps 1 to 5 on your computer, in Git Bash, in the project root.
 6. Merge it with **Create a merge commit**. Don't squash or rebase it: that rewrites the commits, so `prod` drifts away from `main` and the next release pull request shows old changes again or conflicts.
 7. On GitHub, open **Actions → Deploy to production** and wait for the run to finish. It builds the image, pushes it to GHCR and replaces the container on the server. The last line of the "Deploy on the server" step shows `Deployed ghcr.io/edwinb24/digital-solutions-website:<short_sha>`. The tag is the short SHA of the release's merge commit on `prod`.
 
-The workflow runs only when `.next/standalone/**`, `Dockerfile`, `.dockerignore` or `.github/workflows/deploy.yml` change, so a change to only `README.md` doesn't deploy. A release that changes the CMS plugin also starts **Deploy the CMS content model** (see [CMS content model](#cms-content-model)). To run it again without a new commit, use **Run workflow** on the same page and choose `prod`. A run started from any other branch skips the deploy job.
+The workflow runs only when `.next/standalone/**`, `Dockerfile`, `.dockerignore` or `.github/workflows/deploy.yml` change, so a change to only `README.md` doesn't deploy. A release that changes the CMS plugin code also starts **Deploy the CMS content model** (see [CMS content model](#cms-content-model)). To run it again without a new commit, use **Run workflow** on the same page and choose `prod`. A run started from any other branch skips the deploy job.
 
 > **NOTE:** The build runs on Windows, but the container runs Linux. Don't add packages with native binaries (such as `sharp`) to the runtime code: the Windows binary would be copied into the Linux image. This is why `next.config.ts` sets `images: {unoptimized: true}`.
 
@@ -253,11 +259,17 @@ On the server, as your own user:
 
 ## CMS content model
 
-The CMS's post types and ACF field groups are code: the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules for changing it are in [database-rules.md](.claude/rules/database/database-rules.md), section 6. An agent changes post types and field groups only in the plugin. A person may also create and change them in WordPress admin; section 1 of the same file says what to do after that.
+The CMS's post types and ACF field groups are ACF JSON files in `cms/acf-json/` (user decision, 2026-12-25). An agent writes them to the CMS through an admin-only REST route of the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The rules are in [database-rules.md](.claude/rules/database/database-rules.md), sections 1 and 6.
 
-### How a change reaches the CMS
+> **NOTE:** Until the move to ACF JSON is released (E4 Website Pages, tasks 2.2 to 2.4), the existing post types and field groups are still PHP in the plugin, and the route doesn't exist yet. The task that adds the route also adds its requests to this section.
 
-1. A task pull request changes the plugin and [`cms/check-content-model.graphql`](cms/check-content-model.graphql), and is merged into `main` like any other change.
+### How a model change reaches the CMS
+
+After the user approves a change, an agent writes the JSON in `cms/acf-json/` and sends it through the route. The change is live at once. The agent then runs the checks in [database-rules.md](.claude/rules/database/database-rules.md) section 6.2, including [`cms/check-content-model.graphql`](cms/check-content-model.graphql). A task pull request records the JSON, the check query and the front-end change in `main`.
+
+### How a plugin code change reaches the CMS
+
+1. A task pull request changes the plugin and is merged into `main` like any other change.
 2. A release (the release pull request into `prod`) carries it to `prod`.
 3. GitHub Actions runs **Deploy the CMS content model** (`.github/workflows/deploy-cms.yml`). It runs only when the plugin, the check query or the workflow changes, and separately from **Deploy to production**. It:
    - checks the plugin with `php -l` and stops if the plugin folder has a subfolder

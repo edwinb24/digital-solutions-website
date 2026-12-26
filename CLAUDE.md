@@ -31,7 +31,7 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
 | Subagent | Delegate when the task involves | Never for |
 |---|---|---|
 | `frontend-developer` | React components (`*Content`, `*Entry`, `Shared*`), client interactivity, forms UI, CSS Modules and global stylesheets, MUI icons or custom SVG icons, the JSX a page or layout renders | Queries, data loading, actions, route handlers, tests |
-| `backend-developer` | New or changed CMS data: the content-model plugin in `cms/e4-content-model/` (from a database-specialist spec), GraphQL documents, Codegen, Apollo setup, data loading in `page.tsx` and `layout.tsx`, the 60-second refresh, server actions, route handlers, environment variables, `next.config.ts` | Markup, CSS, tests |
+| `backend-developer` | New or changed CMS data: the ACF JSON content model in `cms/acf-json/` and the content-model plugin in `cms/e4-content-model/` (from a database-specialist spec), GraphQL documents, Codegen, Apollo setup, data loading in `page.tsx` and `layout.tsx`, the 60-second refresh, server actions, route handlers, environment variables, `next.config.ts` | Markup, CSS, tests |
 | `database-specialist` (read-only) | Designing or changing the CMS content model (post types, ACF fields, status values, taxonomies), WPGraphQL exposure, CMS-side performance and security, migration plans. Returns a spec and edits nothing | Writing code in this repo |
 | `qa-engineer` | Jest unit tests, Jest with React Testing Library component tests, Playwright end-to-end tests, test configs, regression tests, coverage checks | Changing application code to make tests pass |
 | `code-reviewer` (read-only) | Reviewing any change against `general-rules.md` plus the matching domain rules and agent boundaries. Returns findings and a verdict | Fixing code |
@@ -39,7 +39,7 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
 ### Delegation workflow
 
 1. **Classify the task** by the areas it touches, using the table above. A task that touches several areas goes to several agents, in this order:
-   1. `database-specialist`, when CMS content must change. Its spec goes to the backend, which codes the post types and field groups in the content-model plugin. The user approves the CMS change by merging the PR.
+   1. `database-specialist`, when CMS content must change. Its spec goes to the backend, which writes the post types and field groups as ACF JSON through the content-model plugin's route once the user approves the change.
    2. `backend-developer`, for queries, data loading and actions. Its data contract goes to the frontend.
    3. `frontend-developer`, for components and CSS.
    4. `qa-engineer`, for the tests the coverage rules require.
@@ -65,8 +65,8 @@ Every change goes through a pull request into `main`, whatever its size. The ste
 - **Formatting:** 4 spaces, no semicolons, single quotes (JSX attributes too), `{noBracketSpacing}`, trailing commas, `x => ...`, 80 columns.
 - **Names:** long, descriptive names, with no abbreviations and no word-plus-abbreviation mixes (`ctx` → `canvasDrawingContext`, `deltaMs` → `timeSincePreviousFrame`). Routes are kebab-case, component folders snake_case, components PascalCase, constants and enums UPPER_SNAKE_CASE.
 - **Comments:** a one-line purpose comment above every named function, and no other comments. Any other comment an agent thinks is truly necessary goes to the main agent for a decision. The main agent reports every such request (see `general-rules.md` section 9).
-- **Shared locations:** types in `app/SharedTypes.ts`, constants in `app/utils/constants.tsx`, helpers in `app/utils/<domain>Handler.ts`, icons in `app/utils/icons/`. Imports use the `@/app/...` alias.
-- **Styling:** plain CSS only. Custom icons are plain `<svg>` components, and MUI icons are used only inside client components. Fonts load only with `next/font` in `app/layout.tsx`. The only media query is `@media only screen and (max-width: 850px)`.
+- **Shared locations:** types in `src/app/SharedTypes.ts`, constants in `src/app/utils/constants.tsx`, helpers in `src/app/utils/<domain>Handler.ts`, icons in `src/app/utils/icons/`. Imports use the `@/...` alias.
+- **Styling:** plain CSS only. Custom icons are plain `<svg>` components, and MUI icons are used only inside client components. Fonts load only with `next/font` in `src/app/layout.tsx`. The only media query is `@media only screen and (max-width: 850px)`.
 - **Packages:**
   - Any direct install needs user approval first.
   - Before proposing a package, evaluate adoption, maintenance, reliability, security and compatibility.
@@ -112,4 +112,4 @@ Make sure to replace `<application_name>` with your application name.
 - Ask the user before any command that changes state: pulling or removing images, `docker rm`, `docker run`, restarts, editing files or installs. For these, give the user the command to run as their own account. Don't ask them to widen the read-only user's permissions.
 - For deploys and rollbacks, follow the "Deploying" section of `README.md`. Normal deploys run from `.github/workflows/deploy.yml` on a push to `prod` (a release pull request, merged with a merge commit) that changes `.next/standalone/**`, `Dockerfile`, `.dockerignore` or the workflow.
 - To find out which version is live, look at the image tag in `docker ps --format '{{.Image}}'`. The tag is the short SHA of the deployed commit.
-- **CMS content model:** post types and ACF field groups are the plugin in `cms/e4-content-model/`. `.github/workflows/deploy-cms.yml` copies it to the CMS on a push to `prod` that changes it, and restores the previous plugin when the check query fails. An agent changes post types and field groups only through the plugin; a person may also change them in WordPress admin. The rules for both are in `database-rules.md` sections 1 and 6, and the process and one-time setup are in the "CMS content model" section of `README.md`.
+- **CMS content model:** post types and ACF field groups are ACF JSON in `cms/acf-json/`. An agent writes them through the admin-only route of the plugin in `cms/e4-content-model/`, then checks that the CMS and git match. `.github/workflows/deploy-cms.yml` copies the plugin code to the CMS on a push to `prod` that changes it, and restores the previous plugin when the check query fails. The rules are in `database-rules.md` sections 1 and 6, and the process and one-time setup are in the "CMS content model" section of `README.md`.

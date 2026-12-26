@@ -25,6 +25,8 @@ const CLICK_AND_KEY_HANDLERS = [
     'onMouseUp',
 ]
 
+const FORM_FILES = ['**/ContactForm.tsx', '**/CodeReviewForm.tsx']
+
 const GLOBAL_ERROR_FILES = ['**/app/global-error.tsx']
 
 const HTML_PARSER_HANDLER_FILES = ['**/utils/htmlHandler.ts']
@@ -238,6 +240,12 @@ const eslintConfig = defineConfig([
                 'error',
                 {patterns: RESTRICTED_IMPORT_PATTERNS},
             ],
+        },
+    },
+    {
+        files: FORM_FILES,
+        rules: {
+            'no-console': ['error', {allow: ['log']}],
         },
     },
     {

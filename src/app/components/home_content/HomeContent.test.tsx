@@ -145,6 +145,9 @@ describe('HomeContent', () => {
             '2. Second step',
             '10. Last step',
         ])
+        expect(
+            screen.getByText('Description of First step'),
+        ).toBeInTheDocument()
     })
 
     it('shows the empty messages when no item is published', () => {

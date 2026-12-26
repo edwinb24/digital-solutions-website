@@ -57,6 +57,7 @@ export default function CodeReviewForm() {
                         Where is your code?
                         <input
                             aria-describedby='code-location-help'
+                            autoComplete='off'
                             className={formClasses.formFieldField}
                             name='codeLocation'
                             type='text'

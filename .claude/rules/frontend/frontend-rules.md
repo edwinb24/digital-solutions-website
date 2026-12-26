@@ -31,8 +31,8 @@ page.tsx (server)            → fetches with queryCms(...), guards missing data
 
 ## 3. Root layout and shared chrome
 
-- `src/app/layout.tsx` imports `globals.css` and `reset.css`, fetches shared data (menus, footer links) and renders `<html lang='en'><body>{header}{children}{footer}</body></html>`.
-- The header and footer are feature components in `src/app/components/header/` and `src/app/components/footer/`, typed with the generated query types of the layout's queries.
+- `src/app/layout.tsx` imports `reset.css` and `globals.css`, and renders `<html lang='en'><body>{header}{children}{footer}</body></html>`.
+- The header and footer are feature components in `src/app/components/header/` and `src/app/components/footer/`. They take no props: their links come from `src/app/utils/constants.tsx`.
 - The page grid (header, main, footer) is defined in `reset.css` through `grid-template-areas`. Feature components put their content in a `<main>` element.
 
 ## 4. Navigation and media

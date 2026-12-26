@@ -71,7 +71,6 @@ export default async function ServicesPage() {
 - **Flattening:**
   - When a page renders a single entity, flatten it in the page with a spread destructuring and `|| ''` / enum fallbacks.
   - When the page passes a list, pass the typed query result and let the Content component flatten each item.
-- **Shared data in the layout.** Menus, footer links and social links load in `src/app/layout.tsx` and go to the header and footer as props.
 
 ## 4. Prebuilt pages that refresh (ISR)
 

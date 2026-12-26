@@ -123,7 +123,6 @@ This is a generic illustration of the conventions, not existing code:
 
 ```tsx
 'use client'
-import sharedClasses from '@/sharedStyles.module.css'
 import type {TypeServiceEntry} from '@/SharedTypes'
 import {SERVICE_STATUS} from '@/utils/constants'
 import {parseCmsHtml} from '@/utils/htmlHandler'
@@ -162,7 +161,7 @@ export default function ServiceEntry({
 
     return (
         <li className={classes.serviceEntry}>
-            <h3 className={sharedClasses.mainTitle}>{title}</h3>
+            <h3 className={classes.serviceEntryTitle}>{title}</h3>
             <div className={classes.serviceDescription}>
                 {parseCmsHtml(descriptionContent)}
             </div>

@@ -47,7 +47,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 - `src/app/components/**/graphql/*Query.ts` and `*Mutation.ts`, `src/app/components/lib/**`, `src/app/components/**/actions/**`, `src/app/api/**`
 - `src/app/utils/privateConstants.ts`, `src/app/utils/constants.tsx` (data entries), `src/app/SharedTypes.ts` (data shapes)
 - `codegen.ts`, `next.config.ts` (changes to it or to the 60-second refresh need user approval)
-- `cms/e4-content-model/**` and `cms/check-content-model.graphql`, following `database-rules.md` section 6
+- `cms/acf-json/**`, `cms/e4-content-model/**` and `cms/check-content-model.graphql`, following `database-rules.md` section 6
 - `README.md`, only to document the names of required environment variables
 - Generated files, only by running `yarn codegen`, never by hand
 

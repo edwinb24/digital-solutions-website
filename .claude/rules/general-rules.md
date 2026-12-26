@@ -156,7 +156,7 @@ The aliases in `tsconfig.json` are `@/*` → `src/app/*` and `@/shared_component
 ```
 src/
 ├── app/
-│   ├── layout.tsx                      # Root layout: revalidate, browser tab title, shared data, header, footer
+│   ├── layout.tsx                      # Root layout: revalidate, browser tab title, font, header, footer
 │   ├── page.tsx                        # Home route
 │   ├── <route-name>/page.tsx           # One folder per route (kebab-case)
 │   ├── globals.css                     # :root CSS variables (colors, font variable), base element styles

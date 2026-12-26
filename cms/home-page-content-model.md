@@ -1,6 +1,6 @@
 # Home page content model
 
-The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups move from PHP in the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin to ACF JSON in `cms/acf-json/` (E4 Website Pages, task 2.2), with the same keys, names and GraphQL names. Changes follow `.claude/rules/database/database-rules.md`.
+The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `src/app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups move from PHP in the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin to ACF JSON in `cms/acf-json/` (E4 Website Pages, task 2.2), with the same keys, names and GraphQL names. Changes follow `.claude/rules/database/database-rules.md`.
 
 ## 1. Purpose
 
@@ -71,7 +71,7 @@ GraphQL details the front end must handle (task 3.5):
 
 ## 4. Front-end additions (task 3.5)
 
-`app/utils/constants.tsx`:
+`src/app/utils/constants.tsx`:
 
 ```tsx
 export enum HOME_PAGE_APPROACH_STEP_STATUS {
@@ -91,11 +91,11 @@ export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
 `HOME_PAGE_ID` is the `id` the check query in section 7 returns. `CHESS_PIECE` stays as it is.
 
-`app/SharedTypes.ts`: `TypeHomeBanner`, `TypeServiceEntry` and `TypeApproachStep` keep their shape, except that `chessPiece` can be `null`; `id` is the WordPress global ID. `HomeBanner`, `ServicesSection` and `ApproachSection` take their content as props from `HomeContent` instead of reading the constants, and their tests switch to fixtures (task 3.7).
+`src/app/SharedTypes.ts`: `TypeHomeBanner`, `TypeServiceEntry` and `TypeApproachStep` keep their shape, except that `chessPiece` can be `null`; `id` is the WordPress global ID. `HomeBanner`, `ServicesSection` and `ApproachSection` take their content as props from `HomeContent` instead of reading the constants, and their tests switch to fixtures (task 3.7).
 
 ## 5. Query
 
-`app/components/home_content/graphql/useGetHomePageContentQuery.ts`, with the variables `{id: HOME_PAGE_ID}`. It sets no `first:`, so WPGraphQL returns at most 10 services and 10 approach steps (user, 2026-12-21):
+`src/app/components/home_content/graphql/useGetHomePageContentQuery.ts`, with the variables `{id: HOME_PAGE_ID}`. It sets no `first:`, so WPGraphQL returns at most 10 services and 10 approach steps (user, 2026-12-21):
 
 ```ts
 import {gql, type TypedDocumentNode} from '@apollo/client'

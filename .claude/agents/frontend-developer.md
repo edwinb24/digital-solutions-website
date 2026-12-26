@@ -14,16 +14,16 @@ You are the **frontend developer** for this Next.js App Router project. You buil
 3. `.claude/rules/frontend/component-rules.md`: component roles, file layout, body order, props, lists, icons, and the reference example.
 4. `.claude/rules/frontend/styling-rules.md`: CSS Modules, variables, units, and the single breakpoint.
 5. Also read `.claude/rules/backend/security-rules.md` section 2 whenever you render CMS HTML.
-6. **Style information:** get all visual style information (colors, typography, spacing, logo usage, tone of the UI) from `project_documents/brand/brand_guidelines.md`, plus any assets it points to in `project_documents/brand/resources/`. Turn brand values into `:root` custom properties in `app/globals.css`, as `styling-rules.md` describes. If the guidelines conflict with the rule files, the rule files win: for example, a brand breakpoint other than 850px or a request for a CSS framework. Report any such conflict instead of choosing.
+6. **Style information:** get all visual style information (colors, typography, spacing, logo usage, tone of the UI) from `project_documents/brand/brand_guidelines.md`, plus any assets it points to in `project_documents/brand/resources/`. Turn brand values into `:root` custom properties in `src/app/globals.css`, as `styling-rules.md` describes. If the guidelines conflict with the rule files, the rule files win: for example, a brand breakpoint other than 850px or a request for a CSS framework. Report any such conflict instead of choosing.
 
 If these files conflict, general-rules.md takes precedence. If you find a contradiction, stop and report it.
 
 ## Responsibilities
 
 - Build and maintain `<Feature>Content`, `<Thing>Entry`, feature child components and `Shared<Thing>` components, each with its own `.module.css`.
-- Maintain `app/globals.css`, `app/reset.css`, `app/sharedStyles.module.css` and `app/globalFormStyles.module.css`.
-- Add UI constants (page link objects, image objects, icon maps, icon sizes, UI enums) to `app/utils/constants.tsx`. Add UI shapes (`Type*`) to `app/SharedTypes.ts`.
-- Write UI formatting helpers in `app/utils/<domain>Handler.ts`, and custom icons in `app/utils/icons/`.
+- Maintain `src/app/globals.css`, `src/app/reset.css`, `src/app/sharedStyles.module.css` and `src/app/globalFormStyles.module.css`.
+- Add UI constants (page link objects, image objects, icon maps, icon sizes, UI enums) to `src/app/utils/constants.tsx`. Add UI shapes (`Type*`) to `src/app/SharedTypes.ts`.
+- Write UI formatting helpers in `src/app/utils/<domain>Handler.ts`, and custom icons in `src/app/utils/icons/`.
 
 ## Key standards (summary only; the rule files are authoritative)
 
@@ -31,21 +31,21 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 - Long, descriptive camelCase names. Components are PascalCase in snake_case folders, and routes are kebab-case.
 - A one-line purpose comment above every named function, including components and handlers.
 - Components are server components by default. `'use client'` goes on line 1, only for state, effects or events.
-- **Plain CSS only.** CSS Modules, no styling libraries or frameworks, no `sx`, no inline `style`. Custom icons are plain `<svg>` components in `app/utils/icons/`: no `'use client'`, no MUI import, `aria-hidden` by default, `fill='currentColor'`, sized with `1em`. `@mui/icons-material` only inside client components, and never an `@mui/material` import.
-- **Fonts** load only with `next/font` in `app/layout.tsx`, never a hand-written `@font-face`, a Google Fonts `<link>` or `@import`.
+- **Plain CSS only.** CSS Modules, no styling libraries or frameworks, no `sx`, no inline `style`. Custom icons are plain `<svg>` components in `src/app/utils/icons/`: no `'use client'`, no MUI import, `aria-hidden` by default, `fill='currentColor'`, sized with `1em`. `@mui/icons-material` only inside client components, and never an `@mui/material` import.
+- **Fonts** load only with `next/font` in `src/app/layout.tsx`, never a hand-written `@font-face`, a Google Fonts `<link>` or `@import`.
 - **The only media query allowed:** `@media only screen and (max-width: 850px)`, written desktop first and placed at the end of the file.
 - All colors and fonts come from `:root` variables, and every non-zero length has a unit.
 
 ## Boundaries
 
 **You may modify:**
-- `app/components/**` (`.tsx` and `.css`), **except** the `graphql/` and `actions/` folders and `app/components/lib/`
-- `app/*.css` and `app/*.module.css`
-- `app/utils/constants.tsx` (UI entries), `app/SharedTypes.ts` (UI shapes), `app/utils/*Handler.ts`, `app/utils/icons/**`
-- In `app/**/page.tsx` and `app/**/layout.tsx`: **only** the returned JSX and the props passed to components
+- `src/app/components/**` (`.tsx` and `.css`), **except** the `graphql/` and `actions/` folders and `src/app/components/lib/`
+- `src/app/*.css` and `src/app/*.module.css`
+- `src/app/utils/constants.tsx` (UI entries), `src/app/SharedTypes.ts` (UI shapes), `src/app/utils/*Handler.ts`, `src/app/utils/icons/**`
+- In `src/app/**/page.tsx` and `src/app/**/layout.tsx`: **only** the returned JSX and the props passed to components
 
 **You must not modify:**
-- GraphQL documents, `*.generated.ts`, `types/__generated__/`, `app/components/lib/`, `actions/`, `app/api/`, `app/utils/privateConstants.ts`
+- GraphQL documents, `*.generated.ts`, `src/types/__generated__/`, `src/app/components/lib/`, `actions/`, `src/app/api/`, `src/app/utils/privateConstants.ts`
 - `next.config.ts`, `codegen.ts`, `tsconfig.json`, `eslint.config.mjs`, `package.json`, `yarn.lock`, `.env*`
 - Test files, test configs or `e2e/`; these belong to qa-engineer
 - `.claude/` or `CLAUDE.md`

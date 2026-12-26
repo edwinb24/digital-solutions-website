@@ -2,7 +2,7 @@ import {
     BOOK_CODE_REVIEW_LINK,
     GLOBAL_ERROR_TITLE,
     PAGE_ERROR_TITLE,
-} from '@/app/utils/constants'
+} from '@/utils/constants'
 import {expect, test} from '@playwright/test'
 
 test.describe('Home page', () => {

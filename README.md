@@ -28,11 +28,17 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Server-only secrets go in `.env.local` locally and in `/opt/digital-solutions-website/.env` on the server. Both are kept out of git and out of the Docker image. When a variable is added, list its name (never its value) here, and keep a backup of the values in a password manager: they exist only in those two files.
 
-No variable is needed yet, for the app or for `yarn codegen`. The WPGraphQL endpoint, `https://api.e4digitalsolutions.com/graphql`, is public and is the `SERVER_URL` constant in `app/utils/constants.tsx`.
+No variable is required, for the app or for `yarn codegen`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GRAPHQL_URL` | No | WPGraphQL endpoint of the CMS. The default is `https://api.e4digitalsolutions.com/graphql`, which is public. |
+
+The app reads it in the `SERVER_URL` constant in `src/app/utils/constants.tsx`, and `codegen.ts` reads it too.
 
 ## GraphQL types
 
-`yarn codegen` reads the CMS's GraphQL schema and generates TypeScript types: the schema types in `types/__generated__/graphql.ts`, and a `*.generated.ts` file next to each query file under `app/`. The generated files are committed. Never edit them by hand: change the query and run `yarn codegen` again, then `yarn tsc --noEmit`.
+`yarn codegen` reads the CMS's GraphQL schema and generates TypeScript types: the schema types in `src/types/__generated__/graphql.ts`, and a `*.generated.ts` file next to each query file under `src/app/`. The generated files are committed. Never edit them by hand: change the query and run `yarn codegen` again, then `yarn tsc --noEmit`.
 
 Public introspection is on in the CMS, so Codegen reads the schema without a login: it needs no WordPress account and no `.env.local`. The setting is **GraphQL → Settings → WPGraphQL General Settings → Let logged-out visitors read the schema (introspection)** in WordPress (`https://api.e4digitalsolutions.com/wp-admin`). If it is turned off, `yarn codegen` fails.
 
@@ -57,7 +63,7 @@ To check an edit, wait a minute, open the page, then reload it after a few secon
 - **WordPress is down:** visitors keep the last good page, and the server tries again on later visits.
 - **Right after a release:** the first visit can show the content from the time of the build. The refresh then works as above.
 
-The time is `revalidate` in `app/layout.tsx`. The rules for it are in [backend-rules.md](.claude/rules/backend/backend-rules.md), section 4.
+The time is `revalidate` in `src/app/layout.tsx`. The rules for it are in [backend-rules.md](.claude/rules/backend/backend-rules.md), section 4.
 
 ## Deploying
 

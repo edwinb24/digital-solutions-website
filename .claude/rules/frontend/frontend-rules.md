@@ -1,7 +1,7 @@
 ---
 paths:
-  - "app/**/*.tsx"
-  - "app/**/*.css"
+  - "src/app/**/*.tsx"
+  - "src/app/**/*.css"
 ---
 
 # Frontend Rules: Architecture
@@ -25,21 +25,21 @@ page.tsx (server)            → fetches with queryCms(...), guards missing data
 ```
 
 - **One body component per page.** Each page renders a single `<FeatureName>Content` component, which contains the page's `<main>`.
-- **Props types.** Content components are typed with the generated query type (for example `servicesPageData: GetServicesPageQuery`) when they receive the raw query result. When they receive flattened fields, they use a `Type*` shape from `app/SharedTypes.ts`.
-- **CMS HTML** (`content`, `description`) is rendered only with `parseCmsHtml(...)` from `@/app/utils/htmlHandler`. Never import `html-react-parser` in a component and never use `dangerouslySetInnerHTML`.
+- **Props types.** Content components are typed with the generated query type (for example `servicesPageData: GetServicesPageQuery`) when they receive the raw query result. When they receive flattened fields, they use a `Type*` shape from `src/app/SharedTypes.ts`.
+- **CMS HTML** (`content`, `description`) is rendered only with `parseCmsHtml(...)` from `@/utils/htmlHandler`. Never import `html-react-parser` in a component and never use `dangerouslySetInnerHTML`.
 - **No fetching in UI components.** They must not call `getClient()` or `queryCms()`, `fetch` the CMS or define GraphQL documents. They receive data as props. Ask the backend-developer for any data you are missing.
 
 ## 3. Root layout and shared chrome
 
-- `app/layout.tsx` imports `globals.css` and `reset.css`, fetches shared data (menus, footer links) and renders `<html lang='en'><body>{header}{children}{footer}</body></html>`.
-- The header and footer are feature components in `app/components/header/` and `app/components/footer/`, typed with the generated query types of the layout's queries.
+- `src/app/layout.tsx` imports `globals.css` and `reset.css`, fetches shared data (menus, footer links) and renders `<html lang='en'><body>{header}{children}{footer}</body></html>`.
+- The header and footer are feature components in `src/app/components/header/` and `src/app/components/footer/`, typed with the generated query types of the layout's queries.
 - The page grid (header, main, footer) is defined in `reset.css` through `grid-template-areas`. Feature components put their content in a `<main>` element.
 
 ## 4. Navigation and media
 
 - **Internal links** use `Link` from `next/link`.
 - **External links** use `target='_blank'` with `rel='noopener noreferrer'`.
-- **Route links** come from page link objects in `app/utils/constants.tsx` (`CONTACT_US_PAGE.link`, `CONTACT_US_PAGE.title`), never from hard-coded strings.
+- **Route links** come from page link objects in `src/app/utils/constants.tsx` (`CONTACT_US_PAGE.link`, `CONTACT_US_PAGE.title`), never from hard-coded strings.
 - **Images** use `Image` from `next/image`, always with `width`, `height` and a meaningful `alt`. Images above the fold get `preload` (or `loading='eager'`). Logos and fixed images come from image objects in `constants.tsx` (`LOGO_IMAGE.url`, `LOGO_IMAGE.alt`).
 - **Back links** on interior pages use the same pattern as the other pages: `<Link href='/'>{'Return to Home >'}</Link>`.
 
@@ -53,7 +53,7 @@ page.tsx (server)            → fetches with queryCms(...), guards missing data
 
 ## 6. Forms
 
-- **Shared styles:** build forms with the classes in `app/globalFormStyles.module.css` (`formClasses`).
+- **Shared styles:** build forms with the classes in `src/app/globalFormStyles.module.css` (`formClasses`).
 - **Field state** is a single `Record<string, {value: string, validationMessage: string, edited: boolean}>` held in one `useState`.
 - **Handlers:**
   - `handleFieldChange(field, value)` updates the value and clears its message.

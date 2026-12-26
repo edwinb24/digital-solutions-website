@@ -65,8 +65,8 @@ Every change goes through a pull request into `main`, whatever its size. The ste
 - **Formatting:** 4 spaces, no semicolons, single quotes (JSX attributes too), `{noBracketSpacing}`, trailing commas, `x => ...`, 80 columns.
 - **Names:** long, descriptive names, with no abbreviations and no word-plus-abbreviation mixes (`ctx` → `canvasDrawingContext`, `deltaMs` → `timeSincePreviousFrame`). Routes are kebab-case, component folders snake_case, components PascalCase, constants and enums UPPER_SNAKE_CASE.
 - **Comments:** a one-line purpose comment above every named function, and no other comments. Any other comment an agent thinks is truly necessary goes to the main agent for a decision. The main agent reports every such request (see `general-rules.md` section 9).
-- **Shared locations:** types in `app/SharedTypes.ts`, constants in `app/utils/constants.tsx`, helpers in `app/utils/<domain>Handler.ts`, icons in `app/utils/icons/`. Imports use the `@/app/...` alias.
-- **Styling:** plain CSS only. Custom icons are plain `<svg>` components, and MUI icons are used only inside client components. Fonts load only with `next/font` in `app/layout.tsx`. The only media query is `@media only screen and (max-width: 850px)`.
+- **Shared locations:** types in `src/app/SharedTypes.ts`, constants in `src/app/utils/constants.tsx`, helpers in `src/app/utils/<domain>Handler.ts`, icons in `src/app/utils/icons/`. Imports use the `@/...` alias.
+- **Styling:** plain CSS only. Custom icons are plain `<svg>` components, and MUI icons are used only inside client components. Fonts load only with `next/font` in `src/app/layout.tsx`. The only media query is `@media only screen and (max-width: 850px)`.
 - **Packages:**
   - Any direct install needs user approval first.
   - Before proposing a package, evaluate adoption, maintenance, reliability, security and compatibility.

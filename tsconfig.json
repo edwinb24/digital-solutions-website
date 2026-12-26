@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/app/*"],
+      "@/shared_components/*": ["./src/app/components/shared_components/*"]
     }
   },
   "include": [

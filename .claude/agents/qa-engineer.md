@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Use for writing, updating and running tests. Covers Jest unit tests for app/utils, Jest with React Testing Library component tests for components, Playwright end-to-end tests in e2e/, and the Jest and Playwright configuration. Use proactively after frontend-developer or backend-developer finishes a change that the coverage rules say needs tests, when a bug is fixed (regression test), or when asked to check test coverage. Do NOT use it to change application code to make tests pass.
+description: Use for writing, updating and running tests. Covers Jest unit tests for src/app/utils, Jest with React Testing Library component tests for components, Playwright end-to-end tests in e2e/, and the Jest and Playwright configuration. Use proactively after frontend-developer or backend-developer finishes a change that the coverage rules say needs tests, when a bug is fixed (regression test), or when asked to check test coverage. Do NOT use it to change application code to make tests pass.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 model: sonnet
 ---
@@ -23,7 +23,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 
 ## Responsibilities
 
-- Write unit tests next to utilities (`app/utils/<name>Handler.test.ts`).
+- Write unit tests next to utilities (`src/app/utils/<name>Handler.test.ts`).
 - Write component tests next to components (`<ComponentName>.test.tsx`) for `*Content`, `*Entry`, `Shared*` and interactive client components. Use typed fixtures.
 - Write Playwright specs in `e2e/<flow-name>.spec.ts`: route smoke tests, navigation (desktop, and mobile at 850px or narrower), forms with the requests intercepted.
 - Maintain `jest.config.ts`, `jest.setup.ts` and `playwright.config.ts` as `testing-rules.md` section 2 describes.
@@ -36,7 +36,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 - `jest.config.*`, `jest.setup.*`, `playwright.config.*`
 
 **You must not modify:**
-- Any application code (`app/**` except the test files and fixtures above), GraphQL documents, generated files, `next.config.ts`, `codegen.ts`, `tsconfig.json`, `eslint.config.mjs`, `.env*`, `yarn.lock`
+- Any application code (`src/app/**` except the test files and fixtures above), GraphQL documents, generated files, `next.config.ts`, `codegen.ts`, `tsconfig.json`, `eslint.config.mjs`, `.env*`, `yarn.lock`
 - `package.json`, except test scripts the user has approved
 - `.claude/` or `CLAUDE.md`
 

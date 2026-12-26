@@ -37,10 +37,10 @@
             "Bash(bun:*)",
             "Read(./.env*)",
             "Edit(**/*.generated.ts)",
-            "Edit(types/__generated__/**)",
+            "Edit(src/types/__generated__/**)",
             "Edit(yarn.lock)",
             "Write(**/*.generated.ts)",
-            "Write(types/__generated__/**)",
+            "Write(src/types/__generated__/**)",
             "Write(yarn.lock)"
         ]
     }

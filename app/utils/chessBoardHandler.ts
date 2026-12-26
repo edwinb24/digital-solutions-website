@@ -1,8 +1,8 @@
 import type {
     TypeChessBoardPiece,
     TypeChessBoardSquare,
-} from '@/app/SharedTypes'
-import {CHESS_BOARD_FILES, CHESS_BOARD_RANKS} from '@/app/utils/constants'
+} from '@/SharedTypes'
+import {CHESS_BOARD_FILES, CHESS_BOARD_RANKS} from '@/utils/constants'
 
 // Lists the 64 board squares from a8 to h1 with their color and piece
 export const buildChessBoardSquares = (

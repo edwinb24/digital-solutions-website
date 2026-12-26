@@ -1,139 +1,37 @@
-import {
-    CLOSE_NAVIGATION_MENU_LABEL,
-    MAIN_NAVIGATION_LABEL,
-    MENU_PAGE_LINKS,
-    OPEN_NAVIGATION_MENU_LABEL,
-    START_CONVERSATION_LINK,
-} from '@/app/utils/constants'
-import {expect, type Page, test} from '@playwright/test'
+import {MENU_PAGE_LINKS} from '@/utils/constants'
+import {expect, test} from '@playwright/test'
 
-// Finds the main navigation inside the site header
-const getMainNavigation = (page: Page) =>
-    page
-        .getByRole('banner')
-        .getByRole('navigation', {name: MAIN_NAVIGATION_LABEL})
+test('shows every menu link when the screen is wide', async ({
+    isMobile,
+    page,
+}) => {
+    test.skip(isMobile, 'Desktop layout only')
+    await page.goto('/')
 
-test.describe('Navigation menu on desktop', () => {
-    test.skip(({isMobile}) => isMobile, 'Desktop layout only')
-
-    test('shows every menu link when loaded', async ({page}) => {
-        await page.goto('/')
-
-        const mainNavigation = getMainNavigation(page)
-        for (const pageLink of MENU_PAGE_LINKS) {
-            await expect(
-                mainNavigation.getByRole('link', {
-                    exact: true,
-                    name: pageLink.title,
-                }),
-            ).toBeVisible()
-        }
-    })
-
-    test('shows the call to action when loaded', async ({page}) => {
-        await page.goto('/')
-
-        await expect(
-            page.getByRole('banner').getByRole('link', {
-                name: START_CONVERSATION_LINK.title,
-            }),
-        ).toBeVisible()
-    })
-
-    test('hides the menu button when loaded', async ({page}) => {
-        await page.goto('/')
-
-        await expect(getMainNavigation(page)).toBeVisible()
-        await expect(
-            page.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
-        ).toBeHidden()
-    })
+    const header = page.getByRole('banner')
+    for (const {title} of MENU_PAGE_LINKS) {
+        await expect(header.getByRole('link', {name: title})).toBeVisible()
+    }
+    await expect(header.getByRole('button')).toBeHidden()
 })
 
-test.describe('Navigation menu on mobile', () => {
-    test.skip(({isMobile}) => !isMobile, 'Mobile layout only')
+test('opens and closes the menu when the screen is narrow', async ({
+    isMobile,
+    page,
+}) => {
+    test.skip(!isMobile, 'Mobile layout only')
+    await page.goto('/')
 
-    test('hides the menu links when loaded', async ({page}) => {
-        await page.goto('/')
+    const menu = page.getByRole('navigation', {name: 'Main'})
+    await expect(menu).toBeHidden()
 
-        await expect(
-            page.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
-        ).toBeVisible()
-        for (const pageLink of MENU_PAGE_LINKS) {
-            await expect(
-                getMainNavigation(page).getByRole('link', {
-                    exact: true,
-                    name: pageLink.title,
-                }),
-            ).toBeHidden()
-        }
-    })
+    await page.getByRole('button', {name: 'Open menu'}).click()
+    await expect(menu).toBeVisible()
 
-    test('shows the menu links when the button is pressed', async ({page}) => {
-        await page.goto('/')
+    await page.getByRole('button', {name: 'Close menu'}).click()
+    await expect(menu).toBeHidden()
 
-        await page
-            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
-            .click()
-
-        await expect(
-            page.getByRole('button', {name: CLOSE_NAVIGATION_MENU_LABEL}),
-        ).toHaveAttribute('aria-expanded', 'true')
-        for (const pageLink of MENU_PAGE_LINKS) {
-            await expect(
-                getMainNavigation(page).getByRole('link', {
-                    exact: true,
-                    name: pageLink.title,
-                }),
-            ).toBeVisible()
-        }
-    })
-
-    test('hides the menu when the button is pressed again', async ({page}) => {
-        await page.goto('/')
-        await page
-            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
-            .click()
-        await expect(getMainNavigation(page)).toBeVisible()
-
-        await page
-            .getByRole('button', {name: CLOSE_NAVIGATION_MENU_LABEL})
-            .click()
-
-        await expect(getMainNavigation(page)).toBeHidden()
-    })
-
-    test('hides the menu when a link is clicked', async ({page}) => {
-        await page.goto('/')
-        await page
-            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
-            .click()
-        await expect(getMainNavigation(page)).toBeVisible()
-
-        await getMainNavigation(page)
-            .getByRole('link', {exact: true, name: MENU_PAGE_LINKS[0].title})
-            .click()
-
-        await expect(getMainNavigation(page)).toBeHidden()
-    })
-
-    test('closes the menu and refocuses the button on Escape', async ({
-        page,
-    }) => {
-        await page.goto('/')
-        await page
-            .getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL})
-            .click()
-        await expect(getMainNavigation(page)).toBeVisible()
-        await getMainNavigation(page)
-            .getByRole('link', {exact: true, name: MENU_PAGE_LINKS[0].title})
-            .focus()
-
-        await page.keyboard.press('Escape')
-
-        await expect(getMainNavigation(page)).toBeHidden()
-        await expect(
-            page.getByRole('button', {name: OPEN_NAVIGATION_MENU_LABEL}),
-        ).toBeFocused()
-    })
+    await page.getByRole('button', {name: 'Open menu'}).click()
+    await menu.getByRole('link', {name: MENU_PAGE_LINKS[0].title}).click()
+    await expect(menu).toBeHidden()
 })

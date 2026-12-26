@@ -1,10 +1,11 @@
-import {COMPANY_NAME, SITE_DESCRIPTION} from '@/app/utils/constants'
+import Footer from '@/components/footer/Footer'
+import Header from '@/components/header/Header'
+import {COMPANY_NAME} from '@/utils/constants'
 import type {Metadata} from 'next'
 import {Manrope} from 'next/font/google'
-import SiteFooter from './components/footer/SiteFooter'
-import SiteHeader from './components/header/SiteHeader'
-import './globals.css'
+import type {ReactNode} from 'react'
 import './reset.css'
+import './globals.css'
 
 const manropeFont = Manrope({
     display: 'swap',
@@ -14,26 +15,20 @@ const manropeFont = Manrope({
 
 export const revalidate = 60
 
-export const metadata: Metadata = {
-    title: {
-        default: COMPANY_NAME,
-        template: `%s | ${COMPANY_NAME}`,
-    },
-    description: SITE_DESCRIPTION,
-}
+export const metadata: Metadata = {title: COMPANY_NAME}
 
 // Wraps every page in the body grid with the header, footer and brand font
 export default function RootLayout({
     children,
 }: Readonly<{
-    children: React.ReactNode
+    children: ReactNode
 }>) {
     return (
         <html className={manropeFont.variable} lang='en'>
             <body>
-                <SiteHeader />
+                <Header />
                 {children}
-                <SiteFooter />
+                <Footer />
             </body>
         </html>
     )

@@ -13,11 +13,11 @@ These extend `.claude/rules/general-rules.md` (formatting, naming, comments) and
 |---|---|---|
 | Page body | `<FeatureName>Content` or `<FeatureName>PageContent` | `app/components/<feature_name>/` |
 | List item | `<Thing>Entry` | `app/components/<feature_name>/<thing>_entry/` |
-| Feature-specific child | Descriptive PascalCase (`NavigationMenu`, `HamburgerMenu`) | A snake_case subfolder of the feature |
+| Feature-specific child | Descriptive PascalCase (`HamburgerMenu`, `ContactForm`) | A snake_case subfolder of the feature |
 | Reusable building block | `Shared<Thing>` (`SharedModal`, `SharedCarouselSlider`) | `app/components/shared_components/<thing_name>/` |
 | Custom icon | `<Name>Icon` | `app/utils/icons/<name>Icon.tsx` |
 
-- A component used by two or more features moves to `shared_components/` and gets the `Shared` prefix.
+- A component used by two or more features moves to `shared_components/` and gets the `Shared` prefix. Forms are the exception: each form keeps its own file (`frontend-rules.md` section 6).
 - A component made of several parts keeps its parts together in one folder with a shared stylesheet (for example `SharedCarouselSlider`, `SharedCarouselControls` and `SharedCarouselDots` with `SharedCarousel.module.css`).
 
 ## 2. File layout
@@ -123,10 +123,9 @@ This is a generic illustration of the conventions, not existing code:
 
 ```tsx
 'use client'
-import sharedClasses from '@/app/sharedStyles.module.css'
-import type {TypeServiceEntry} from '@/app/SharedTypes'
-import {SERVICE_STATUS} from '@/app/utils/constants'
-import {parseCmsHtml} from '@/app/utils/htmlHandler'
+import type {TypeServiceEntry} from '@/SharedTypes'
+import {SERVICE_STATUS} from '@/utils/constants'
+import {parseCmsHtml} from '@/utils/htmlHandler'
 import {ExpandMore} from '@mui/icons-material'
 import Link from 'next/link'
 import {useState} from 'react'
@@ -162,7 +161,7 @@ export default function ServiceEntry({
 
     return (
         <li className={classes.serviceEntry}>
-            <h3 className={sharedClasses.mainTitle}>{title}</h3>
+            <h3 className={classes.serviceEntryTitle}>{title}</h3>
             <div className={classes.serviceDescription}>
                 {parseCmsHtml(descriptionContent)}
             </div>

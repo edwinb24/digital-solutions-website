@@ -1,7 +1,7 @@
-import {getHomePageContent} from '@/app/components/home_content/graphql/useGetHomePageContentQuery'
-import {queryCms} from '@/app/components/lib/ApolloClient'
-import {HOME_PAGE_ID} from '@/app/utils/constants'
-import HomeContent from './components/home_content/HomeContent'
+import {getHomePageContent} from '@/components/home_content/graphql/useGetHomePageContentQuery'
+import HomeContent from '@/components/home_content/HomeContent'
+import {queryCms} from '@/components/lib/ApolloClient'
+import {HOME_PAGE_ID} from '@/utils/constants'
 
 // Loads the home page content from the CMS and renders the page body
 export default async function HomePage() {

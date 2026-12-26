@@ -1,5 +1,5 @@
-import type {TypeHomeBanner} from '@/app/SharedTypes'
-import {BOOK_CODE_REVIEW_LINK} from '@/app/utils/constants'
+import type {TypeHomeBanner} from '@/SharedTypes'
+import {BOOK_CODE_REVIEW_LINK} from '@/utils/constants'
 import Link from 'next/link'
 import ChessBoard from './chess_board/ChessBoard'
 import classes from './HomeBanner.module.css'

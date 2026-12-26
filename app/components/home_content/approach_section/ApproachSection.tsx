@@ -1,6 +1,5 @@
-import sharedClasses from '@/app/sharedStyles.module.css'
-import type {TypeApproachStep} from '@/app/SharedTypes'
-import {EMPTY_APPROACH_STEPS_MESSAGE} from '@/app/utils/constants'
+import sharedClasses from '@/sharedStyles.module.css'
+import type {TypeApproachStep} from '@/SharedTypes'
 import ApproachStepEntry from './approach_step_entry/ApproachStepEntry'
 import classes from './ApproachSection.module.css'
 
@@ -19,7 +18,7 @@ export default function ApproachSection({
     const approachStepList = approachStepEntries.length ? (
         <ol className={classes.approachSectionSteps}>{approachStepEntries}</ol>
     ) : (
-        <p>{EMPTY_APPROACH_STEPS_MESSAGE}</p>
+        <p>Our approach is coming soon.</p>
     )
 
     return (

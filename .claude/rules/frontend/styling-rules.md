@@ -20,8 +20,8 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 |---|---|---|
 | `app/globals.css` | `:root` custom properties (colors, and `--style-font-family` mapped from the `next/font` variable), base element colors | `import './globals.css'` in `layout.tsx` |
 | `app/reset.css` | Reset rules and the body grid (`header` / `main` / `footer` areas) | `import './reset.css'` in `layout.tsx` |
-| `app/sharedStyles.module.css` | Layout classes shared across pages (`pageNarrowWrapper`, `pageWideWrapper`, `mainTitle`) | `sharedClasses` |
-| `app/globalFormStyles.module.css` | Form classes (`form`, `formField`, `formFieldErrorMessage`, `submitButton`) | `formClasses` |
+| `app/sharedStyles.module.css` | Layout classes shared across pages (`pageNarrowWrapper`, `pageWideWrapper`) | `sharedClasses` |
+| `app/globalFormStyles.module.css` | Form classes (`form`, `formField`, `formFieldField`, `submitButton`) | `formClasses` |
 | `<Component>.module.css` | Styles for one component (or one family of components), next to its `.tsx` | `classes` |
 
 - Before writing a new class, check whether `sharedStyles.module.css` or `globalFormStyles.module.css` already has it.
@@ -29,8 +29,8 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 
 ## 3. Naming
 
-- **Class names:** camelCase, starting with the component or feature context, and descriptive: `.serviceEntry`, `.serviceEntryTitle`, `.serviceExpandButton`. State modifiers describe the state: `.navigationMenuOpen`, `.serviceAvailable`.
-- **Custom properties:** kebab-case, defined only in `:root` in `globals.css`: `--main-color`, `--main-alternative-color`, `--secondary-color`, `--color-primary-lighter`, `--color-tertiary`, `--font-color`, `--style-font-family`.
+- **Class names:** camelCase, starting with the component or feature context, and descriptive: `.serviceEntry`, `.serviceEntryTitle`, `.serviceExpandButton`. State modifiers describe the state: `.headerNavigationOpen`, `.serviceAvailable`.
+- **Custom properties:** kebab-case, defined only in `:root` in `globals.css`: `--main-color`, `--main-alternative-color`, `--secondary-color`, `--muted-piece-color`, `--header-height`, `--font-color`, `--style-font-family`.
 
 ## 4. Values
 
@@ -106,17 +106,17 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 
 ### Selectors: one class per element, no combinators
 
-- **Strongly avoid the child (`>`) and adjacent-sibling (`+`) combinators.** Give each element you style its own class instead, with a compound name built from its parent's class: `.siteFooterLinks` → `.siteFooterLinksItem`. Each rule then reads on its own, survives markup changes, and keeps every selector at the same specificity.
+- **Strongly avoid the child (`>`) and adjacent-sibling (`+`) combinators.** Give each element you style its own class instead, with a compound name built from its parent's class: `.footerLinks` → `.footerLinksItem`. Each rule then reads on its own, survives markup changes, and keeps every selector at the same specificity.
 - **Items picked by their neighbour become a class the component sets.** Where a selector would need `+` (`li + li`), add a class in the JSX when rendering the list (for example from the `map` index) and style that class.
 - Before writing `>` or `+`, try a class. Use one only when no class can do the job, and say why in the reply.
-- **Exception: list items.** `>` may select the items of a list (`ul > li`, `ol > li`), with the class on the list: `.siteFooterLinks > li`. The `+` combinator has no exception.
+- **Exception: list items.** `>` may select the items of a list (`ul > li`, `ol > li`), with the class on the list: `.footerLinks > li`. The `+` combinator has no exception.
 - **Exception: the page grid.** In the global reset stylesheet (`app/reset.css`), `>` may select the `header`, `main` and `footer` elements directly under `body` to place them in the body grid: `body > main { grid-area: main; }`.
-- **Exception: a specific element.** Positional pseudo-classes (`:first-child`, `:last-child`, `:nth-child()`, `:nth-of-type()`) may pick one specific element, together with the `>` that reaches it: `.navigationMenu > li:first-child > .navigationMenuLink`.
+- **Exception: a specific element.** Positional pseudo-classes (`:first-child`, `:last-child`, `:nth-child()`, `:nth-of-type()`) may pick one specific element, together with the `>` that reaches it: `.headerMenu > li:first-child > .headerMenuLink`.
 
 Instead of:
 
 ```css
-.siteFooterLinks > li + li {
+.footerLinks > li + li {
     margin-left: 12px;
 }
 ```
@@ -124,7 +124,7 @@ Instead of:
 Write:
 
 ```css
-.siteFooterLinksItemSeparated {
+.footerLinksItemSeparated {
     margin-left: 12px;
 }
 ```

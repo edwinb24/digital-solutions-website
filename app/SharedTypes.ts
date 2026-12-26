@@ -1,11 +1,4 @@
-import type {CHESS_PIECE, PIECE_COLOR} from '@/app/utils/constants'
-
-export type TypePageLink = {
-    id: string
-    link: string
-    title: string
-    __typename: string
-}
+import type {CHESS_PIECE, PIECE_COLOR} from '@/utils/constants'
 
 export type TypeHomeBanner = {
     eyebrow: string

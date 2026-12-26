@@ -1,9 +1,9 @@
-import {buildChessBoardSquares} from '@/app/utils/chessBoardHandler'
+import {buildChessBoardSquares} from '@/utils/chessBoardHandler'
 import {
     CHESS_BOARD_PIECES,
     CHESS_PIECE_ICONS,
     PIECE_COLOR,
-} from '@/app/utils/constants'
+} from '@/utils/constants'
 import classes from './ChessBoard.module.css'
 
 // Draws the decorative top-down chessboard with the pieces from constants

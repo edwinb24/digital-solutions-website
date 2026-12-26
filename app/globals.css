@@ -10,6 +10,11 @@
     --muted-piece-color: #7d86b0;
     --style-font-family: var(--manrope-font), sans-serif;
     --site-header-height: 84px;
+    --form-input-background-color: #ffffff;
+    --form-input-border-color: #868a9e;
+    --form-muted-text-color: #3a3d4a;
+    --form-help-text-color: #4a4d5c;
+    --form-error-color: #9b2c2c;
 }
 
 /* Base Elements */

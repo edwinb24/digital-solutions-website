@@ -12,6 +12,7 @@ import classes from './SharedPageHero.module.css'
 export default function SharedPageHero({
     title,
     eyebrow,
+    meta,
     lead,
     chessPiece,
     backLink = RETURN_TO_HOME_LINK,
@@ -19,7 +20,8 @@ export default function SharedPageHero({
 }: {
     title: string
     eyebrow?: string
-    lead?: string
+    meta?: string
+    lead?: ReactNode
     chessPiece?: CHESS_PIECE
     backLink?: {link: string; title: string}
     children?: ReactNode
@@ -39,8 +41,9 @@ export default function SharedPageHero({
                     {eyebrow && (
                         <p className={classes.pageHeroEyebrow}>{eyebrow}</p>
                     )}
+                    {meta && <p className={classes.pageHeroMeta}>{meta}</p>}
                     <h1 className={classes.pageHeroTitle}>{title}</h1>
-                    {lead && <p className={classes.pageHeroLead}>{lead}</p>}
+                    {lead && <div className={classes.pageHeroLead}>{lead}</div>}
                     {children && (
                         <div className={classes.pageHeroActions}>
                             {children}

@@ -51,6 +51,30 @@
             "placeholder": ""
         },
         {
+            "key": "field_e4_service_details",
+            "label": "Details",
+            "name": "details",
+            "aria-label": "",
+            "type": "wysiwyg",
+            "instructions": "Text under the description on the services page.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "details",
+            "graphql_description": "Formatted text of the service on the services page",
+            "tabs": "all",
+            "toolbar": "full",
+            "media_upload": 0,
+            "delay": 0,
+            "default_value": ""
+        },
+        {
             "key": "field_e4_service_chess_piece",
             "label": "Chess Piece",
             "name": "chessPiece",

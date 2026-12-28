@@ -1,6 +1,6 @@
 # Home page content model
 
-The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups are ACF JSON in [`cms/acf-json/`](acf-json), which the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin gives to ACF. Changes follow `.claude/rules/database/database-rules.md`.
+The CMS content model for the home page (task 3.2 of E4 MVP V1), with the fields of the other pages (E4 Website Pages, task 2.5). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups are ACF JSON in [`cms/acf-json/`](acf-json), which the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin gives to ACF. Changes follow `.claude/rules/database/database-rules.md`.
 
 ## 1. Purpose
 
@@ -37,12 +37,23 @@ ACF field names (the meta keys) are the same as the GraphQL names. Each group se
 | Services Section Title | `servicesSectionTitle` | text | yes | plain text |
 | Approach Section Title | `approachSectionTitle` | text | yes | plain text |
 
+**Page Fields**: `pageFields`, location "Post Type is page" and "Page Type is not Front Page", GraphQL type `Page`. All fields are optional, because a page such as About shows only its title.
+
+| Label | GraphQL name | ACF type | Required | Format |
+|---|---|---|---|---|
+| Hero Eyebrow | `heroEyebrow` | text | no | plain text |
+| Hero Title | `heroTitle` | text | no | plain text, the page's h1 |
+| Hero Lead | `heroLead` | textarea | no | plain text, no new-line formatting |
+| Add to Main Menu | `addToMainMenu` | true/false | no | shows the page in the main menu |
+| Menu Order | `menuOrder` | number | no | whole number from 1; the editor shows it when Add to Main Menu is on |
+
 **Service Fields**: `serviceFields`, location "Post Type is service", GraphQL type `Service`.
 
 | Label | GraphQL name | ACF type | Required | Format |
 |---|---|---|---|---|
 | Number Label | `numberLabel` | text | yes | for example `01 — INTEGRATE` |
 | Description | `description` | textarea | yes | plain text |
+| Details | `details` | WYSIWYG | yes | HTML for the services page, shown with `parseCmsHtml` |
 | Chess Piece | `chessPiece` | select | yes | `bishop`, `king`, `knight`, `pawn`, `queen`, `rook` (the `CHESS_PIECE` enum) |
 | Service Order | `serviceOrder` | number | yes | whole number from 1; the site doesn't read it (user, 2026-12-21) |
 | Service Status | `serviceStatus` | radio | yes | `published`, `draft`, `hidden` (default `draft`) |
@@ -53,12 +64,15 @@ ACF field names (the meta keys) are the same as the GraphQL names. Each group se
 |---|---|---|---|---|
 | Step Number | `stepNumber` | number | yes | whole number from 1; the shown number and the sort order |
 | Description | `description` | textarea | yes | plain text |
+| Details | `details` | WYSIWYG | yes | HTML for the approach page, shown with `parseCmsHtml` |
+| Box Title | `boxTitle` | text | yes | plain text, for example `What you get` |
+| Box List | `boxList` | WYSIWYG | yes | HTML with a bulleted list (ACF free has no repeater), shown with `parseCmsHtml` |
 | Approach Step Status | `approachStepStatus` | radio | yes | `published`, `draft`, `hidden` (default `draft`) |
 
 Decisions:
 
 - **`stepNumber` is also the order.** The shown number is the step's position, so a second order field could drift from it. The services have no such number: they show in the order WordPress returns them, which the editor sets with the Post Types Order plugin (user, 2026-12-22).
-- **Textarea, not WYSIWYG.** The copy is plain text. A textarea returns the raw string, which React escapes, so no HTML goes through `parseCmsHtml`.
+- **Textarea, not WYSIWYG, for the descriptions.** The copy is plain text. A textarea returns the raw string, which React escapes, so no HTML goes through `parseCmsHtml`.
 - **Status as radio buttons** (user, 2026-12-01). The editor sees all three choices at once. The saved values didn't change, because a single select and a radio both store a plain string.
 - **Only the steps are sorted in code**, by `stepNumber`. WPGraphQL can't sort by an ACF field without custom code, and the rules avoid `meta_query`. The services keep the WordPress order (user, 2026-12-21).
 
@@ -86,6 +100,7 @@ GraphQL details the front end must handle (task 3.5):
 - **2026-12-01 to the move to ACF JSON:** the `e4-content-model` plugin registered the same keys and names in PHP, with explicit GraphQL types. The import files were removed. Moving from the imported items to the plugin was a one-time step in `README.md`, section "CMS content model".
 - **2026-12-25:** the user decided that the model is ACF JSON in `cms/acf-json/`, written through the plugin's route (`.claude/rules/database/database-rules.md` section 1).
 - **2026-12-28:** the two post types and three field groups moved from PHP to `cms/acf-json/`, with the same keys, names and GraphQL names (E4 Website Pages, task 2.2). A test WordPress gave the same GraphQL schema before and after.
+- **2026-12-28:** Page Fields, `details` on both post types, and `boxTitle` and `boxList` on the approach steps were added (E4 Website Pages, task 2.5). The change only adds fields. The saved services and steps have no value in the new required fields until task 2.7 fills them, and the home page doesn't read them.
 
 The check query is [`check-content-model.graphql`](check-content-model.graphql). The deploy workflow runs it after every CMS deploy. To run it by hand, in Git Bash in the project root:
 

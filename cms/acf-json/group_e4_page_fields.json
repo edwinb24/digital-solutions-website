@@ -1,0 +1,168 @@
+{
+    "key": "group_e4_page_fields",
+    "title": "Page Fields",
+    "fields": [
+        {
+            "key": "field_e4_page_hero_eyebrow",
+            "label": "Hero Eyebrow",
+            "name": "heroEyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Short line above the headline.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "heroEyebrow",
+            "graphql_description": "Short line above the page headline",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e4_page_hero_title",
+            "label": "Hero Title",
+            "name": "heroTitle",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Main heading of the page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "heroTitle",
+            "graphql_description": "Headline of the page",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e4_page_hero_lead",
+            "label": "Hero Lead",
+            "name": "heroLead",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Plain text under the headline. No HTML.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "heroLead",
+            "graphql_description": "Plain text paragraph under the page headline",
+            "rows": 4,
+            "new_lines": "",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_e4_page_add_to_main_menu",
+            "label": "Add to Main Menu",
+            "name": "addToMainMenu",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "addToMainMenu",
+            "graphql_description": "Shows the page in the main menu",
+            "default_value": 0,
+            "ui": 1,
+            "message": "",
+            "ui_on_text": "",
+            "ui_off_text": ""
+        },
+        {
+            "key": "field_e4_page_menu_order",
+            "label": "Menu Order",
+            "name": "menuOrder",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Position in the main menu, starting at 1.",
+            "required": 0,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_e4_page_add_to_main_menu",
+                        "operator": "==",
+                        "value": "1"
+                    }
+                ]
+            ],
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "menuOrder",
+            "graphql_description": "Ascending position of the page in the main menu, from 1",
+            "min": 1,
+            "step": 1,
+            "default_value": "",
+            "max": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_type",
+                "operator": "!=",
+                "value": "front_page"
+            },
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "page"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "acf_after_title",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Hero and main menu settings of a page.",
+    "show_in_rest": 1,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "show_in_graphql": 1,
+    "map_graphql_types_from_location_rules": 0,
+    "graphql_field_name": "pageFields",
+    "graphql_types": [
+        "Page"
+    ]
+}

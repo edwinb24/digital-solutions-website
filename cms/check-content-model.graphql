@@ -11,6 +11,13 @@ query CheckContentModel {
                 servicesSectionTitle
                 approachSectionTitle
             }
+            pageFields {
+                heroEyebrow
+                heroTitle
+                heroLead
+                addToMainMenu
+                menuOrder
+            }
         }
     }
     services(first: 1) {
@@ -20,6 +27,7 @@ query CheckContentModel {
             serviceFields {
                 numberLabel
                 description
+                details
                 chessPiece
                 serviceOrder
                 serviceStatus
@@ -33,6 +41,9 @@ query CheckContentModel {
             approachStepFields {
                 stepNumber
                 description
+                details
+                boxTitle
+                boxList
                 approachStepStatus
             }
         }

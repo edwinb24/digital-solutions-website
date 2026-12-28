@@ -53,6 +53,78 @@
             "placeholder": ""
         },
         {
+            "key": "field_e4_approach_step_details",
+            "label": "Details",
+            "name": "details",
+            "aria-label": "",
+            "type": "wysiwyg",
+            "instructions": "Text under the description on the approach page.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "details",
+            "graphql_description": "Formatted text of the step on the approach page",
+            "tabs": "all",
+            "toolbar": "full",
+            "media_upload": 0,
+            "delay": 0,
+            "default_value": ""
+        },
+        {
+            "key": "field_e4_approach_step_box_title",
+            "label": "Box Title",
+            "name": "boxTitle",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "For example: What you get",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "boxTitle",
+            "graphql_description": "Title of the box next to the step",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e4_approach_step_box_list",
+            "label": "Box List",
+            "name": "boxList",
+            "aria-label": "",
+            "type": "wysiwyg",
+            "instructions": "A bulleted list.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "boxList",
+            "graphql_description": "List in the box next to the step",
+            "tabs": "all",
+            "toolbar": "full",
+            "media_upload": 0,
+            "delay": 0,
+            "default_value": ""
+        },
+        {
             "key": "field_e4_approach_step_status",
             "label": "Approach Step Status",
             "name": "approachStepStatus",

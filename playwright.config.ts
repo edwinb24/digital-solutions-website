@@ -5,6 +5,7 @@ const BASE_URL = 'http://localhost:3000'
 const MOBILE_VIEWPORT = {width: 390, height: 844}
 
 export default defineConfig({
+    forbidOnly: !!process.env.CI,
     projects: [
         {
             name: 'desktop',

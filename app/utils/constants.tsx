@@ -40,6 +40,8 @@ export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
 export const ABOUT_PAGE_ID = 'cG9zdDo0MA=='
 
+export const CODE_REVIEW_PAGE_ID = 'cG9zdDo0OA=='
+
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
 export const MENU_PAGE_LINKS = [

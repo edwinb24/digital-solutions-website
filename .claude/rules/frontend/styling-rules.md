@@ -111,7 +111,7 @@ These extend `.claude/rules/general-rules.md`. The 4-space indentation and singl
 - Before writing `>` or `+`, try a class. Use one only when no class can do the job, and say why in the reply.
 - **Exception: list items.** `>` may select the items of a list (`ul > li`, `ol > li`), with the class on the list: `.footerLinks > li`. The `+` combinator has no exception.
 - **Exception: the page grid.** In the global reset stylesheet (`app/reset.css`), `>` may select the `header`, `main` and `footer` elements directly under `body` to place them in the body grid: `body > main { grid-area: main; }`.
-- **Exception: a specific element.** Positional pseudo-classes (`:first-child`, `:last-child`, `:nth-child()`, `:nth-of-type()`) may pick one specific element, together with the `>` that reaches it: `.headerMenu > li:first-child > .headerMenuLink`.
+- **Exception: a specific element.** Positional pseudo-classes (`:first-child`, `:last-child`, `:nth-child()`, `:nth-of-type()`) may pick one specific element, together with the `>` that reaches it: `.contactSteps > li:last-child`.
 
 Instead of:
 

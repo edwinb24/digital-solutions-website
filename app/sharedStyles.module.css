@@ -29,6 +29,12 @@
     width: min(800px, 100% - 64px);
 }
 
+.pageSection {
+    padding-top: 96px;
+    padding-bottom: 96px;
+    line-height: 1.5;
+}
+
 .primaryButton,
 .secondaryButton {
     display: inline-block;
@@ -53,7 +59,18 @@
     color: var(--font-color);
 }
 
+.textLink {
+    color: var(--font-color);
+    font-weight: 700;
+    text-underline-offset: 4px;
+}
+
 @media only screen and (max-width: 850px) {
+    .pageSection {
+        padding-top: 64px;
+        padding-bottom: 64px;
+    }
+
     .pageWideWrapper,
     .pageNarrowWrapper {
         width: calc(100% - 32px);

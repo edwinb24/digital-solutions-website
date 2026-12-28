@@ -1,6 +1,6 @@
 # Home page content model
 
-The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups move from PHP in the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin to ACF JSON in `cms/acf-json/` (E4 Website Pages, task 2.2), with the same keys, names and GraphQL names. Changes follow `.claude/rules/database/database-rules.md`.
+The CMS content model for the home page (task 3.2 of E4 MVP V1). It moves the home page text out of `app/utils/constants.tsx` into WordPress, so editors can change it without a release. The post types and field groups are ACF JSON in [`cms/acf-json/`](acf-json), which the [`e4-content-model`](e4-content-model/e4-content-model.php) plugin gives to ACF. Changes follow `.claude/rules/database/database-rules.md`.
 
 ## 1. Purpose
 
@@ -83,8 +83,9 @@ GraphQL details the front end must handle (task 3.5):
 ## 6. History and check
 
 - **2026-11-28 to 2026-12-01:** the user imported the first version as ACF JSON (ACF → Tools → Import), created the Home page (database ID 25) and set it as the static front page. The JSON set `graphql_types` to an empty list. WPGraphQL for ACF 3.3.0 reads location rules only for groups with no `graphql_types` key at all (`src/Registry.php`, `get_location_rules`), so the three groups were attached to no type until the user selected the types in each group's GraphQL settings.
-- **2026-12-01 to the move to ACF JSON:** the `e4-content-model` plugin registers the same keys and names in PHP, with explicit GraphQL types. The import files were removed. Moving from the imported items to the plugin was a one-time step in `README.md`, section "CMS content model".
+- **2026-12-01 to the move to ACF JSON:** the `e4-content-model` plugin registered the same keys and names in PHP, with explicit GraphQL types. The import files were removed. Moving from the imported items to the plugin was a one-time step in `README.md`, section "CMS content model".
 - **2026-12-25:** the user decided that the model is ACF JSON in `cms/acf-json/`, written through the plugin's route (`.claude/rules/database/database-rules.md` section 1).
+- **2026-12-28:** the two post types and three field groups moved from PHP to `cms/acf-json/`, with the same keys, names and GraphQL names (E4 Website Pages, task 2.2). A test WordPress gave the same GraphQL schema before and after.
 
 The check query is [`check-content-model.graphql`](check-content-model.graphql). The deploy workflow runs it after every CMS deploy. To run it by hand, in Git Bash in the project root:
 

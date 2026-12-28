@@ -22,6 +22,14 @@
     width: min(1240px, 100% - 64px);
 }
 
+.sectionTitle {
+    margin-bottom: 16px;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
 .pageNarrowWrapper {
     box-sizing: border-box;
     margin-left: auto;
@@ -74,5 +82,9 @@
     .pageWideWrapper,
     .pageNarrowWrapper {
         width: calc(100% - 32px);
+    }
+
+    .sectionTitle {
+        font-size: 30px;
     }
 }

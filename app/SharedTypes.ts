@@ -21,6 +21,13 @@ export type TypeApproachStep = {
     description: string
 }
 
+export type TypeInsightEntry = {
+    title: string
+    excerpt: string
+    date: string
+    link: string
+}
+
 export type TypeChessBoardPiece = {
     square: string
     chessPiece: CHESS_PIECE

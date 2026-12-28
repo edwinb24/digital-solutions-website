@@ -38,6 +38,8 @@ export const SERVER_URL =
 
 export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
+export const ABOUT_PAGE_ID = 'cG9zdDo0MA=='
+
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
 export const MENU_PAGE_LINKS = [
@@ -53,10 +55,24 @@ export const RETURN_TO_HOME_LINK = {
     title: 'Return to Home >',
 }
 
+export const BACK_TO_INSIGHT_LINK = {
+    id: 'back-to-insight-link',
+    link: '/insight',
+    title: '< Back to Insight',
+}
+
+export const MORE_ARTICLES_COUNT = 2
+
 export const START_CONVERSATION_LINK = {
     id: 'start-conversation-link',
     link: '/contact',
     title: 'Start a conversation',
+}
+
+export const SEE_SERVICES_LINK = {
+    id: 'see-services-link',
+    link: '/services',
+    title: 'See our services',
 }
 
 export const BOOK_CODE_REVIEW_LINK = {

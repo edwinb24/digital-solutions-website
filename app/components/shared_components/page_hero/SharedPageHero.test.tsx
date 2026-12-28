@@ -37,6 +37,19 @@ describe('SharedPageHero', () => {
         ).toBeInTheDocument()
     })
 
+    it('shows the line above the title when it gets one', () => {
+        render(
+            <SharedPageHero
+                meta='Insight · December 18, 2026 at 10:10 AM'
+                title='What makes a project vibe-coded'
+            />,
+        )
+
+        expect(
+            screen.getByText('Insight · December 18, 2026 at 10:10 AM'),
+        ).toBeInTheDocument()
+    })
+
     it('draws the chess piece when it gets one', () => {
         const {container: expectedPiece} = render(<QueenIcon />)
 

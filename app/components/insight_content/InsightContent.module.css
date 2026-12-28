@@ -1,0 +1,38 @@
+.insightList {
+    list-style: none;
+}
+
+.insightEmpty {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 48px;
+    border: 1px dashed color-mix(in srgb, var(--font-color) 25%, transparent);
+    border-radius: 16px;
+}
+
+.insightEmptyIcon {
+    flex: none;
+    color: var(--muted-piece-color);
+    font-size: 72px;
+}
+
+.insightEmptyTitle {
+    margin-bottom: 8px;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.insightEmptyText {
+    color: color-mix(in srgb, var(--font-color) 80%, transparent);
+    font-size: 17px;
+}
+
+@media only screen and (max-width: 850px) {
+    .insightEmpty {
+        flex-flow: column;
+        align-items: flex-start;
+        gap: 20px;
+        padding: 28px;
+    }
+}

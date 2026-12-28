@@ -1,0 +1,113 @@
+{
+    "key": "group_e4_approach_step_fields",
+    "title": "Approach Step Fields",
+    "fields": [
+        {
+            "key": "field_e4_approach_step_number",
+            "label": "Step Number",
+            "name": "stepNumber",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Shown number and sort position, starting at 1.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "stepNumber",
+            "min": 1,
+            "step": 1,
+            "graphql_description": "Shown number and ascending sort position of the step",
+            "default_value": "",
+            "max": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e4_approach_step_description",
+            "label": "Description",
+            "name": "description",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Plain text. No HTML.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "description",
+            "rows": 3,
+            "new_lines": "",
+            "graphql_description": "Plain text description of the step",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_e4_approach_step_status",
+            "label": "Approach Step Status",
+            "name": "approachStepStatus",
+            "aria-label": "",
+            "type": "radio",
+            "instructions": "Only published steps are shown on the site.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "approachStepStatus",
+            "choices": {
+                "published": "Published",
+                "draft": "Draft",
+                "hidden": "Hidden"
+            },
+            "default_value": "draft",
+            "return_format": "value",
+            "allow_null": 0,
+            "other_choice": 0,
+            "save_other_choice": 0,
+            "layout": "horizontal",
+            "graphql_description": "Display status of the step"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "approach_step"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "acf_after_title",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Fields of an approach step on the home page.",
+    "show_in_rest": 1,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "show_in_graphql": 1,
+    "map_graphql_types_from_location_rules": 0,
+    "graphql_field_name": "approachStepFields",
+    "graphql_types": [
+        "ApproachStep"
+    ]
+}

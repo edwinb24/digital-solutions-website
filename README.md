@@ -261,13 +261,14 @@ On the server, as your own user:
 
 The CMS's post types and ACF field groups are ACF JSON files in `cms/acf-json/` (user decision, 2026-12-25). An agent writes them to the CMS through an admin-only REST route of the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The approval, the route and the checks after every write are in [database-rules.md](.claude/rules/database/database-rules.md), sections 1 and 6.
 
-> **NOTE:** Until the move to ACF JSON is released (E4 Website Pages, tasks 2.2 to 2.4), the existing post types and field groups are still PHP in the plugin, and the route doesn't exist yet. The task that adds the route also adds its requests to this section.
+> **NOTE:** The route doesn't exist yet (E4 Website Pages, task 2.3), so a change to `cms/acf-json/` reaches the CMS only with a release. The task that adds the route also adds its requests to this section.
 
-### How a plugin code change reaches the CMS
+### How a plugin or ACF JSON change reaches the CMS
 
-1. A task pull request changes the plugin and is merged into `main` like any other change.
+1. A task pull request changes the plugin or `cms/acf-json/` and is merged into `main` like any other change.
 2. A release (the release pull request into `prod`) carries it to `prod`.
-3. GitHub Actions runs **Deploy the CMS content model** (`.github/workflows/deploy-cms.yml`). It runs only when the plugin, the check query or the workflow changes, and separately from **Deploy to production**. It:
+3. GitHub Actions runs **Deploy the CMS content model** (`.github/workflows/deploy-cms.yml`). It runs only when the plugin, the ACF JSON, the check query or the workflow changes, and separately from **Deploy to production**. It:
+   - puts the ACF JSON files next to the plugin and stops if one is not valid JSON
    - checks the plugin with `php -l` and stops if the plugin folder has a subfolder
    - checks with [`cms/check-plugin-hooks.php`](cms/check-plugin-hooks.php) that every hook calls a function that exists
    - checks that the server folder belongs to the deploy user, with the group `www-data` and mode `2750`

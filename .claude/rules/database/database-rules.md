@@ -19,7 +19,7 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 - **An agent changes the model through the route.** The database-specialist writes a content-model specification. The backend-developer writes the JSON in `cms/acf-json/` and sends it to the CMS through the admin-only REST route of the content-model plugin (section 6). The backend-developer then runs the checks in section 6.2, updates the queries, and opens a PR with the JSON and the front-end change.
 - **Approval comes before the write.** A write through the route is live at once, so the user approves each change before it is sent. A planned task that names the change counts as that approval.
 - **Git equals the CMS.** After every write, the route's export and `cms/acf-json/` are identical. When they differ, for example after an edit in WordPress admin, the backend-developer exports the item through the route into `cms/acf-json/` in a PR.
-- **Until the move is live.** The two post types (`service`, `approach_step`) and three field groups (Home Page, Service and Approach Step Fields) are still PHP in the plugin, and the route doesn't exist yet. Leave them as they are: the move to ACF JSON (E4 Website Pages, tasks 2.2 to 2.4) converts them, adds the route, and deletes this paragraph. A new post type or field waits for the route.
+- **Until the route exists** (E4 Website Pages, task 2.3), a change to `cms/acf-json/` reaches the CMS only with a release.
 
 ## 2. Content modeling
 
@@ -80,7 +80,7 @@ Every content-model proposal includes:
 
 ### 6.3 The plugin code
 
-The plugin `cms/e4-content-model/e4-content-model.php` holds the route. How the CMS loads the ACF JSON in `cms/acf-json/` is decided in E4 Website Pages task 2.2. `.github/workflows/deploy-cms.yml` copies the plugin to the CMS on a push to `prod` that changes the plugin (`README.md`, section "CMS content model").
+The plugin `cms/e4-content-model/e4-content-model.php` holds the route. ACF loads the ACF JSON from the plugin folder on the CMS (`acf/settings/load_json`). `.github/workflows/deploy-cms.yml` copies the files of `cms/acf-json/` into that folder, next to the plugin, on a push to `prod` that changes either of them (`README.md`, section "CMS content model"). When an item with the same key is also in the WordPress database, the JSON wins.
 
 - **One folder of plain files.** The plugin folder holds files only, no subfolders or links. The server folder's setgid bit gives new files the group `www-data`, and rsync would drop that bit on new subfolders. The workflow stops when the folder has a subfolder. Keep the plugin in one file while it stays readable.
 - **PHP style.** The general rules apply where they fit PHP: 4 spaces, single quotes, short array syntax with trailing commas, 80 columns, long descriptive names, and a one-line purpose comment above every named function. Functions are camelCase in the `E4ContentModel` namespace and are hooked as `__NAMESPACE__ . '\<functionName>'`. The plugin header block at the top of the file is the only other comment.

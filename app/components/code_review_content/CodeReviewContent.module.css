@@ -29,7 +29,7 @@
 .reviewIntroduction {
     max-width: 640px;
     margin-bottom: 48px;
-    color: color-mix(in srgb, var(--font-color) 80%, transparent);
+    color: color-mix(in srgb, currentColor 80%, transparent);
     font-size: 18px;
 }
 
@@ -99,13 +99,13 @@
     left: 0;
     color: var(--secondary-color);
     font-size: 22px;
-    font-weight: 800;
     line-height: 26px;
 }
 
 .reviewContent ol li::before {
     content: counter(list-item) / '';
     font-size: 28px;
+    font-weight: 800;
 }
 
 @media only screen and (max-width: 850px) {

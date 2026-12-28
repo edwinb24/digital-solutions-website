@@ -19,6 +19,7 @@ test('shows an article when its link on the insight page is clicked', async ({
     await page.goto('/insight')
 
     const main = page.getByRole('main')
+
     await main.getByRole('listitem').first().getByRole('link').first().click()
 
     await expect(page).toHaveURL(/\/insight\/[^/]+$/)
@@ -26,6 +27,7 @@ test('shows an article when its link on the insight page is clicked', async ({
     await expect(main.getByRole('heading', {level: 1})).toBeVisible()
 
     const response = await page.reload()
+
     expect(response?.status()).toBe(200)
     await expect(main.getByRole('article')).toBeVisible()
     await expect(page.getByText('could not load.')).toHaveCount(0)

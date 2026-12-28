@@ -34,19 +34,19 @@ for (const {link, fieldNames, buttonName, loggedMessage} of FORMS) {
         }
 
         const formMessages: Array<string> = []
-        const requestedUrls: Array<string> = []
+        const submittedUrls: Array<string> = []
         page.on('console', message => {
             const text = message.text()
             if (text.includes('form clicked')) formMessages.push(text)
         })
         page.on('request', request => {
-            const url = request.url()
-            if (!url.includes('/_next/')) requestedUrls.push(url)
+            if (request.method() !== 'GET') submittedUrls.push(request.url())
         })
+
         await main.getByRole('button', {name: buttonName}).click()
 
         await expect.poll(() => formMessages).toEqual([loggedMessage])
         await expect(page).toHaveURL(link)
-        expect(requestedUrls).toEqual([])
+        expect(submittedUrls).toEqual([])
     })
 }

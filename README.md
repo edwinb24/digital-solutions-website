@@ -335,5 +335,6 @@ The post types and field groups that were imported in WordPress have the same na
 | `... may hold only files, no subfolders or links` | Move the code from the subfolder into `e4-content-model.php` |
 | `These plugin files aren't plain files with the group www-data and mode 640: ...` | `rsync` keeps the mode of a file that already exists, so a wrong mode stays until someone fixes it. On the server, as your own user: `sudo chgrp www-data <plugin_file> && sudo chmod 640 <plugin_file>`. Replace `<plugin_file>` with each path from the error. Then use **Re-run all jobs** |
 | `The hook '...' calls ..., which does not exist` | The run stopped before it copied anything. Correct the callback name in `e4-content-model.php` |
-| `The check query failed: ...` | The new plugin broke a field group or a post type. The run restored the previous plugin. Fix the plugin, or the check query if the change was intended |
+| `jq: parse error: ...` | A file in `cms/acf-json/` is not valid JSON. The run stopped before it copied anything. Correct the file |
+| `The check query failed: ...` | The new plugin or a file in `cms/acf-json/` broke a field group or a post type. The run restored the previous plugin. Fix that file, or the check query if the change was intended |
 | `Permission denied (publickey)` or `Host key verification failed` | A repository secret is wrong. See [Common errors](#common-errors) of the site deploy |

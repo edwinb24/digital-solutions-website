@@ -10,7 +10,8 @@ export type PageContent = {
     heroLead: string
 }
 
-// Loads the title, content and image of a CMS page, or null without content
+// Loads the title, content, image and hero text of a CMS page, or null without
+// content
 export const fetchPageContent = async (
     id: string,
 ): Promise<PageContent | null> => {

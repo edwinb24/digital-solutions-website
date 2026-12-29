@@ -60,10 +60,10 @@ test('shows the numbered steps when the approach page loads', async ({
     const stepTitles = page.getByRole('main').getByRole('heading', {level: 3})
 
     await expect(stepTitles).toHaveText([
-        'Assess',
-        'Plan',
-        'Build',
-        'Hand over',
+        'Step 1: Assess',
+        'Step 2: Plan',
+        'Step 3: Build',
+        'Step 4: Hand over',
     ])
 })
 

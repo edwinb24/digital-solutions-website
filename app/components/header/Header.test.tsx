@@ -1,4 +1,4 @@
-import {MENU_PAGE_LINKS, START_CONVERSATION_LINK} from '@/utils/constants'
+import type {TypeMenuLink} from '@/SharedTypes'
 import {render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {usePathname} from 'next/navigation'
@@ -8,20 +8,30 @@ jest.mock('next/navigation', () => ({usePathname: jest.fn()}))
 
 const usePathnameMock = jest.mocked(usePathname)
 
+const menuLinksFixture: Array<TypeMenuLink> = [
+    {id: 'services', link: '/services', title: 'Services'},
+    {id: 'approach', link: '/approach', title: 'Approach'},
+    {id: 'insight', link: '/insight', title: 'Insight'},
+    {id: 'about', link: '/about', title: 'About'},
+]
+
 describe('Header', () => {
     beforeEach(() => {
         usePathnameMock.mockReturnValue('/')
     })
 
     it('links to the home page, the menu pages and the contact page', () => {
-        render(<Header />)
+        render(<Header menuLinks={menuLinksFixture} />)
 
         const headerLinks = screen.getAllByRole('link')
 
         expect(headerLinks.map(link => link.getAttribute('href'))).toEqual([
             '/',
-            ...MENU_PAGE_LINKS.map(pageLink => pageLink.link),
-            START_CONVERSATION_LINK.link,
+            '/services',
+            '/approach',
+            '/insight',
+            '/about',
+            '/contact',
         ])
     })
 
@@ -34,7 +44,7 @@ describe('Header', () => {
     ])('marks only the link of the current page on %s', (path, title) => {
         usePathnameMock.mockReturnValue(path)
 
-        render(<Header />)
+        render(<Header menuLinks={menuLinksFixture} />)
 
         const currentLinks = screen.getAllByRole('link', {current: 'page'})
         expect(currentLinks.map(link => link.textContent)).toEqual([title])
@@ -45,7 +55,7 @@ describe('Header', () => {
         path => {
             usePathnameMock.mockReturnValue(path)
 
-            render(<Header />)
+            render(<Header menuLinks={menuLinksFixture} />)
 
             expect(
                 screen.queryByRole('link', {current: 'page'}),
@@ -54,7 +64,7 @@ describe('Header', () => {
     )
 
     it('opens and closes the menu when its button is clicked', async () => {
-        render(<Header />)
+        render(<Header menuLinks={menuLinksFixture} />)
 
         await userEvent.click(screen.getByRole('button', {name: 'Open menu'}))
         const openMenuButton = screen.getByRole('button', {name: 'Close menu'})
@@ -67,7 +77,7 @@ describe('Header', () => {
     })
 
     it('closes the menu when one of its links is clicked', async () => {
-        render(<Header />)
+        render(<Header menuLinks={menuLinksFixture} />)
         await userEvent.click(screen.getByRole('button'))
 
         await userEvent.click(screen.getByRole('link', {name: 'Services'}))

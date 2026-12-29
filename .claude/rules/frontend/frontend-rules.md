@@ -32,7 +32,7 @@ page.tsx (server)            → fetches with queryCms(...), guards missing data
 ## 3. Root layout and shared chrome
 
 - `app/layout.tsx` imports `reset.css` and `globals.css`, and renders `<html lang='en'><body>{header}{children}{footer}</body></html>`.
-- The header and footer are feature components in `app/components/header/` and `app/components/footer/`. They take no props: their links come from `app/utils/constants.tsx`.
+- The header and footer are feature components in `app/components/header/` and `app/components/footer/`. `layout.tsx` loads the menu with `fetchMenuLinks` and passes it to both as `menuLinks`: the WordPress pages with "Add to Main Menu" on, in Menu Order. The label is the page's Hero Eyebrow, or its title when that is empty. The other header links come from `app/utils/constants.tsx`.
 - The page grid (header, main, footer) is defined in `reset.css` through `grid-template-areas`. Feature components put their content in a `<main>` element.
 
 ## 4. Navigation and media

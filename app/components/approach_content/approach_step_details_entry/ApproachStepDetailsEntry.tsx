@@ -21,6 +21,15 @@ export default function ApproachStepDetailsEntry({
             </div>
             <div>
                 <h3 className={classes.approachStepDetailsEntryTitle}>
+                    {!!stepNumber && (
+                        <span
+                            className={
+                                classes.approachStepDetailsEntryTitleStep
+                            }
+                        >
+                            {`Step ${stepNumber}: `}
+                        </span>
+                    )}
                     {title}
                 </h3>
                 <p className={classes.approachStepDetailsEntryDescription}>

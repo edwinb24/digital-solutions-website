@@ -44,6 +44,8 @@ export const CODE_REVIEW_PAGE_ID = 'cG9zdDo0OA=='
 
 export const SERVICES_PAGE_ID = 'cG9zdDo0OQ=='
 
+export const APPROACH_PAGE_ID = 'cG9zdDo1MA=='
+
 export const CODE_DOCTORS_SLUG = 'code-doctors'
 
 export const COMPANY_NAME = 'E4 Digital Solutions'

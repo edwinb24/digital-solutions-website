@@ -26,6 +26,12 @@ export type TypeApproachStep = {
     description: string
 }
 
+export type TypeApproachStepDetailsEntry = Omit<TypeApproachStep, 'id'> & {
+    details: string
+    boxTitle: string
+    boxList: string
+}
+
 export type TypeInsightEntry = {
     title: string
     excerpt: string

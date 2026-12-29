@@ -57,6 +57,12 @@
       "namedRegex": "^/about(?:/)?$"
     },
     {
+      "page": "/approach",
+      "regex": "^/approach(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/approach(?:/)?$"
+    },
+    {
       "page": "/code-review",
       "regex": "^/code\\-review(?:/)?$",
       "routeKeys": {},
@@ -79,6 +85,12 @@
       "regex": "^/insight(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/insight(?:/)?$"
+    },
+    {
+      "page": "/services",
+      "regex": "^/services(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/services(?:/)?$"
     }
   ],
   "dataRoutes": [],

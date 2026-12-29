@@ -18,7 +18,7 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 - **The model is ACF JSON.** Every post type and ACF field group is one ACF JSON file in `cms/acf-json/` (section 6). This is the only form of the model (user decision, 2026-12-25). It replaces the PHP registration in the content-model plugin (task D30, 2026-12-01) and the model made in WordPress admin (task D59, 2026-12-24).
 - **The model changes only with a release.** The database-specialist writes a content-model specification. The backend-developer writes the JSON in `cms/acf-json/` in a PR into `main`, and the next release copies it to the CMS (section 6.2).
 - **The front end follows the model.** The types and the tests read the live CMS. So the queries that need a new field go in a second PR, after the release that adds the field.
-- **Approval comes before the PR merges.** The user approves each change to the model. A planned task that names the change counts as that approval.
+- **Approval comes first.** The user approves each change to the model before the backend-developer writes the JSON. A planned task that names the change counts as that approval.
 - **Never edit the model in WordPress admin.** The JSON wins over an item with the same key in the WordPress database (section 6.3), so git and the CMS stay the same.
 
 ## 2. Content modeling
@@ -72,7 +72,7 @@ Every content-model proposal includes:
 - **After the release**, in this order:
   1. Run `cms/check-content-model.graphql`. It answers with `data` and no `errors`.
   2. Run `yarn codegen`, and commit the new types with the front-end change.
-- **A delete or a rename** follows `migration-rules.md`. After the user approves a delete and the database backup is taken, the backend-developer removes the JSON file from `cms/acf-json/` in a PR. The next release removes the item from the CMS.
+- **A delete or a rename** follows `migration-rules.md`. After the user approves a delete and the database backup is taken, the backend-developer removes the JSON file from `cms/acf-json/` and the item from `cms/check-content-model.graphql` in one PR. The next release removes the item from the CMS.
 
 ### 6.3 The plugin code
 

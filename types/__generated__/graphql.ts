@@ -179,8 +179,14 @@ export type ApproachStepFields = AcfFieldGroup & AcfFieldGroupFields & ApproachS
   __typename?: 'ApproachStepFields';
   /** Display status of the step */
   approachStepStatus?: Maybe<Scalars['String']['output']>;
+  /** List in the box next to the step */
+  boxList?: Maybe<Scalars['String']['output']>;
+  /** Title of the box next to the step */
+  boxTitle?: Maybe<Scalars['String']['output']>;
   /** Plain text description of the step */
   description?: Maybe<Scalars['String']['output']>;
+  /** Formatted text of the step on the approach page */
+  details?: Maybe<Scalars['String']['output']>;
   /** The name of the GraphQL Type that represents this field group */
   fieldGroupName?: Maybe<Scalars['String']['output']>;
   /** Shown number and ascending sort position of the step */
@@ -191,8 +197,14 @@ export type ApproachStepFields = AcfFieldGroup & AcfFieldGroupFields & ApproachS
 export type ApproachStepFields_Fields = {
   /** Display status of the step */
   approachStepStatus?: Maybe<Scalars['String']['output']>;
+  /** List in the box next to the step */
+  boxList?: Maybe<Scalars['String']['output']>;
+  /** Title of the box next to the step */
+  boxTitle?: Maybe<Scalars['String']['output']>;
   /** Plain text description of the step */
   description?: Maybe<Scalars['String']['output']>;
+  /** Formatted text of the step on the approach page */
+  details?: Maybe<Scalars['String']['output']>;
   /** The name of the GraphQL Type that represents this field group */
   fieldGroupName?: Maybe<Scalars['String']['output']>;
   /** Shown number and ascending sort position of the step */
@@ -4099,7 +4111,7 @@ export enum OrderEnum {
 }
 
 /** A standalone content entry generally used for static, non-chronological content such as &quot;About Us&quot; or &quot;Contact&quot; pages. */
-export type Page = ContentNode & DatabaseIdentifier & HierarchicalContentNode & HierarchicalNode & MenuItemLinkable & Node & NodeWithAuthor & NodeWithComments & NodeWithContentEditor & NodeWithFeaturedImage & NodeWithPageAttributes & NodeWithRevisions & NodeWithTemplate & NodeWithTitle & Previewable & UniformResourceIdentifiable & WithAcfHomePageFields & {
+export type Page = ContentNode & DatabaseIdentifier & HierarchicalContentNode & HierarchicalNode & MenuItemLinkable & Node & NodeWithAuthor & NodeWithComments & NodeWithContentEditor & NodeWithFeaturedImage & NodeWithPageAttributes & NodeWithRevisions & NodeWithTemplate & NodeWithTitle & Previewable & UniformResourceIdentifiable & WithAcfHomePageFields & WithAcfPageFields & {
   __typename?: 'Page';
   /** Returns ancestors of the node. Default ordered as lowest (closest to the child) to highest (closest to the root). */
   ancestors?: Maybe<HierarchicalContentNodeToContentNodeAncestorsConnection>;
@@ -4181,6 +4193,8 @@ export type Page = ContentNode & DatabaseIdentifier & HierarchicalContentNode & 
   modified?: Maybe<Scalars['String']['output']>;
   /** The GMT modified time for a post. If a post was recently updated the modified field will change to match the corresponding time in GMT. */
   modifiedGmt?: Maybe<Scalars['String']['output']>;
+  /** Fields of the PageFields ACF Field Group */
+  pageFields?: Maybe<PageFields>;
   /**
    * The unique numeric identifier for the content node.
    * @deprecated Deprecated in favor of the databaseId field
@@ -4316,6 +4330,39 @@ export type PageConnectionPageInfo = {
   hasPreviousPage: Scalars['Boolean']['output'];
   /** When paginating backwards, the cursor to continue. */
   startCursor?: Maybe<Scalars['String']['output']>;
+};
+
+/** The &quot;PageFields&quot; Field Group. Added to the Schema by &quot;WPGraphQL for ACF&quot;. */
+export type PageFields = AcfFieldGroup & AcfFieldGroupFields & PageFields_Fields & {
+  __typename?: 'PageFields';
+  /** Shows the page in the main menu */
+  addToMainMenu?: Maybe<Scalars['Boolean']['output']>;
+  /** The name of the GraphQL Type that represents this field group */
+  fieldGroupName?: Maybe<Scalars['String']['output']>;
+  /** Short line above the page headline */
+  heroEyebrow?: Maybe<Scalars['String']['output']>;
+  /** Plain text paragraph under the page headline */
+  heroLead?: Maybe<Scalars['String']['output']>;
+  /** Headline of the page */
+  heroTitle?: Maybe<Scalars['String']['output']>;
+  /** Ascending position of the page in the main menu, from 1 */
+  menuOrder?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Interface representing fields of the ACF &quot;PageFields&quot; Field Group */
+export type PageFields_Fields = {
+  /** Shows the page in the main menu */
+  addToMainMenu?: Maybe<Scalars['Boolean']['output']>;
+  /** The name of the GraphQL Type that represents this field group */
+  fieldGroupName?: Maybe<Scalars['String']['output']>;
+  /** Short line above the page headline */
+  heroEyebrow?: Maybe<Scalars['String']['output']>;
+  /** Plain text paragraph under the page headline */
+  heroLead?: Maybe<Scalars['String']['output']>;
+  /** Headline of the page */
+  heroTitle?: Maybe<Scalars['String']['output']>;
+  /** Ascending position of the page in the main menu, from 1 */
+  menuOrder?: Maybe<Scalars['Float']['output']>;
 };
 
 /** Identifier types for retrieving a specific Page. Specifies which unique attribute is used to find an exact Page. */
@@ -8514,6 +8561,8 @@ export type ServiceFields = AcfFieldGroup & AcfFieldGroupFields & ServiceFields_
   chessPiece?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** Plain text description of the service */
   description?: Maybe<Scalars['String']['output']>;
+  /** Formatted text of the service on the services page */
+  details?: Maybe<Scalars['String']['output']>;
   /** The name of the GraphQL Type that represents this field group */
   fieldGroupName?: Maybe<Scalars['String']['output']>;
   /** Label shown above the service title */
@@ -8530,6 +8579,8 @@ export type ServiceFields_Fields = {
   chessPiece?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   /** Plain text description of the service */
   description?: Maybe<Scalars['String']['output']>;
+  /** Formatted text of the service on the services page */
+  details?: Maybe<Scalars['String']['output']>;
   /** The name of the GraphQL Type that represents this field group */
   fieldGroupName?: Maybe<Scalars['String']['output']>;
   /** Label shown above the service title */
@@ -10763,6 +10814,12 @@ export type WithAcfApproachStepFields = {
 export type WithAcfHomePageFields = {
   /** Fields of the HomePageFields ACF Field Group */
   homePageFields?: Maybe<HomePageFields>;
+};
+
+/** Provides access to fields of the &quot;PageFields&quot; ACF Field Group via the &quot;pageFields&quot; field */
+export type WithAcfPageFields = {
+  /** Fields of the PageFields ACF Field Group */
+  pageFields?: Maybe<PageFields>;
 };
 
 /** Provides access to fields of the &quot;ServiceFields&quot; ACF Field Group via the &quot;serviceFields&quot; field */

@@ -2,8 +2,6 @@
     padding-top: 80px;
     padding-bottom: 80px;
     border-top: 1px solid color-mix(in srgb, var(--font-color) 8%, transparent);
-    border-bottom: 1px solid
-        color-mix(in srgb, var(--font-color) 8%, transparent);
     background-color: var(--main-color);
     line-height: 1.5;
 }

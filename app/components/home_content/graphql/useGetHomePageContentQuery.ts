@@ -22,6 +22,7 @@ export const getHomePageContent: TypedDocumentNode<
         services {
             nodes {
                 id
+                slug
                 title
                 serviceFields {
                     numberLabel

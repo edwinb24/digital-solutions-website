@@ -14,6 +14,7 @@ export type TypeHomeBanner = {
 
 export type TypeServiceEntry = {
     id: string
+    slug: string
     numberLabel: string
     title: string
     description: string
@@ -21,7 +22,6 @@ export type TypeServiceEntry = {
 }
 
 export type TypeServiceDetailsEntry = Omit<TypeServiceEntry, 'id'> & {
-    slug: string
     details: string
 }
 

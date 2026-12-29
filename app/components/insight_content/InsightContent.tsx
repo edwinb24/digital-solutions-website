@@ -10,17 +10,15 @@ import type {GetInsightArticlesQuery} from './graphql/useGetInsightArticlesQuery
 import InsightEntry from './insight_entry/InsightEntry'
 import classes from './InsightContent.module.css'
 
-type ArticleNode = NonNullable<
-    GetInsightArticlesQuery['posts']
->['nodes'][number]
-
 // Renders the insight page with the latest articles or an empty message
 export default function InsightContent({
-    articles,
+    insightPageData,
 }: {
-    articles: Array<ArticleNode>
+    insightPageData: GetInsightArticlesQuery
 }) {
-    const insightEntries = articles.map(article => (
+    const pageFields = insightPageData.page?.pageFields
+
+    const insightEntries = (insightPageData.posts?.nodes || []).map(article => (
         <InsightEntry
             key={article.id}
             date={normalizeDate(article.date || '')}
@@ -58,9 +56,11 @@ export default function InsightContent({
         <main>
             <SharedPageHero
                 chessPiece={CHESS_PIECE.bishop}
-                eyebrow='Insight'
-                lead='Short, practical articles on building software that lasts: security, performance and the sensible use of AI.'
-                title='Notes from the board.'
+                eyebrow={pageFields?.heroEyebrow || ''}
+                lead={pageFields?.heroLead}
+                title={
+                    pageFields?.heroTitle || insightPageData.page?.title || ''
+                }
             />
             <section className={sharedClasses.pageSection}>
                 <div className={sharedClasses.pageWideWrapper}>

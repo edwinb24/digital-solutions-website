@@ -16,16 +16,20 @@ import classes from './CodeReviewContent.module.css'
 export default function CodeReviewContent({
     title,
     content,
+    heroEyebrow,
+    heroLead,
 }: {
     title: string
     content: string
+    heroEyebrow: string
+    heroLead: string
 }) {
     return (
         <main>
             <SharedPageHero
                 chessPiece={CHESS_PIECE.knight}
-                eyebrow='Code review'
-                lead='We read your code, list the problems by risk, and send you a written report with a scope and a quote for the fixes.'
+                eyebrow={heroEyebrow}
+                lead={heroLead}
                 title={title}
             >
                 <Link

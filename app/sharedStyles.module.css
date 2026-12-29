@@ -1,8 +1,33 @@
+.heroBoard {
+    margin-top: calc(var(--header-height) * -1);
+    background:
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--secondary-color) 94%, transparent) 35%,
+            color-mix(in srgb, var(--secondary-color) 60%, transparent)
+        ),
+        linear-gradient(transparent 65%, var(--main-alternative-color)),
+        repeating-conic-gradient(
+            var(--board-dark-square-color) 0 25%,
+            var(--board-hero-square-color) 0 50%
+        )
+        0 0 / 160px 160px;
+    line-height: 1.5;
+}
+
 .pageWideWrapper {
     box-sizing: border-box;
     margin-left: auto;
     margin-right: auto;
     width: min(1240px, 100% - 64px);
+}
+
+.sectionTitle {
+    margin-bottom: 16px;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
 }
 
 .pageNarrowWrapper {
@@ -12,9 +37,54 @@
     width: min(800px, 100% - 64px);
 }
 
+.pageSection {
+    padding-top: 96px;
+    padding-bottom: 96px;
+    line-height: 1.5;
+}
+
+.primaryButton,
+.secondaryButton {
+    display: inline-block;
+    padding-top: 14px;
+    padding-right: 27px;
+    padding-bottom: 14px;
+    padding-left: 27px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-weight: 700;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.primaryButton {
+    background-color: var(--font-color);
+    color: var(--main-color);
+}
+
+.secondaryButton {
+    border-color: color-mix(in srgb, var(--font-color) 45%, transparent);
+    color: var(--font-color);
+}
+
+.textLink {
+    color: var(--font-color);
+    font-weight: 700;
+    text-underline-offset: 4px;
+}
+
 @media only screen and (max-width: 850px) {
+    .pageSection {
+        padding-top: 64px;
+        padding-bottom: 64px;
+    }
+
     .pageWideWrapper,
     .pageNarrowWrapper {
         width: calc(100% - 32px);
+    }
+
+    .sectionTitle {
+        font-size: 30px;
     }
 }

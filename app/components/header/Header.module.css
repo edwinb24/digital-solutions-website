@@ -66,7 +66,7 @@
     text-decoration: none;
 }
 
-.headerMenu > li:first-child > .headerMenuLink {
+.headerMenuLinkActive {
     background-color: var(--font-color);
     color: var(--main-color);
     font-weight: 700;

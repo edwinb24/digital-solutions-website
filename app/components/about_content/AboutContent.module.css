@@ -1,0 +1,64 @@
+.aboutLayout {
+    display: grid;
+    grid-template-areas: 'aboutDetails aboutImage';
+    grid-template-columns: minmax(0, 1fr) 400px;
+    align-items: start;
+    gap: 64px;
+    padding-top: 72px;
+    padding-bottom: 96px;
+}
+
+.aboutDetails {
+    grid-area: aboutDetails;
+    color: color-mix(in srgb, var(--font-color) 88%, transparent);
+    font-size: 17px;
+}
+
+.aboutDetails p {
+    margin-bottom: 16px;
+    line-height: 1.7;
+}
+
+.aboutDetails h2 {
+    margin-top: 40px;
+    margin-bottom: 14px;
+    color: var(--font-color);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.aboutDetails ul {
+    margin-bottom: 16px;
+    padding-left: 22px;
+}
+
+.aboutDetails li {
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+.aboutImage {
+    grid-area: aboutImage;
+    border-radius: 16px;
+    object-fit: cover;
+    object-position: 62% 40%;
+}
+
+@media only screen and (max-width: 850px) {
+    .aboutLayout {
+        grid-template-areas:
+            'aboutImage'
+            'aboutDetails';
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding-top: 40px;
+        padding-bottom: 64px;
+    }
+
+    .aboutImage {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+    }
+}

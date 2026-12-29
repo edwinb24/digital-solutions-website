@@ -1,0 +1,34 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/insight/layout,_N_T_/insight/page,_N_T_/insight"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/insight/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/36391e73509ed6449b2c4dfb06ccea3c91971581871c6801263ede9e67df4427/$/insight",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/insight/page"
+    },
+    "isFallback": false
+  }
+}

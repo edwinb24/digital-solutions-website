@@ -1,0 +1,104 @@
+.articleLayout {
+    padding-top: 72px;
+    padding-bottom: 96px;
+    line-height: 1.5;
+}
+
+.articleContent {
+    color: color-mix(in srgb, var(--font-color) 88%, transparent);
+    font-size: 19px;
+}
+
+.articleContent p {
+    margin-bottom: 22px;
+    line-height: 1.75;
+}
+
+.articleContent h2 {
+    margin-top: 48px;
+    margin-bottom: 16px;
+    color: var(--font-color);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.articleContent ul {
+    margin-bottom: 22px;
+    padding-left: 24px;
+}
+
+.articleContent li {
+    margin-bottom: 10px;
+    line-height: 1.65;
+}
+
+.articleCallout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-top: 56px;
+    padding: 32px;
+    border: 1px solid color-mix(in srgb, var(--font-color) 14%, transparent);
+    border-radius: 16px;
+    background-color: var(--main-color);
+}
+
+.articleCalloutTitle {
+    margin-bottom: 6px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.articleCalloutText {
+    color: color-mix(in srgb, var(--font-color) 80%, transparent);
+}
+
+.moreArticles {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid
+        color-mix(in srgb, var(--font-color) 14%, transparent);
+}
+
+.moreArticlesTitle {
+    margin-bottom: 16px;
+    color: color-mix(in srgb, var(--font-color) 75%, transparent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.moreArticlesList {
+    list-style: none;
+}
+
+.moreArticlesLink {
+    display: block;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    color: var(--font-color);
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media only screen and (max-width: 850px) {
+    .articleLayout {
+        padding-top: 48px;
+        padding-bottom: 64px;
+    }
+
+    .articleContent {
+        font-size: 17px;
+    }
+
+    .articleContent h2 {
+        margin-top: 36px;
+        font-size: 23px;
+    }
+}

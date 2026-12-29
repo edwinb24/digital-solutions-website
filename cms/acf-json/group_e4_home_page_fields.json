@@ -1,0 +1,153 @@
+{
+    "key": "group_e4_home_page_fields",
+    "title": "Home Page Fields",
+    "fields": [
+        {
+            "key": "field_e4_home_eyebrow",
+            "label": "Banner Eyebrow",
+            "name": "eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Short line above the headline.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "eyebrow",
+            "graphql_description": "Short line above the home banner headline",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e4_home_headline",
+            "label": "Banner Headline",
+            "name": "headline",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Main heading of the home page.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "headline",
+            "graphql_description": "Main heading of the home page",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e4_home_paragraph",
+            "label": "Banner Paragraph",
+            "name": "paragraph",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Plain text under the headline. No HTML.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "paragraph",
+            "rows": 4,
+            "new_lines": "",
+            "graphql_description": "Plain text paragraph under the home banner headline",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_e4_home_services_section_title",
+            "label": "Services Section Title",
+            "name": "servicesSectionTitle",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "servicesSectionTitle",
+            "graphql_description": "Heading of the services section",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e4_home_approach_section_title",
+            "label": "Approach Section Title",
+            "name": "approachSectionTitle",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "show_in_graphql": 1,
+            "graphql_non_null": 0,
+            "graphql_field_name": "approachSectionTitle",
+            "graphql_description": "Heading of the approach section",
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_type",
+                "operator": "==",
+                "value": "front_page"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "acf_after_title",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Banner and section titles of the home page.",
+    "show_in_rest": 1,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "show_in_graphql": 1,
+    "map_graphql_types_from_location_rules": 0,
+    "graphql_field_name": "homePageFields",
+    "graphql_types": [
+        "Page"
+    ]
+}

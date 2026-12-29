@@ -1,6 +1,7 @@
 name: Deploy the CMS content model
 
-# Copies the cms/e4-content-model plugin into the CMS's plugins folder.
+# Copies the cms/e4-content-model plugin and the ACF JSON files of
+# cms/acf-json into the plugin's folder on the CMS.
 # It runs separately from deploy.yml, so a failed CMS deploy can't stop a
 # site deploy, and the other way around. The plugin folder on the server
 # belongs to the deploy user, with the group www-data and mode 2750, so
@@ -11,6 +12,7 @@ on:
         branches: [prod]
         paths:
             - 'cms/e4-content-model/**'
+            - 'cms/acf-json/**'
             - 'cms/check-content-model.graphql'
             - '.github/workflows/deploy-cms.yml'
     workflow_dispatch:
@@ -24,6 +26,7 @@ permissions:
 
 env:
     PLUGIN_SOURCE: cms/e4-content-model
+    ACF_JSON_SOURCE: cms/acf-json
     PLUGIN_DIRECTORY: /var/www/api.e4digitalsolutions/wp-content/plugins/e4-content-model
     CHECK_QUERY: cms/check-content-model.graphql
     CMS_GRAPHQL_URL: https://api.e4digitalsolutions.com/graphql
@@ -34,7 +37,12 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Check out the repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
+
+            - name: Add the ACF JSON files to the plugin
+              run: |
+                  jq empty "$ACF_JSON_SOURCE"/*.json
+                  cp "$ACF_JSON_SOURCE"/*.json "$PLUGIN_SOURCE/"
 
             - name: Check the plugin files
               run: |

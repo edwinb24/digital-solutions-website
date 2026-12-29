@@ -160,7 +160,7 @@ app/
 ├── <route-name>/page.tsx           # One folder per route (kebab-case)
 ├── globals.css                     # :root CSS variables (colors, font variable), base element styles
 ├── reset.css                       # CSS reset
-├── sharedStyles.module.css         # Shared layout classes (page wrappers)
+├── sharedStyles.module.css         # Shared layout and button classes
 ├── globalFormStyles.module.css     # Shared form classes
 ├── SharedTypes.ts                  # Shared domain types (Type* prefix)
 ├── components/

@@ -21,7 +21,16 @@
     "afterFiles": [],
     "fallback": []
   },
-  "dynamicRoutes": [],
+  "dynamicRoutes": [
+    {
+      "page": "/insight/[articleSlug]",
+      "regex": "^/insight/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtParticleSlug": "nxtParticleSlug"
+      },
+      "namedRegex": "^/insight/(?<nxtParticleSlug>[^/]+?)(?:/)?$"
+    }
+  ],
   "staticRoutes": [
     {
       "page": "/",
@@ -42,10 +51,34 @@
       "namedRegex": "^/_not\\-found(?:/)?$"
     },
     {
+      "page": "/about",
+      "regex": "^/about(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/about(?:/)?$"
+    },
+    {
+      "page": "/code-review",
+      "regex": "^/code\\-review(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/code\\-review(?:/)?$"
+    },
+    {
+      "page": "/contact",
+      "regex": "^/contact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/contact(?:/)?$"
+    },
+    {
       "page": "/favicon.ico",
       "regex": "^/favicon\\.ico(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/insight",
+      "regex": "^/insight(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/insight(?:/)?$"
     }
   ],
   "dataRoutes": [],

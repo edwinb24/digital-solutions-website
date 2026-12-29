@@ -1,0 +1,55 @@
+.insightEntry {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 40px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+    border-top: 1px solid
+        color-mix(in srgb, var(--font-color) 14%, transparent);
+}
+
+.insightEntryDate {
+    padding-top: 6px;
+    color: color-mix(in srgb, var(--font-color) 70%, transparent);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+}
+
+.insightEntryTitle {
+    margin-bottom: 10px;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+
+.insightEntryLink {
+    color: var(--font-color);
+    text-decoration: none;
+}
+
+.insightEntryExcerpt {
+    max-width: 640px;
+    color: color-mix(in srgb, var(--font-color) 80%, transparent);
+    font-size: 17px;
+}
+
+.insightEntryReadLink {
+    padding-top: 6px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media only screen and (max-width: 850px) {
+    .insightEntry {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        padding-top: 28px;
+        padding-bottom: 28px;
+    }
+
+    .insightEntryTitle {
+        font-size: 23px;
+    }
+}

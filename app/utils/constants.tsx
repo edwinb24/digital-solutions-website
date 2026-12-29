@@ -38,6 +38,10 @@ export const SERVER_URL =
 
 export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
+export const ABOUT_PAGE_ID = 'cG9zdDo0MA=='
+
+export const CODE_REVIEW_PAGE_ID = 'cG9zdDo0OA=='
+
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
 export const MENU_PAGE_LINKS = [
@@ -47,16 +51,48 @@ export const MENU_PAGE_LINKS = [
     {id: 'about-page', link: '/about', title: 'About'},
 ]
 
+export const RETURN_TO_HOME_LINK = {
+    id: 'return-to-home-link',
+    link: '/',
+    title: 'Return to Home >',
+}
+
+export const BACK_TO_INSIGHT_LINK = {
+    id: 'back-to-insight-link',
+    link: '/insight',
+    title: '< Back to Insight',
+}
+
+export const MORE_ARTICLES_COUNT = 2
+
 export const START_CONVERSATION_LINK = {
     id: 'start-conversation-link',
     link: '/contact',
     title: 'Start a conversation',
 }
 
+export const SEE_SERVICES_LINK = {
+    id: 'see-services-link',
+    link: '/services',
+    title: 'See our services',
+}
+
 export const BOOK_CODE_REVIEW_LINK = {
     id: 'book-code-review-link',
     link: '/code-review',
     title: 'Book a code review',
+}
+
+export const REQUEST_CODE_REVIEW_LINK = {
+    id: 'request-code-review-link',
+    link: '#review-form',
+    title: 'Request a code review',
+}
+
+export const ABOUT_CODE_DOCTORS_LINK = {
+    id: 'about-code-doctors-link',
+    link: '/services#code-doctors',
+    title: 'About Code Doctors',
 }
 
 export const CHESS_PIECE_ICONS = new Map<CHESS_PIECE, ReactElement>([

@@ -59,19 +59,6 @@
     line-height: 1.5;
 }
 
-.homeBannerCallToAction {
-    display: inline-block;
-    padding-top: 15px;
-    padding-right: 28px;
-    padding-bottom: 15px;
-    padding-left: 28px;
-    border-radius: 6px;
-    background-color: var(--font-color);
-    color: var(--main-color);
-    font-weight: 700;
-    text-decoration: none;
-}
-
 @media only screen and (max-width: 850px) {
     .homeBanner {
         height: 640px;

@@ -7,4 +7,4 @@ export type GetPageContentQueryVariables = Exact<{
 }>;
 
 
-export type GetPageContentQuery = { page: { __typename: 'Page', id: string, title: string | null, content: string | null, featuredImage: { __typename: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename: 'MediaItem', sourceUrl: string | null, altText: string | null } } | null } | null };
+export type GetPageContentQuery = { page: { __typename: 'Page', id: string, title: string | null, content: string | null, featuredImage: { __typename: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename: 'MediaItem', sourceUrl: string | null, altText: string | null } } | null, pageFields: { __typename: 'PageFields', heroEyebrow: string | null, heroLead: string | null } | null } | null };

@@ -1,0 +1,15 @@
+.servicesJumpLink {
+    padding-left: 18px;
+    padding-right: 18px;
+    border: 1px solid color-mix(in srgb, var(--font-color) 25%, transparent);
+    border-radius: 21px;
+    color: var(--font-color);
+    font-size: 15px;
+    line-height: 40px;
+    text-decoration: none;
+}
+
+.servicesList {
+    display: grid;
+    gap: 24px;
+}

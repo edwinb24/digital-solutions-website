@@ -14,6 +14,11 @@ export type TypeServiceEntry = {
     chessPiece: CHESS_PIECE | null
 }
 
+export type TypeServiceDetailsEntry = Omit<TypeServiceEntry, 'id'> & {
+    slug: string
+    details: string
+}
+
 export type TypeApproachStep = {
     id: string
     stepNumber: string

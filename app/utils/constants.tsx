@@ -42,6 +42,10 @@ export const ABOUT_PAGE_ID = 'cG9zdDo0MA=='
 
 export const CODE_REVIEW_PAGE_ID = 'cG9zdDo0OA=='
 
+export const SERVICES_PAGE_ID = 'cG9zdDo0OQ=='
+
+export const CODE_DOCTORS_SLUG = 'code-doctors'
+
 export const COMPANY_NAME = 'E4 Digital Solutions'
 
 export const MENU_PAGE_LINKS = [
@@ -81,6 +85,12 @@ export const BOOK_CODE_REVIEW_LINK = {
     id: 'book-code-review-link',
     link: '/code-review',
     title: 'Book a code review',
+}
+
+export const START_CODE_REVIEW_LINK = {
+    id: 'start-code-review-link',
+    link: '/code-review',
+    title: 'Start with a code review',
 }
 
 export const REQUEST_CODE_REVIEW_LINK = {

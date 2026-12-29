@@ -1,0 +1,96 @@
+.serviceDetailsEntry {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 48px;
+    padding: 48px;
+    border: 1px solid color-mix(in srgb, var(--font-color) 12%, transparent);
+    border-radius: 16px;
+    background-color: var(--main-color);
+    font-size: 17px;
+    line-height: 1.7;
+    scroll-margin-top: 24px;
+}
+
+.serviceDetailsEntryNumberLabel {
+    margin-bottom: 32px;
+    color: color-mix(in srgb, var(--font-color) 70%, transparent);
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.14em;
+}
+
+.serviceDetailsEntryIcon {
+    display: grid;
+    font-size: 96px;
+}
+
+.serviceDetailsEntryTitle {
+    margin-bottom: 12px;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+}
+
+.serviceDetailsEntryDescription {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid
+        color-mix(in srgb, var(--font-color) 12%, transparent);
+    color: color-mix(in srgb, var(--font-color) 85%, transparent);
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.serviceDetailsEntryText {
+    color: color-mix(in srgb, var(--font-color) 85%, transparent);
+}
+
+.serviceDetailsEntryText p,
+.serviceDetailsEntryText ul,
+.serviceDetailsEntryLink {
+    margin-bottom: 16px;
+}
+
+.serviceDetailsEntryText h3 {
+    margin-top: 28px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.serviceDetailsEntryText ul {
+    padding-left: 22px;
+}
+
+.serviceDetailsEntryText li {
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+@media only screen and (max-width: 850px) {
+    .serviceDetailsEntry {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        padding: 28px;
+    }
+
+    .serviceDetailsEntryNumberLabel {
+        margin-bottom: 16px;
+    }
+
+    .serviceDetailsEntryIcon {
+        font-size: 56px;
+    }
+
+    .serviceDetailsEntryTitle {
+        font-size: 28px;
+    }
+
+    .serviceDetailsEntryDescription {
+        font-size: 18px;
+    }
+}

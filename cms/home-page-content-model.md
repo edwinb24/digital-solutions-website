@@ -98,9 +98,10 @@ GraphQL details the front end must handle (task 3.5):
 
 - **2026-11-28 to 2026-12-01:** the user imported the first version as ACF JSON (ACF → Tools → Import), created the Home page (database ID 25) and set it as the static front page. The JSON set `graphql_types` to an empty list. WPGraphQL for ACF 3.3.0 reads location rules only for groups with no `graphql_types` key at all (`src/Registry.php`, `get_location_rules`), so the three groups were attached to no type until the user selected the types in each group's GraphQL settings.
 - **2026-12-01 to the move to ACF JSON:** the `e4-content-model` plugin registered the same keys and names in PHP, with explicit GraphQL types. The import files were removed. Moving from the imported items to the plugin was a one-time step in `README.md`, section "CMS content model".
-- **2026-12-25:** the user decided that the model is ACF JSON in `cms/acf-json/`, written through the plugin's route (`.claude/rules/database/database-rules.md` section 1).
+- **2026-12-25:** the user decided that the model is ACF JSON in `cms/acf-json/`.
 - **2026-12-28:** the two post types and three field groups moved from PHP to `cms/acf-json/`, with the same keys, names and GraphQL names (E4 Website Pages, task 2.2). A test WordPress gave the same GraphQL schema before and after.
 - **2026-12-28:** Page Fields, `details` on both post types, and `boxTitle` and `boxList` on the approach steps were added (E4 Website Pages, task 2.5). The change only adds fields. The saved services and steps have no value in the new required fields until task 2.7 fills them, and the home page doesn't read them.
+- **2026-12-29:** the user decided that a change to `cms/acf-json/` reaches the CMS only with a release (`.claude/rules/database/database-rules.md` section 6.2).
 
 The check query is [`check-content-model.graphql`](check-content-model.graphql). The deploy workflow runs it after every CMS deploy. To run it by hand, in Git Bash in the project root:
 

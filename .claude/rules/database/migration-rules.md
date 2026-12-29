@@ -15,9 +15,9 @@ Any change to the CMS content model is a migration: adding, renaming or removing
 
 ## 2. Versioning
 
-- **Version the content model.** Post types and ACF field groups are ACF JSON files in `cms/acf-json/`, written to the CMS through the content-model plugin's route (`database-rules.md` sections 1 and 6). Git keeps every version.
+- **Version the content model.** Post types and ACF field groups are ACF JSON files in `cms/acf-json/`, copied to the CMS by a release (`database-rules.md` sections 1 and 6). Git keeps every version.
 - **Data changes** (backfills, moving values between fields) are done with WP-CLI commands or scripts that can be repeated safely. Never run hand-edited SQL against production.
-- **Rehearse on staging.** Every migration is rehearsed on a staging copy and preceded by a database backup. There is no staging CMS yet: until there is one, a migration that removes or renames anything needs the user's explicit approval and a database backup first. An expand-only change relies on the route's safety net and the checks after every write (`database-rules.md` section 6.2).
+- **Rehearse on staging.** Every migration is rehearsed on a staging copy and preceded by a database backup. There is no staging CMS yet: until there is one, a migration that removes or renames anything needs the user's explicit approval and a database backup first. An expand-only change relies on the checks of the CMS deploy, which restores the previous version when one fails (`database-rules.md` section 6.2).
 
 ## 3. Backward-compatible order (expand, then contract)
 

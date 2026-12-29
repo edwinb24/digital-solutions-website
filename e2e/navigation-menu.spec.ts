@@ -16,6 +16,32 @@ test('shows every menu link when the screen is wide', async ({
     await expect(header.getByRole('button')).toBeHidden()
 })
 
+test('opens each page and marks its link when the menu is used', async ({
+    isMobile,
+    page,
+}) => {
+    await page.goto('/')
+
+    const menu = page.getByRole('navigation', {name: 'Main'})
+
+    for (const title of MENU_TITLES) {
+        if (isMobile) {
+            await page.getByRole('button', {name: 'Open menu'}).click()
+        }
+        await menu.getByRole('link', {name: title}).click()
+
+        await expect(page).toHaveURL(`/${title.toLowerCase()}`)
+        await expect(
+            page.getByRole('main').getByRole('heading', {level: 1}),
+        ).toBeVisible()
+        await expect(
+            page
+                .getByRole('banner')
+                .getByRole('link', {name: title, includeHidden: true}),
+        ).toHaveAttribute('aria-current', 'page')
+    }
+})
+
 test('opens and closes the menu when the screen is narrow', async ({
     isMobile,
     page,

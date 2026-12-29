@@ -16,6 +16,7 @@ const pageFixture = {
             altText: 'A chess board',
         },
     },
+    pageFields: {heroEyebrow: 'About', heroLead: 'Who we are.'},
 }
 
 describe('fetchPageContent', () => {
@@ -36,7 +37,19 @@ describe('fetchPageContent', () => {
             content: '<p>We are a small software studio.</p>',
             featuredImageUrl: 'https://api.e4digitalsolutions.com/about.webp',
             altText: 'A chess board',
+            heroEyebrow: 'About',
+            heroLead: 'Who we are.',
         })
+    })
+
+    it('returns empty hero text when the page has no page fields', async () => {
+        queryCmsMock.mockResolvedValue({
+            page: {...pageFixture, pageFields: null},
+        })
+
+        const pageContent = await fetchPageContent('about')
+
+        expect(pageContent).toMatchObject({heroEyebrow: '', heroLead: ''})
     })
 
     it('returns empty image fields when the page has no image', async () => {

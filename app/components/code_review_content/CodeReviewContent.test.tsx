@@ -2,6 +2,8 @@ import {render, screen} from '@testing-library/react'
 import CodeReviewContent from './CodeReviewContent'
 
 const codeReviewPageFixture = {
+    heroEyebrow: 'Written report',
+    heroLead: 'We read your code and list the problems by risk.',
     title: 'Know what is wrong with your code.',
     content:
         '<section><h2>What we look at</h2><h3>Security</h3><p>Exposed keys.</p></section><section><h2>What you receive</h2><ul><li>A written report.</li></ul></section>',
@@ -18,6 +20,12 @@ describe('CodeReviewContent', () => {
                 level: 1,
                 name: 'Know what is wrong with your code.',
             }),
+        ).toBeInTheDocument()
+        expect(screen.getByText('Written report')).toBeInTheDocument()
+        expect(
+            screen.getByText(
+                'We read your code and list the problems by risk.',
+            ),
         ).toBeInTheDocument()
         expect(sectionTitles.map(title => title.textContent)).toEqual([
             'What we look at',

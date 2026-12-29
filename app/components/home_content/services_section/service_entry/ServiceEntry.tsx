@@ -1,9 +1,11 @@
 import type {TypeServiceEntry} from '@/SharedTypes'
-import {CHESS_PIECE_ICONS} from '@/utils/constants'
+import {CHESS_PIECE_ICONS, SEE_SERVICES_LINK} from '@/utils/constants'
+import Link from 'next/link'
 import classes from './ServiceEntry.module.css'
 
-// Renders one service card with its number label, chess piece and text
+// Renders one service card that links to its block on the services page
 export default function ServiceEntry({
+    slug,
     numberLabel,
     title,
     description,
@@ -17,10 +19,19 @@ export default function ServiceEntry({
 
     return (
         <li className={classes.serviceEntry}>
-            <p className={classes.serviceEntryNumberLabel}>{numberLabel}</p>
-            <h3 className={classes.serviceEntryTitle}>{title}</h3>
-            <p className={classes.serviceEntryDescription}>{description}</p>
-            {chessPieceIcon}
+            <Link
+                className={classes.serviceEntryLink}
+                href={`${SEE_SERVICES_LINK.link}#${slug}`}
+            >
+                <p className={classes.serviceEntryNumberLabel}>
+                    {numberLabel}
+                </p>
+                <h3 className={classes.serviceEntryTitle}>{title}</h3>
+                <p className={classes.serviceEntryDescription}>
+                    {description}
+                </p>
+                {chessPieceIcon}
+            </Link>
         </li>
     )
 }

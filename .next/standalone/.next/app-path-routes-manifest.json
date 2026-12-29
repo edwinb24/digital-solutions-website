@@ -2,10 +2,12 @@
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
   "/about/page": "/about",
+  "/approach/page": "/approach",
   "/code-review/page": "/code-review",
   "/contact/page": "/contact",
   "/favicon.ico/route": "/favicon.ico",
   "/insight/[articleSlug]/page": "/insight/[articleSlug]",
   "/insight/page": "/insight",
-  "/page": "/"
+  "/page": "/",
+  "/services/page": "/services"
 }

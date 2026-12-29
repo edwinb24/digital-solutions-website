@@ -42,14 +42,15 @@ export const ABOUT_PAGE_ID = 'cG9zdDo0MA=='
 
 export const CODE_REVIEW_PAGE_ID = 'cG9zdDo0OA=='
 
-export const COMPANY_NAME = 'E4 Digital Solutions'
+export const SERVICES_PAGE_ID = 'cG9zdDo0OQ=='
 
-export const MENU_PAGE_LINKS = [
-    {id: 'services-page', link: '/services', title: 'Services'},
-    {id: 'approach-page', link: '/approach', title: 'Approach'},
-    {id: 'insight-page', link: '/insight', title: 'Insight'},
-    {id: 'about-page', link: '/about', title: 'About'},
-]
+export const APPROACH_PAGE_ID = 'cG9zdDo1MA=='
+
+export const INSIGHT_PAGE_ID = 'cG9zdDo1MQ=='
+
+export const CODE_DOCTORS_SLUG = 'code-doctors'
+
+export const COMPANY_NAME = 'E4 Digital Solutions'
 
 export const RETURN_TO_HOME_LINK = {
     id: 'return-to-home-link',
@@ -77,10 +78,22 @@ export const SEE_SERVICES_LINK = {
     title: 'See our services',
 }
 
+export const SEE_APPROACH_LINK = {
+    id: 'see-approach-link',
+    link: '/approach',
+    title: 'See our approach',
+}
+
 export const BOOK_CODE_REVIEW_LINK = {
     id: 'book-code-review-link',
     link: '/code-review',
     title: 'Book a code review',
+}
+
+export const START_CODE_REVIEW_LINK = {
+    id: 'start-code-review-link',
+    link: '/code-review',
+    title: 'Start with a code review',
 }
 
 export const REQUEST_CODE_REVIEW_LINK = {

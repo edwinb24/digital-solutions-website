@@ -19,6 +19,10 @@ export const getPageContent: TypedDocumentNode<
                     altText
                 }
             }
+            pageFields {
+                heroEyebrow
+                heroLead
+            }
         }
     }
 `

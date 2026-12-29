@@ -1,13 +1,14 @@
 import sharedClasses from '@/sharedStyles.module.css'
-import {COMPANY_NAME, MENU_PAGE_LINKS} from '@/utils/constants'
+import type {TypeMenuLink} from '@/SharedTypes'
+import {COMPANY_NAME} from '@/utils/constants'
 import KnightIcon from '@/utils/icons/knightIcon'
 import Link from 'next/link'
 import classes from './Footer.module.css'
 
 // Renders the site footer with the logo and the menu links
-export default function Footer() {
-    const footerLinks = MENU_PAGE_LINKS.map((pageLink, index) => (
-        <li key={pageLink.id}>
+export default function Footer({menuLinks}: {menuLinks: Array<TypeMenuLink>}) {
+    const footerLinks = menuLinks.map((menuLink, index) => (
+        <li key={menuLink.id}>
             {index > 0 && (
                 <span
                     aria-hidden='true'
@@ -16,8 +17,8 @@ export default function Footer() {
                     {'·'}
                 </span>
             )}
-            <Link className={classes.footerLink} href={pageLink.link}>
-                {pageLink.title}
+            <Link className={classes.footerLink} href={menuLink.link}>
+                {menuLink.title}
             </Link>
         </li>
     ))

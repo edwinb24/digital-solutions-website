@@ -6,6 +6,9 @@
     "[project]/app/about/page": [
       "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
     ],
+    "[project]/app/approach/page": [
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
     "[project]/app/code-review/page": [
       "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
     ],
@@ -19,6 +22,9 @@
       "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
     ],
     "[project]/app/page": [
+      "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
+    ],
+    "[project]/app/services/page": [
       "static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2"
     ]
   },

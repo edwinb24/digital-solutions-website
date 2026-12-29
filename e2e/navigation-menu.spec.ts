@@ -1,5 +1,6 @@
-import {MENU_PAGE_LINKS} from '@/utils/constants'
 import {expect, test} from '@playwright/test'
+
+const MENU_TITLES = ['Services', 'Approach', 'Insight', 'About']
 
 test('shows every menu link when the screen is wide', async ({
     isMobile,
@@ -9,10 +10,36 @@ test('shows every menu link when the screen is wide', async ({
     await page.goto('/')
 
     const header = page.getByRole('banner')
-    for (const {title} of MENU_PAGE_LINKS) {
+    for (const title of MENU_TITLES) {
         await expect(header.getByRole('link', {name: title})).toBeVisible()
     }
     await expect(header.getByRole('button')).toBeHidden()
+})
+
+test('opens each page and marks its link when the menu is used', async ({
+    isMobile,
+    page,
+}) => {
+    await page.goto('/')
+
+    const menu = page.getByRole('navigation', {name: 'Main'})
+
+    for (const title of MENU_TITLES) {
+        if (isMobile) {
+            await page.getByRole('button', {name: 'Open menu'}).click()
+        }
+        await menu.getByRole('link', {name: title}).click()
+
+        await expect(page).toHaveURL(`/${title.toLowerCase()}`)
+        await expect(
+            page.getByRole('main').getByRole('heading', {level: 1}),
+        ).toBeVisible()
+        await expect(
+            page
+                .getByRole('banner')
+                .getByRole('link', {name: title, includeHidden: true}),
+        ).toHaveAttribute('aria-current', 'page')
+    }
 })
 
 test('opens and closes the menu when the screen is narrow', async ({
@@ -32,6 +59,6 @@ test('opens and closes the menu when the screen is narrow', async ({
     await expect(menu).toBeHidden()
 
     await page.getByRole('button', {name: 'Open menu'}).click()
-    await menu.getByRole('link', {name: MENU_PAGE_LINKS[0].title}).click()
+    await menu.getByRole('link', {name: MENU_TITLES[0]}).click()
     await expect(menu).toBeHidden()
 })

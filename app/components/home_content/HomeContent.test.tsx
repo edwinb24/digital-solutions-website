@@ -18,6 +18,7 @@ const buildServiceNode = (
 ): ServiceNode => ({
     __typename: 'Service',
     id: title,
+    slug: title.toLowerCase().replace(' ', '-'),
     title,
     serviceFields: {
         __typename: 'ServiceFields',
@@ -126,6 +127,28 @@ describe('HomeContent', () => {
         ])
     })
 
+    it('links each service and the approach section to their pages', () => {
+        const homePageData = buildHomePageData(
+            [
+                buildServiceNode('Zebra service', 'published'),
+                buildServiceNode('Apple service', 'published'),
+            ],
+            [],
+        )
+
+        render(<HomeContent homePageData={homePageData} />)
+
+        expect(
+            screen.getByRole('link', {name: /Zebra service/}),
+        ).toHaveAttribute('href', '/services#zebra-service')
+        expect(
+            screen.getByRole('link', {name: /Apple service/}),
+        ).toHaveAttribute('href', '/services#apple-service')
+        expect(
+            screen.getByRole('link', {name: 'See our approach'}),
+        ).toHaveAttribute('href', '/approach')
+    })
+
     it('shows the published approach steps sorted by step number', () => {
         const homePageData = buildHomePageData(
             [],
@@ -190,6 +213,7 @@ describe('HomeContent', () => {
                 {
                     __typename: 'Service',
                     id: 'service-without-details',
+                    slug: null,
                     title: 'Service without details',
                     serviceFields: {
                         __typename: 'ServiceFields',
@@ -230,6 +254,7 @@ describe('HomeContent', () => {
                 {
                     __typename: 'Service',
                     id: 'service-without-fields',
+                    slug: null,
                     title: 'Service without fields',
                     serviceFields: null,
                 },

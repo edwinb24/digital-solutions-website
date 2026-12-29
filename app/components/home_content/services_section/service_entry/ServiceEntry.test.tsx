@@ -13,6 +13,7 @@ describe('ServiceEntry', () => {
     it('renders the label, title and description with a hidden icon', () => {
         const serviceFixture: TypeServiceEntry = {
             id: 'code-doctors',
+            slug: 'code-doctors',
             numberLabel: '02 — FIX',
             title: 'Code Doctors',
             description: 'We correct bugs and refactor your codebase.',
@@ -54,6 +55,7 @@ describe('ServiceEntry', () => {
             <ul>
                 <ServiceEntry
                     id='code-doctors'
+                    slug='code-doctors'
                     numberLabel='02 — FIX'
                     title='Code Doctors'
                     description='We correct bugs and refactor your codebase.'

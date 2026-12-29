@@ -33,7 +33,7 @@ Changes to the CMS itself (post types, ACF fields, plugins, the database) follow
 - `app/components/lib/ApolloClient.ts` exports `getClient` from `registerApolloClient(...)` (from `@apollo/client-integration-nextjs`), and `queryCms`. `getClient` creates a new `ApolloClient` with `new InMemoryCache()` and `new HttpLink({uri: SERVER_URL})`.
 - **Pages and layouts load CMS data with `queryCms(query, variables)`.** It returns the typed `data`, and throws on a request error and on missing data, so the error page shows (as in Blackcat).
 - All CMS data loads on the server. The site has no client-side Apollo provider; adding one, for data that changes after a user interaction, needs the user's approval.
-- **Shared loaders and queries** are in `app/components/lib/` (`getPageContent.ts` with `fetchPageContent`, and `graphql/`). `fetchPageContent(id)` loads the title, content and featured image of a WordPress page, and returns `null` when the page has no title or content.
+- **Shared loaders and queries** are in `app/components/lib/` (`getPageContent.ts` with `fetchPageContent`, `getMenuLinks.ts` with `fetchMenuLinks`, and `graphql/`). `fetchPageContent(id)` loads the title, content, hero text and featured image of a WordPress page, and returns `null` when the page has no title or content.
 - The endpoint URL is the `SERVER_URL` constant in `app/utils/constants.tsx`. It reads `GRAPHQL_URL` and falls back to the live CMS. Never repeat it anywhere else, except in `codegen.ts`, which can't import `constants.tsx` (`api-rules.md` section 3).
 
 ## 3. Loading data in pages and layouts

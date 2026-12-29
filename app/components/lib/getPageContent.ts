@@ -6,9 +6,11 @@ export type PageContent = {
     content: string
     featuredImageUrl: string
     altText: string
+    heroEyebrow: string
+    heroLead: string
 }
 
-// Loads the title, content and image of a CMS page, or null without content
+// Loads a CMS page's title, content, image and hero text, or null if empty
 export const fetchPageContent = async (
     id: string,
 ): Promise<PageContent | null> => {
@@ -21,5 +23,7 @@ export const fetchPageContent = async (
         content: page.content,
         featuredImageUrl: page.featuredImage?.node?.sourceUrl || '',
         altText: page.featuredImage?.node?.altText || '',
+        heroEyebrow: page.pageFields?.heroEyebrow || '',
+        heroLead: page.pageFields?.heroLead || '',
     }
 }

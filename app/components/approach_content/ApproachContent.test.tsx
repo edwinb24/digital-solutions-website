@@ -103,9 +103,9 @@ describe('ApproachContent', () => {
 
         const stepTitles = screen.getAllByRole('heading', {level: 3})
         expect(stepTitles.map(title => title.textContent)).toEqual([
-            'First step',
-            'Second step',
-            'Last step',
+            'Step 1: First step',
+            'Step 2: Second step',
+            'Step 10: Last step',
         ])
         const firstStep = within(stepTitles[0].closest('li') as HTMLElement)
         expect(firstStep.getByText('1')).toBeInTheDocument()

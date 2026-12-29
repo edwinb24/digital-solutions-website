@@ -27,7 +27,7 @@ export default function ServicesContent({
         <Link
             key={serviceNode.id}
             className={classes.servicesJumpLink}
-            href={`#${serviceNode.slug}`}
+            href={`#${serviceNode.slug || ''}`}
         >
             {serviceNode.title}
         </Link>

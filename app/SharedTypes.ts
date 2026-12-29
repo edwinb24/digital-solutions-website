@@ -1,5 +1,11 @@
 import type {CHESS_PIECE, PIECE_COLOR} from '@/utils/constants'
 
+export type TypeMenuLink = {
+    id: string
+    link: string
+    title: string
+}
+
 export type TypeHomeBanner = {
     eyebrow: string
     headline: string
@@ -14,11 +20,22 @@ export type TypeServiceEntry = {
     chessPiece: CHESS_PIECE | null
 }
 
+export type TypeServiceDetailsEntry = Omit<TypeServiceEntry, 'id'> & {
+    slug: string
+    details: string
+}
+
 export type TypeApproachStep = {
     id: string
     stepNumber: string
     title: string
     description: string
+}
+
+export type TypeApproachStepDetailsEntry = Omit<TypeApproachStep, 'id'> & {
+    details: string
+    boxTitle: string
+    boxList: string
 }
 
 export type TypeInsightEntry = {

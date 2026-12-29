@@ -25,9 +25,61 @@ const articleFixtures: Array<ArticleNode> = [
     },
 ]
 
+const pageFixture: GetInsightArticlesQuery['page'] = {
+    __typename: 'Page',
+    id: 'insight-page',
+    title: 'Insight',
+    pageFields: {
+        __typename: 'PageFields',
+        heroEyebrow: 'Articles',
+        heroTitle: 'Notes from the board.',
+        heroLead: 'Short, practical articles.',
+    },
+}
+
+// Builds the insight page query result around the given articles
+const buildInsightPageData = (
+    articles: Array<ArticleNode>,
+    page = pageFixture,
+): GetInsightArticlesQuery => ({
+    page,
+    posts: {__typename: 'RootQueryToPostConnection', nodes: articles},
+})
+
 describe('InsightContent', () => {
+    it('shows the hero text from the page fields', () => {
+        render(<InsightContent insightPageData={buildInsightPageData([])} />)
+
+        expect(
+            screen.getByRole('heading', {
+                level: 1,
+                name: 'Notes from the board.',
+            }),
+        ).toBeInTheDocument()
+        expect(screen.getByText('Articles')).toBeInTheDocument()
+        expect(
+            screen.getByText('Short, practical articles.'),
+        ).toBeInTheDocument()
+    })
+
+    it('shows the page title when the page fields are missing', () => {
+        const page = {...pageFixture, pageFields: null}
+
+        render(
+            <InsightContent insightPageData={buildInsightPageData([], page)} />,
+        )
+
+        expect(
+            screen.getByRole('heading', {level: 1, name: 'Insight'}),
+        ).toBeInTheDocument()
+    })
+
     it('lists the articles in the order the CMS returns them', () => {
-        render(<InsightContent articles={articleFixtures} />)
+        render(
+            <InsightContent
+                insightPageData={buildInsightPageData(articleFixtures)}
+            />,
+        )
 
         const [newestEntry, olderEntry] = screen.getAllByRole('listitem')
 
@@ -57,14 +109,14 @@ describe('InsightContent', () => {
     it('lists an article without its optional fields', () => {
         render(
             <InsightContent
-                articles={[
+                insightPageData={buildInsightPageData([
                     {
                         ...articleFixtures[0],
                         date: null,
                         excerpt: null,
                         title: null,
                     },
-                ]}
+                ])}
             />,
         )
 
@@ -74,7 +126,9 @@ describe('InsightContent', () => {
     })
 
     it('shows a message with the contact link when there is no article', () => {
-        render(<InsightContent articles={[]} />)
+        render(
+            <InsightContent insightPageData={{page: null, posts: null}} />,
+        )
 
         expect(screen.getByText('No articles yet.')).toBeInTheDocument()
         expect(

@@ -1,0 +1,70 @@
+.approachStepDetailsEntry {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 40px;
+    padding-top: 40px;
+    padding-bottom: 48px;
+    border-top: 2px solid var(--secondary-color);
+}
+
+.approachStepDetailsEntryNumber {
+    color: var(--secondary-color);
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.approachStepDetailsEntryTitle {
+    margin-bottom: 8px;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.approachStepDetailsEntryDescription {
+    margin-bottom: 16px;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.approachStepDetailsEntryText {
+    color: color-mix(in srgb, var(--main-color) 80%, transparent);
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.approachStepDetailsEntryBox {
+    padding: 24px;
+    border-radius: 12px;
+    background-color: var(--pure-white);
+}
+
+.approachStepDetailsEntryBoxTitle {
+    margin-bottom: 12px;
+    color: color-mix(in srgb, var(--main-color) 80%, transparent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.approachStepDetailsEntryBox ul {
+    padding-left: 20px;
+}
+
+.approachStepDetailsEntryBox li {
+    margin-bottom: 8px;
+}
+
+@media only screen and (max-width: 850px) {
+    .approachStepDetailsEntry {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding-top: 28px;
+        padding-bottom: 36px;
+    }
+
+    .approachStepDetailsEntryNumber {
+        font-size: 48px;
+    }
+}

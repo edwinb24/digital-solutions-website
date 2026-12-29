@@ -1,0 +1,40 @@
+.approachSection {
+    background-color: var(--font-color);
+    color: var(--main-color);
+}
+
+.approachIntroduction {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+    margin-bottom: 56px;
+}
+
+.approachIntroduction h2 {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
+.approachIntroduction p {
+    color: color-mix(in srgb, var(--main-color) 80%, transparent);
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.approachSteps {
+    list-style: none;
+}
+
+@media only screen and (max-width: 850px) {
+    .approachIntroduction {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .approachIntroduction h2 {
+        font-size: 30px;
+    }
+}

@@ -8,7 +8,16 @@ export const getInsightArticles: TypedDocumentNode<
     GetInsightArticlesQuery,
     GetInsightArticlesQueryVariables
 > = gql`
-    query getInsightArticles {
+    query getInsightArticles($id: ID!) {
+        page(id: $id) {
+            id
+            title
+            pageFields {
+                heroEyebrow
+                heroTitle
+                heroLead
+            }
+        }
         posts(first: 10) {
             nodes {
                 id

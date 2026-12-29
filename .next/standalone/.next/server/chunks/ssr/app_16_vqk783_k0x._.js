@@ -1,0 +1,3 @@
+module.exports=[50334,a=>{a.v({errorPage:"uHmsfa_errorPage",errorPageTitle:"uHmsfa_errorPageTitle"})},78141,a=>{"use strict";var b=a.i(90944),c=a.i(23123),d=a.i(72131),e=a.i(50334);a.s(["default",0,function({error:a}){return(0,d.useEffect)(()=>{console.error(a)},[a]),(0,b.jsxs)("main",{className:`${c.default.pageNarrowWrapper} ${e.default.errorPage}`,children:[(0,b.jsx)("h1",{className:e.default.errorPageTitle,children:"This page could not load."}),(0,b.jsx)("p",{children:"Please come back in a few minutes."})]})}])}];
+
+//# sourceMappingURL=app_16_vqk783_k0x._.js.map

@@ -1,0 +1,3 @@
+module.exports=[3171,a=>{"use strict";var b=a.i(90944);a.s(["default",0,function(){return(0,b.jsx)("html",{lang:"en",children:(0,b.jsxs)("body",{style:{backgroundColor:"#202023",color:"#eeeeee",fontFamily:"Arial, Helvetica, sans-serif",padding:"120px 20px",textAlign:"center"},children:[(0,b.jsx)("h1",{children:"Sorry, E4 Digital Solutions could not load."}),(0,b.jsx)("p",{children:"Please come back in a few minutes."})]})})}])}];
+
+//# sourceMappingURL=app_global-error_tsx_1kp6l3x33jqb6._.js.map

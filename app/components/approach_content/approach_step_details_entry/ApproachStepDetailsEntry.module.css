@@ -21,6 +21,15 @@
     font-weight: 800;
 }
 
+.approachStepDetailsEntryTitleStep {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .approachStepDetailsEntryDescription {
     margin-bottom: 16px;
     font-size: 19px;

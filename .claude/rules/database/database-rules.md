@@ -16,10 +16,10 @@ These extend `.claude/rules/general-rules.md`, whose naming and enum rules apply
 - **Storage.** Content is stored in the MySQL database of a **headless WordPress** install. It is modeled with custom post types and **ACF** field groups and exposed only through **WPGraphQL**.
 - **No direct database access from this repository.** No SQL, no database drivers and no ORMs. Everything goes through the WPGraphQL endpoint (see `backend/api-rules.md`).
 - **The model is ACF JSON.** Every post type and ACF field group is one ACF JSON file in `cms/acf-json/` (section 6). This is the only form of the model (user decision, 2026-12-25). It replaces the PHP registration in the content-model plugin (task D30, 2026-12-01) and the model made in WordPress admin (task D59, 2026-12-24).
-- **An agent changes the model through the route.** The database-specialist writes a content-model specification. The backend-developer writes the JSON in `cms/acf-json/` and sends it to the CMS through the admin-only REST route of the content-model plugin (section 6). The backend-developer then runs the checks in section 6.2, updates the queries, and opens a PR with the JSON and the front-end change.
-- **Approval comes before the write.** A write through the route is live at once, so the user approves each change before it is sent. A planned task that names the change counts as that approval.
-- **Git equals the CMS.** After every write, the route's export and `cms/acf-json/` are identical. When they differ, for example after an edit in WordPress admin, the backend-developer exports the item through the route into `cms/acf-json/` in a PR.
-- **Until the route exists** (E4 Website Pages, task 2.3), a change to `cms/acf-json/` reaches the CMS only with a release.
+- **The model changes only with a release.** The database-specialist writes a content-model specification. The backend-developer writes the JSON in `cms/acf-json/` in a PR into `main`, and the next release copies it to the CMS (section 6.2).
+- **The front end follows the model.** The types and the tests read the live CMS. So the queries that need a new field go in a second PR, after the release that adds the field.
+- **Approval comes before the PR merges.** The user approves each change to the model. A planned task that names the change counts as that approval.
+- **Never edit the model in WordPress admin.** The JSON wins over an item with the same key in the WordPress database (section 6.3), so git and the CMS stay the same.
 
 ## 2. Content modeling
 
@@ -56,31 +56,27 @@ Every content-model proposal includes:
 5. An example WPGraphQL query in the `api-rules.md` format.
 6. Migration impact (see `migration-rules.md`).
 
-## 6. ACF JSON, the route and the plugin
+## 6. ACF JSON and the plugin
 
 ### 6.1 ACF JSON files
 
-- **One file per item** in `cms/acf-json/`, named `<key>.json`, with the content the route returns for it, so a diff against the export is exact.
+- **One file per item** in `cms/acf-json/`, named `<key>.json`.
 - **Explicit GraphQL types.** Every field group sets `show_in_graphql` to `1`, a camelCase `graphql_field_name` (`serviceFields`), `map_graphql_types_from_location_rules` to `0`, and a non-empty `graphql_types` list with the GraphQL type names (`["Page"]`, `["Service"]`). An empty list attaches the group to no type in WPGraphQL for ACF 3.3. The location rules only place the box in the editor.
 - **Keys and names are permanent.** Saved values are linked to the field `name` (the meta key), the field `key` and the post type slug. Keep them when you change an item. Renaming one is a breaking migration (`migration-rules.md` section 3). New keys follow the patterns `group_e4_<thing>_fields`, `field_e4_<thing>_<field_name>` and `post_type_e4_<thing>`.
-- **Post types:** after a write that adds a post type or changes a `slug`, the user saves WordPress admin → Settings → Permalinks once. Say so in the report and the PR.
+- **Post types:** after a release that adds a post type or changes a `slug`, the user saves WordPress admin → Settings → Permalinks once. Say so in the report and the PR.
 - **Check query.** `cms/check-content-model.graphql` asks for every post type and field group on its type. Add each new item to it in the same change.
 
-### 6.2 The route
+### 6.2 How a change reaches the CMS
 
-- **Where:** the content-model plugin adds it under the REST namespace `e4/v1`. Only an Administrator can call it. Agents call it with the agent's Administrator account, whose details are in the workspace's server notes, never in this repository. The requests are in `README.md`, section "CMS content model".
-- **Safety net:** the route keeps the previous version of each item it changes, refuses deletes, accepts only keys of the E4 patterns in section 6.1, and refuses a field group without a non-empty `graphql_types` list. A delete or a rename follows `migration-rules.md`. After the user approves a delete and the database backup is taken, the user deletes the item in WordPress admin, and the backend-developer removes its JSON file from `cms/acf-json/` in a PR.
-- **After every write**, in this order:
+- **Only a release.** A push to `prod` that changes `cms/acf-json/` or the plugin starts `.github/workflows/deploy-cms.yml`. It copies the files, runs the check query, and restores the previous version when a check fails.
+- **After the release**, in this order:
   1. Run `cms/check-content-model.graphql`. It answers with `data` and no `errors`.
-  2. Export the changed items through the route and diff them against `cms/acf-json/`. The diff is empty.
-  3. Run `yarn codegen`.
-
-  When a check fails, write the previous version back through the route, run the checks again, and report.
-- **One failed call stops the work.** WordPress bans the address after a few failed logins, and the agent's account is an Administrator only while the user allows it. When a call returns 401 or 403, stop and ask the user to check the account and its role.
+  2. Run `yarn codegen`, and commit the new types with the front-end change.
+- **A delete or a rename** follows `migration-rules.md`. After the user approves a delete and the database backup is taken, the backend-developer removes the JSON file from `cms/acf-json/` in a PR. The next release removes the item from the CMS.
 
 ### 6.3 The plugin code
 
-The plugin `cms/e4-content-model/e4-content-model.php` holds the route. ACF loads the ACF JSON from the plugin folder on the CMS (`acf/settings/load_json`). `.github/workflows/deploy-cms.yml` copies the files of `cms/acf-json/` into that folder, next to the plugin, on a push to `prod` that changes either of them (`README.md`, section "CMS content model"). When an item with the same key is also in the WordPress database, the JSON wins.
+The plugin `cms/e4-content-model/e4-content-model.php` tells ACF to load the ACF JSON from the plugin folder on the CMS (`acf/settings/load_json`). `.github/workflows/deploy-cms.yml` copies the files of `cms/acf-json/` into that folder, next to the plugin, on a push to `prod` that changes either of them (`README.md`, section "CMS content model"). When an item with the same key is also in the WordPress database, the JSON wins.
 
 - **One folder of plain files.** The plugin folder holds files only, no subfolders or links. The server folder's setgid bit gives new files the group `www-data`, and rsync would drop that bit on new subfolders. The workflow stops when the folder has a subfolder. Keep the plugin in one file while it stays readable.
 - **PHP style.** The general rules apply where they fit PHP: 4 spaces, single quotes, short array syntax with trailing commas, 80 columns, long descriptive names, and a one-line purpose comment above every named function. Functions are camelCase in the `E4ContentModel` namespace and are hooked as `__NAMESPACE__ . '\<functionName>'`. The plugin header block at the top of the file is the only other comment.

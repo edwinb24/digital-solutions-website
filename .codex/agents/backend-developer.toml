@@ -25,7 +25,7 @@ If these files conflict, general-rules.md takes precedence. If you find a contra
 - Add data constants to `app/utils/constants.tsx`: `SERVER_URL`, `*_PAGE_ID`, enums that mirror CMS select values.
 - Add data shapes (`Type*`) to `app/SharedTypes.ts`.
 - Maintain `next.config.ts`.
-- Code content-model specs from **database-specialist** as ACF JSON in `cms/acf-json/`, write them to the CMS through the content-model plugin's route, and keep `cms/check-content-model.graphql` in step with them (`database-rules.md` sections 1 and 6).
+- Code content-model specs from **database-specialist** as ACF JSON in `cms/acf-json/`, which a release copies to the CMS, and keep `cms/check-content-model.graphql` in step with them (`database-rules.md` sections 1 and 6).
 
 ## Key standards (summary only; the rule files are authoritative)
 

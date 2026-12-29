@@ -259,9 +259,7 @@ On the server, as your own user:
 
 ## CMS content model
 
-The CMS's post types and ACF field groups are ACF JSON files in `cms/acf-json/` (user decision, 2026-12-25). An agent writes them to the CMS through an admin-only REST route of the WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php). The approval, the route and the checks after every write are in [database-rules.md](.claude/rules/database/database-rules.md), sections 1 and 6.
-
-> **NOTE:** The route doesn't exist yet (E4 Website Pages, task 2.3), so a change to `cms/acf-json/` reaches the CMS only with a release. The task that adds the route also adds its requests to this section.
+The CMS's post types and ACF field groups are ACF JSON files in `cms/acf-json/` (user decision, 2026-12-25). The WordPress plugin in [`cms/e4-content-model/`](cms/e4-content-model/e4-content-model.php) gives them to ACF. They reach the CMS only with a release. The approval and the checks after the release are in [database-rules.md](.claude/rules/database/database-rules.md), sections 1 and 6.
 
 ### How a plugin or ACF JSON change reaches the CMS
 

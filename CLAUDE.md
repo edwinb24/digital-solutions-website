@@ -39,7 +39,7 @@ Precedence: the user's instructions, then `general-rules.md`, then the domain ru
 ### Delegation workflow
 
 1. **Classify the task** by the areas it touches, using the table above. A task that touches several areas goes to several agents, in this order:
-   1. `database-specialist`, when CMS content must change. Its spec goes to the backend, which writes the post types and field groups as ACF JSON through the content-model plugin's route once the user approves the change.
+   1. `database-specialist`, when CMS content must change. Its spec goes to the backend, which writes the post types and field groups as ACF JSON in `cms/acf-json/` once the user approves the change. The queries that need the new fields follow after the release that adds them.
    2. `backend-developer`, for queries, data loading and actions. Its data contract goes to the frontend.
    3. `frontend-developer`, for components and CSS.
    4. `qa-engineer`, for the tests the coverage rules require.
@@ -112,4 +112,4 @@ Make sure to replace `<application_name>` with your application name.
 - Ask the user before any command that changes state: pulling or removing images, `docker rm`, `docker run`, restarts, editing files or installs. For these, give the user the command to run as their own account. Don't ask them to widen the read-only user's permissions.
 - For deploys and rollbacks, follow the "Deploying" section of `README.md`. Normal deploys run from `.github/workflows/deploy.yml` on a push to `prod` (a release pull request, merged with a merge commit) that changes `.next/standalone/**`, `Dockerfile`, `.dockerignore` or the workflow.
 - To find out which version is live, look at the image tag in `docker ps --format '{{.Image}}'`. The tag is the short SHA of the deployed commit.
-- **CMS content model:** post types and ACF field groups are ACF JSON in `cms/acf-json/`. An agent writes them through the admin-only route of the plugin in `cms/e4-content-model/`, then checks that the CMS and git match. `.github/workflows/deploy-cms.yml` copies the plugin code and the ACF JSON to the CMS on a push to `prod` that changes them, and restores the previous plugin when the check query fails. The rules are in `database-rules.md` sections 1 and 6, and the process and one-time setup are in the "CMS content model" section of `README.md`.
+- **CMS content model:** post types and ACF field groups are ACF JSON in `cms/acf-json/`. They reach the CMS only with a release: `.github/workflows/deploy-cms.yml` copies the plugin code and the ACF JSON to the CMS on a push to `prod` that changes them, and restores the previous plugin when the check query fails. The rules are in `database-rules.md` sections 1 and 6, and the process and one-time setup are in the "CMS content model" section of `README.md`.

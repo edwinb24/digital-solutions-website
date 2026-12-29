@@ -46,16 +46,11 @@ export const SERVICES_PAGE_ID = 'cG9zdDo0OQ=='
 
 export const APPROACH_PAGE_ID = 'cG9zdDo1MA=='
 
+export const INSIGHT_PAGE_ID = 'cG9zdDo1MQ=='
+
 export const CODE_DOCTORS_SLUG = 'code-doctors'
 
 export const COMPANY_NAME = 'E4 Digital Solutions'
-
-export const MENU_PAGE_LINKS = [
-    {id: 'services-page', link: '/services', title: 'Services'},
-    {id: 'approach-page', link: '/approach', title: 'Approach'},
-    {id: 'insight-page', link: '/insight', title: 'Insight'},
-    {id: 'about-page', link: '/about', title: 'About'},
-]
 
 export const RETURN_TO_HOME_LINK = {
     id: 'return-to-home-link',

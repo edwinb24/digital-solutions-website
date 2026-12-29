@@ -8,5 +8,5 @@ export default async function CodeReviewPage() {
     const page = await fetchPageContent(CODE_REVIEW_PAGE_ID)
     if (!page) notFound()
 
-    return <CodeReviewContent content={page.content} title={page.title} />
+    return <CodeReviewContent {...page} />
 }

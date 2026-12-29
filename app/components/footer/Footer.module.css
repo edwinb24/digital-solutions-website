@@ -1,13 +1,16 @@
 .footer {
-    padding-top: 34px;
-    padding-bottom: 34px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+    border-top: 1px solid color-mix(in srgb, var(--font-color) 8%, transparent);
     background-color: var(--main-color);
-    color: color-mix(in srgb, var(--font-color) 80%, transparent);
-    font-size: 14px;
+    color: var(--font-color);
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .footerContent {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
@@ -16,23 +19,24 @@
 .footerLogo {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .footerLogoIcon {
-    font-size: 20px;
-    color: var(--font-color);
+    font-size: 22px;
 }
 
 .footerLinks {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 10px;
     padding-left: 0;
     list-style: none;
 }
 
 .footerLinksSeparator {
-    margin-right: 8px;
+    margin-right: 10px;
+    color: color-mix(in srgb, var(--font-color) 50%, transparent);
 }
 
 .footerLink {
@@ -41,13 +45,5 @@
 }
 
 .footerLink:hover {
-    color: var(--font-color);
     text-decoration: underline;
-}
-
-@media only screen and (max-width: 850px) {
-    .footerContent {
-        flex-flow: column;
-        align-items: flex-start;
-    }
 }

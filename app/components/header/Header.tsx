@@ -1,6 +1,7 @@
 'use client'
 import sharedClasses from '@/sharedStyles.module.css'
-import {MENU_PAGE_LINKS, START_CONVERSATION_LINK} from '@/utils/constants'
+import type {TypeMenuLink} from '@/SharedTypes'
+import {START_CONVERSATION_LINK} from '@/utils/constants'
 import KnightIcon from '@/utils/icons/knightIcon'
 import Link from 'next/link'
 import {usePathname} from 'next/navigation'
@@ -9,7 +10,7 @@ import HamburgerMenu from './hamburger_menu/HamburgerMenu'
 import classes from './Header.module.css'
 
 // Renders the site header with the logo, the menu and the call to action
-export default function Header() {
+export default function Header({menuLinks}: {menuLinks: Array<TypeMenuLink>}) {
     const currentPath = usePathname()
     const [hamburgerOpen, setHamburgerOpen] = useState(false)
 
@@ -17,17 +18,17 @@ export default function Header() {
         ? classes.headerNavigationOpen
         : ''
 
-    const menuEntries = MENU_PAGE_LINKS.map(pageLink => {
-        const isCurrentPage = `${currentPath}/`.startsWith(`${pageLink.link}/`)
+    const menuEntries = menuLinks.map(menuLink => {
+        const isCurrentPage = `${currentPath}/`.startsWith(`${menuLink.link}/`)
 
         return (
-            <li key={pageLink.id}>
+            <li key={menuLink.id}>
                 <Link
                     aria-current={isCurrentPage ? 'page' : undefined}
                     className={`${classes.headerMenuLink} ${isCurrentPage ? classes.headerMenuLinkActive : ''}`}
-                    href={pageLink.link}
+                    href={menuLink.link}
                 >
-                    {pageLink.title}
+                    {menuLink.title}
                 </Link>
             </li>
         )

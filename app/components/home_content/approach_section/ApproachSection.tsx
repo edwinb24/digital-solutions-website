@@ -1,5 +1,7 @@
 import sharedClasses from '@/sharedStyles.module.css'
 import type {TypeApproachStep} from '@/SharedTypes'
+import {SEE_APPROACH_LINK} from '@/utils/constants'
+import Link from 'next/link'
 import ApproachStepEntry from './approach_step_entry/ApproachStepEntry'
 import classes from './ApproachSection.module.css'
 
@@ -28,6 +30,13 @@ export default function ApproachSection({
                     {approachSectionTitle}
                 </h2>
                 {approachStepList}
+                <Link
+                    className={classes.approachSectionLink}
+                    href={SEE_APPROACH_LINK.link}
+                >
+                    {SEE_APPROACH_LINK.title}{' '}
+                    <span aria-hidden='true'>{'→'}</span>
+                </Link>
             </div>
         </section>
     )

@@ -83,6 +83,12 @@ export const SEE_SERVICES_LINK = {
     title: 'See our services',
 }
 
+export const SEE_APPROACH_LINK = {
+    id: 'see-approach-link',
+    link: '/approach',
+    title: 'See our approach',
+}
+
 export const BOOK_CODE_REVIEW_LINK = {
     id: 'book-code-review-link',
     link: '/code-review',

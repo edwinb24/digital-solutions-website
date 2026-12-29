@@ -31,6 +31,7 @@ export default function HomeContent({
 
     const serviceEntries = publishedServiceNodes.map(serviceNode => ({
         id: serviceNode.id,
+        slug: serviceNode.slug || '',
         title: serviceNode.title || '',
         numberLabel: serviceNode.serviceFields?.numberLabel || '',
         description: serviceNode.serviceFields?.description || '',

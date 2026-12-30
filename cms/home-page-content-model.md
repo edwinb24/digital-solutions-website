@@ -10,7 +10,7 @@ The CMS content model for the home page (task 3.2 of E4 MVP V1), with the fields
 | `SERVICE_ENTRIES` | Posts of the **`service`** post type |
 | `APPROACH_STEPS` | Posts of the **`approach_step`** post type (ACF free has no repeater) |
 
-The menu and button links and the chessboard pieces stay in code. The whole page loads in one WPGraphQL operation.
+The menu and button links and the chessboard animation stay in code. The whole page loads in one WPGraphQL operation.
 
 ## 2. Post types
 

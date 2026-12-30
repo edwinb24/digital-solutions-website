@@ -1,22 +1,17 @@
-import type {
-    TypeChessBoardPiece,
-    TypeChessBoardSquare,
-} from '@/SharedTypes'
-import {CHESS_BOARD_FILES, CHESS_BOARD_RANKS} from '@/utils/constants'
+import {CHESS_BOARD_VIEW_COUNT} from '@/utils/constants'
 
-// Lists the 64 board squares from a8 to h1 with their color and piece
-export const buildChessBoardSquares = (
-    boardPieces: Array<TypeChessBoardPiece>,
-): Array<TypeChessBoardSquare> =>
-    CHESS_BOARD_RANKS.flatMap(rank =>
-        CHESS_BOARD_FILES.map((file, fileIndex) => {
-            const name = `${file}${rank}`
+// Builds the address of a picture that shows one view of the chessboard
+export const buildBoardPictureURL = (
+    folder: string,
+    viewIndex: number,
+): string => `${folder}/view-${String(viewIndex + 1).padStart(2, '0')}.avif`
 
-            return {
-                name,
-                dark: (fileIndex + rank) % 2 === 1,
-                boardPiece:
-                    boardPieces.find(piece => piece.square === name) || null,
-            }
-        }),
-    )
+// Finds how many views the board turns for a mouse position on the screen
+export const findBoardTurn = (
+    mousePosition: number,
+    screenWidth: number,
+): number => {
+    const mouseShare = Math.min(Math.max(mousePosition / screenWidth, 0), 1)
+
+    return (1 - mouseShare) * (CHESS_BOARD_VIEW_COUNT - 1)
+}

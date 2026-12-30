@@ -1,4 +1,4 @@
-import type {CHESS_PIECE, PIECE_COLOR} from '@/utils/constants'
+import type {CHESS_PIECE} from '@/utils/constants'
 
 export type TypeMenuLink = {
     id: string
@@ -45,15 +45,11 @@ export type TypeInsightEntry = {
     link: string
 }
 
-export type TypeChessBoardPiece = {
-    square: string
-    chessPiece: CHESS_PIECE
-    pieceColor: PIECE_COLOR
-    highlighted: boolean
-}
-
-export type TypeChessBoardSquare = {
-    name: string
-    dark: boolean
-    boardPiece: TypeChessBoardPiece | null
+export type TypeChessBoardViews = {
+    folder: string
+    height: number
+    pictureFormat: 'RED' | 'RGBA'
+    storageFormat: 'R8' | 'RGBA8'
+    uniformName: string
+    width: number
 }

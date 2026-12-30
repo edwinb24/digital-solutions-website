@@ -65,6 +65,22 @@ To check an edit, wait a minute, open the page, then reload it after a few secon
 
 The time is `revalidate` in `app/layout.tsx`. The rules for it are in [backend-rules.md](.claude/rules/backend/backend-rules.md), section 4.
 
+## Home page chessboard
+
+The chessboard behind the home page banner is a 3D scene that was rendered in Blender. It turns up to 12 degrees to each side when the mouse moves left or right. Moving the mouse up or down and scrolling do nothing.
+
+| Pictures in `public/chess-board/` | Number | Size | What they show |
+|---|---|---|---|
+| `color/view-01.avif` to `view-25.avif` | 25 | 2400 × 800 | The board in color, one view for each degree. View 1 is for the mouse at the right edge, view 25 for the left edge |
+| `depth/view-01.avif` to `view-25.avif` | 25 | 1200 × 400 | How near each point of the same view is (white is near) |
+| `mobile.avif` | 1 | 1080 × 1350 | The still board for screens up to 850px |
+
+- **Still picture first:** the page shows `color/view-13.avif`, the middle view, until every view has loaded. Visitors with a touch screen, a screen up to 850px, reduced motion or a browser without WebGL 2 see only a still picture. Their browser doesn't download the other views.
+- **Movement:** `ChessBoardCanvas.tsx` follows the mouse with GSAP. `CHESS_BOARD_MOVEMENT` in `app/utils/constants.tsx` holds the times in seconds: longer times make the board slower and softer.
+- **Views between the pictures:** for every screen refresh, the two shaders in `app/utils/constants.tsx` calculate the exact view from the two nearest pictures and their depth.
+- **Color filter:** the layer on top of the picture is `.homeBannerBackdrop` in `HomeBanner.module.css`. It also keeps the text readable, so check the text contrast after a change.
+- **New pictures:** keep the same file names. If the number or the size of the views changes, update the `CHESS_BOARD_` constants. The numbers at the top of `CHESS_BOARD_VERTEX_SHADER` describe the Blender camera, so they change with the camera. The Blender scene is not in this repository.
+
 ## Deploying
 
 The app runs in a Docker container on an Ubuntu server, behind an Apache reverse proxy that handles HTTPS. The container listens on `127.0.0.1:3000` only. Images are stored in GitHub Container Registry (GHCR) as `ghcr.io/edwinb24/digital-solutions-website`, tagged with the short commit SHA and `latest`. The package is public, like this repository, so the server pulls it without a login. The image contains only the committed `.next/standalone` folder, never a `.env` file.

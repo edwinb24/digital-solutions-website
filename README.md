@@ -69,18 +69,18 @@ The time is `revalidate` in `app/layout.tsx`. The rules for it are in [backend-r
 
 The chessboard behind the home page banner is a 3D scene that was rendered in Blender. It turns up to 30 degrees to each side when the mouse moves left or right. Moving the mouse up or down and scrolling do nothing.
 
-| Pictures in `public/chess-board/` | Number | Size | What they show |
+| Files in `public/chess-board/` | Number | Size | What they hold |
 |---|---|---|---|
-| `color/view-01.avif` to `view-31.avif` | 31 | 2400 × 800 | The board in color, one view for every 2 degrees. View 1 is for the mouse at the right edge, view 31 for the left edge |
-| `depth/view-01.avif` to `view-31.avif` | 31 | 1200 × 400 | How near each point of the same view is (white is near) |
+| `color/view-01.avif` to `view-31.avif` | 31 | 3456 × 1152 | The board in color, one view for every 2 degrees. View 1 is for the mouse at the right edge, view 31 for the left edge |
+| `shapes.bin` | 1 | 204 KB | Light 3D shapes of the pieces, the board and the table, in the same places as in the pictures. `readBoardShapes` in `app/utils/chessBoardHandler.ts` reads it |
 | `mobile.avif` | 1 | 1080 × 1350 | The still board for screens up to 850px |
 
-- **Still picture first:** the page shows `color/view-16.avif`, the middle view, until every view has loaded. Visitors with a touch screen, a screen up to 850px, reduced motion or a browser without WebGL 2 see only a still picture. Their browser doesn't download the other views.
+- **Still picture first:** the page shows `color/view-16.avif`, the middle view, until every view has loaded. Visitors with a touch screen, a screen up to 850px, reduced motion or a browser without WebGL 2 see only a still picture. Their browser doesn't download the other views and the shapes, which are 6 MB in total.
 - **Movement:** `ChessBoardCanvas.tsx` follows the mouse with GSAP. `CHESS_BOARD_MOVEMENT` in `app/utils/constants.tsx` holds the times in seconds: longer times make the board slower and softer.
 - **Graphics failures:** when the browser loses the graphics card, the still picture shows again and the movement starts again. After `CHESS_BOARD_RESTART_LIMIT` new starts, the still picture stays.
-- **Views between the pictures:** for every screen refresh, the two shaders in `app/utils/constants.tsx` calculate the exact view from the two nearest pictures and their depth.
+- **Views between the pictures:** for every screen refresh, the graphics card draws the shapes at the exact angle and covers them with the two nearest pictures, so the outlines are sharp at every angle. The color of a place that both pictures hide comes from another view. `app/utils/boardGraphicsHandler.ts` prepares the graphics card, and the shaders are in `app/utils/constants.tsx`.
 - **Color filter:** the layer on top of the picture is `.homeBannerBackdrop` in `HomeBanner.module.css`. It also keeps the text readable, so check the text contrast after a change.
-- **New pictures:** keep the same file names. If the number or the size of the views changes, update the `CHESS_BOARD_` constants. The numbers at the top of `CHESS_BOARD_VERTEX_SHADER` describe the Blender camera, so they change with the camera. The Blender scene is not in this repository.
+- **New pictures:** keep the same file names, and make `shapes.bin` again from the same scene, because the shapes must match the pictures. If the number or the size of the views changes, update the `CHESS_BOARD_` constants. The numbers at the top of `CHESS_BOARD_CAMERA` describe the Blender camera and the views, so they change with them. The Blender scene is not in this repository.
 
 ## Deploying
 

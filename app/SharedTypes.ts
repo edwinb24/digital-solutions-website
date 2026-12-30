@@ -45,11 +45,23 @@ export type TypeInsightEntry = {
     link: string
 }
 
-export type TypeChessBoardViews = {
-    folder: string
+export type TypeChessBoardPart = {
+    firstTriangleCorner: number
+    place: Array<number>
+    triangleCornerCount: number
+}
+
+export type TypeChessBoardShapes = {
+    corners: Int16Array<ArrayBuffer>
+    parts: Array<TypeChessBoardPart>
+    triangles: Uint16Array<ArrayBuffer>
+}
+
+export type TypeChessBoardTexture = {
     height: number
-    pictureFormat: 'RED' | 'RGBA'
-    storageFormat: 'R8' | 'RGBA8'
+    layerCount: number
+    storageFormat: 'DEPTH_COMPONENT16' | 'R8' | 'RG8' | 'RGBA8'
+    textureUnit: number
     uniformName: string
     width: number
 }

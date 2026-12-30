@@ -1,15 +1,37 @@
 'use client'
-import type {TypeChessBoardViews} from '@/SharedTypes'
-import {buildBoardPictureURL, findBoardTurn} from '@/utils/chessBoardHandler'
+import type {TypeChessBoardPart} from '@/SharedTypes'
 import {
-    CHESS_BOARD_COLOR_VIEWS,
-    CHESS_BOARD_DEPTH_VIEWS,
-    CHESS_BOARD_FRAGMENT_SHADER,
+    buildBoardProgram,
+    connectBoardTextures,
+    createBoardTexture,
+    drawBoardParts,
+    storeBoardDepths,
+    storeBoardPicture,
+    storeBoardShapes,
+} from '@/utils/boardGraphicsHandler'
+import {
+    buildBoardPictureURL,
+    findBoardTurn,
+    findCoveringScale,
+    readBoardShapes,
+} from '@/utils/chessBoardHandler'
+import {
+    CHESS_BOARD_COLOR_FRAGMENT_SHADER,
+    CHESS_BOARD_DEPTH_FRAGMENT_SHADER,
+    CHESS_BOARD_DEPTH_TEXTURE,
+    CHESS_BOARD_LIGHT_TEXTURE,
     CHESS_BOARD_MIDDLE_VIEW,
     CHESS_BOARD_MOVEMENT,
     CHESS_BOARD_MOVEMENT_MEDIA_QUERY,
+    CHESS_BOARD_OUTLINE_WIDTH,
+    CHESS_BOARD_PICTURE_FRAGMENT_SHADER,
+    CHESS_BOARD_PICTURE_TEXTURE,
+    CHESS_BOARD_PICTURE_VERTEX_SHADER,
+    CHESS_BOARD_PICTURES,
     CHESS_BOARD_RESTART_LIMIT,
-    CHESS_BOARD_VERTEX_SHADER,
+    CHESS_BOARD_SHAPE_VERTEX_SHADER,
+    CHESS_BOARD_SHAPES_URL,
+    CHESS_BOARD_TINT_TEXTURE,
     CHESS_BOARD_VIEW_COUNT,
 } from '@/utils/constants'
 import {gsap} from 'gsap'
@@ -34,89 +56,88 @@ export default function ChessBoardCanvas() {
         const followMouse = () => {
             const graphics = canvas?.getContext('webgl2', {
                 antialias: false,
-                depth: false,
                 failIfMajorPerformanceCaveat: true,
             })
-            if (!graphics) return
+            if (!canvas || !graphics) return
 
-            const boardProgram = graphics.createProgram()
             const boardTurn = {
                 aimed: CHESS_BOARD_MIDDLE_VIEW,
                 current: CHESS_BOARD_MIDDLE_VIEW,
                 drawn: CHESS_BOARD_MIDDLE_VIEW,
             }
-            const boardViews = [
-                CHESS_BOARD_COLOR_VIEWS,
-                CHESS_BOARD_DEPTH_VIEWS,
-            ]
             const movementController = new AbortController()
             const {signal} = movementController
+            const boardProgram = buildBoardProgram(
+                graphics,
+                CHESS_BOARD_SHAPE_VERTEX_SHADER,
+                CHESS_BOARD_COLOR_FRAGMENT_SHADER,
+            )
+            const depthProgram = buildBoardProgram(
+                graphics,
+                CHESS_BOARD_SHAPE_VERTEX_SHADER,
+                CHESS_BOARD_DEPTH_FRAGMENT_SHADER,
+            )
+            const pictureProgram = buildBoardProgram(
+                graphics,
+                CHESS_BOARD_PICTURE_VERTEX_SHADER,
+                CHESS_BOARD_PICTURE_FRAGMENT_SHADER,
+            )
+            const programs = [boardProgram, depthProgram, pictureProgram]
+            const layerFrame = graphics.createFramebuffer()
+            const shapeBuffers: Array<WebGLBuffer> = []
+            const textures: Array<WebGLTexture> = []
 
-            // Adds one of the two shaders that calculate the view to draw
-            const addShader = (shaderType: number, shaderSource: string) => {
-                const shader = graphics.createShader(shaderType)
-                if (!shader) return
+            // Downloads a file of the board after the rest of the page
+            const fetchBoardFile = async (fileURL: string) => {
+                const response = await fetch(fileURL, {
+                    priority: 'low',
+                    signal,
+                })
 
-                graphics.shaderSource(shader, shaderSource)
-                graphics.compileShader(shader)
-                graphics.attachShader(boardProgram, shader)
+                return response.blob()
             }
 
-            // Makes a texture with an empty layer for each view of the board
-            const createTexture = (
-                {height, storageFormat, width}: TypeChessBoardViews,
-                textureUnit: number,
-            ) => {
-                const texture = graphics.createTexture()
-
-                graphics.activeTexture(graphics.TEXTURE0 + textureUnit)
-                graphics.bindTexture(graphics.TEXTURE_2D_ARRAY, texture)
-                graphics.texParameteri(
-                    graphics.TEXTURE_2D_ARRAY,
-                    graphics.TEXTURE_MIN_FILTER,
-                    graphics.LINEAR,
+            // Puts the shapes and all views of the board on the graphics card
+            const loadBoard = async () => {
+                const pictureURLs = Array.from(
+                    {length: CHESS_BOARD_VIEW_COUNT},
+                    (_, viewIndex) =>
+                        buildBoardPictureURL(
+                            CHESS_BOARD_PICTURES.folder,
+                            viewIndex,
+                        ),
                 )
-                graphics.texParameteri(
-                    graphics.TEXTURE_2D_ARRAY,
-                    graphics.TEXTURE_WRAP_S,
-                    graphics.CLAMP_TO_EDGE,
-                )
-                graphics.texParameteri(
-                    graphics.TEXTURE_2D_ARRAY,
-                    graphics.TEXTURE_WRAP_T,
-                    graphics.CLAMP_TO_EDGE,
-                )
-                graphics.texStorage3D(
-                    graphics.TEXTURE_2D_ARRAY,
-                    1,
-                    graphics[storageFormat],
-                    width,
-                    height,
-                    CHESS_BOARD_VIEW_COUNT,
-                )
-
-                return texture
-            }
-
-            // Fills the layers of a texture with every picture of one kind
-            const loadViews = async (
-                {folder, height, pictureFormat, width}: TypeChessBoardViews,
-                textureUnit: number,
-            ) => {
-                const pictureFiles = await Promise.all(
-                    Array.from(
-                        {length: CHESS_BOARD_VIEW_COUNT},
-                        async (_, viewIndex) => {
-                            const response = await fetch(
-                                buildBoardPictureURL(folder, viewIndex),
-                                {priority: 'low', signal},
-                            )
-
-                            return response.blob()
-                        },
+                const [shapesFile, ...pictureFiles] = await Promise.all(
+                    [CHESS_BOARD_SHAPES_URL, ...pictureURLs].map(
+                        fetchBoardFile,
                     ),
                 )
+                const shapes = readBoardShapes(await shapesFile.arrayBuffer())
 
+                signal.throwIfAborted()
+                const [lightViews, tintViews, depthViews, pictureTexture] = [
+                    CHESS_BOARD_LIGHT_TEXTURE,
+                    CHESS_BOARD_TINT_TEXTURE,
+                    CHESS_BOARD_DEPTH_TEXTURE,
+                    CHESS_BOARD_PICTURE_TEXTURE,
+                ].map(boardTexture =>
+                    createBoardTexture(graphics, boardTexture),
+                )
+                textures.push(lightViews, tintViews, depthViews, pictureTexture)
+                shapeBuffers.push(...storeBoardShapes(graphics, shapes))
+                programs.forEach(program =>
+                    connectBoardTextures(graphics, program),
+                )
+
+                graphics.enable(graphics.CULL_FACE)
+                graphics.enable(graphics.DEPTH_TEST)
+                graphics.bindFramebuffer(graphics.FRAMEBUFFER, layerFrame)
+                storeBoardDepths(
+                    graphics,
+                    depthProgram,
+                    depthViews,
+                    shapes.parts,
+                )
                 for (const [viewIndex, pictureFile] of pictureFiles.entries()) {
                     const picture = await createImageBitmap(pictureFile, {
                         colorSpaceConversion: 'none',
@@ -124,43 +145,43 @@ export default function ChessBoardCanvas() {
                     })
 
                     signal.throwIfAborted()
-                    graphics.activeTexture(graphics.TEXTURE0 + textureUnit)
-                    graphics.texSubImage3D(
-                        graphics.TEXTURE_2D_ARRAY,
-                        0,
-                        0,
-                        0,
-                        viewIndex,
-                        width,
-                        height,
-                        1,
-                        graphics[pictureFormat],
-                        graphics.UNSIGNED_BYTE,
+                    storeBoardPicture(
+                        graphics,
+                        pictureProgram,
+                        lightViews,
+                        tintViews,
                         picture,
+                        viewIndex,
                     )
                     picture.close()
                 }
+                graphics.bindFramebuffer(graphics.FRAMEBUFFER, null)
+                graphics.deleteTexture(pictureTexture)
+
+                const graphicsError = graphics.getError()
+                if (graphicsError !== graphics.NO_ERROR) {
+                    throw new Error(`Graphics error ${graphicsError}`)
+                }
+
+                return shapes.parts
             }
 
             // Shows the still picture again and frees the graphics card
             const stopMovement = () => {
                 movementController.abort()
                 gsap.killTweensOf(boardTurn)
-                boardTextures.forEach(texture => {
-                    graphics.deleteTexture(texture)
-                })
-                graphics.deleteProgram(boardProgram)
+                programs.forEach(program => graphics.deleteProgram(program))
+                shapeBuffers.forEach(buffer => graphics.deleteBuffer(buffer))
+                textures.forEach(texture => graphics.deleteTexture(texture))
+                graphics.deleteFramebuffer(layerFrame)
                 graphics.clear(graphics.COLOR_BUFFER_BIT)
             }
 
-            // Starts the movement when every picture is on the graphics card
+            // Starts the movement when the board is on the graphics card
             const startMovement = async () => {
+                let boardParts: Array<TypeChessBoardPart>
                 try {
-                    await Promise.all(boardViews.map(loadViews))
-                    const graphicsError = graphics.getError()
-                    if (graphicsError !== graphics.NO_ERROR) {
-                        throw new Error(`Graphics error ${graphicsError}`)
-                    }
+                    boardParts = await loadBoard()
                 } catch (e) {
                     if (signal.aborted) return
 
@@ -170,26 +191,56 @@ export default function ChessBoardCanvas() {
                 }
 
                 graphics.useProgram(boardProgram)
-                boardViews.forEach(({uniformName}, textureUnit) => {
-                    graphics.uniform1i(
-                        graphics.getUniformLocation(boardProgram, uniformName),
-                        textureUnit,
-                    )
-                })
-
+                graphics.uniform1f(
+                    graphics.getUniformLocation(boardProgram, 'outlineWidth'),
+                    CHESS_BOARD_OUTLINE_WIDTH,
+                )
+                const shareLocation = graphics.getUniformLocation(
+                    boardProgram,
+                    'visibleShare',
+                )
                 const turnLocation = graphics.getUniformLocation(
                     boardProgram,
                     'boardTurn',
                 )
+
+                // Draws the board from the side to which it has turned
+                const drawBoard = () => {
+                    boardTurn.drawn = boardTurn.current
+                    graphics.uniform1f(turnLocation, boardTurn.current)
+                    drawBoardParts(graphics, boardParts)
+                }
+
+                // Gives the canvas exactly one pixel for each screen pixel
+                const fitCanvas = () => {
+                    const {clientHeight, clientWidth} = canvas
+                    const coveringScale = findCoveringScale(
+                        clientWidth,
+                        clientHeight,
+                    )
+                    const pixelScale = Math.min(
+                        window.devicePixelRatio,
+                        1 / coveringScale,
+                    )
+
+                    canvas.height = Math.round(clientHeight * pixelScale)
+                    canvas.width = Math.round(clientWidth * pixelScale)
+                    graphics.viewport(0, 0, canvas.width, canvas.height)
+                    graphics.uniform2f(
+                        shareLocation,
+                        clientWidth /
+                            (CHESS_BOARD_PICTURES.width * coveringScale),
+                        clientHeight /
+                            (CHESS_BOARD_PICTURES.height * coveringScale),
+                    )
+                    drawBoard()
+                }
+
                 const turnBoard = gsap.quickTo(boardTurn, 'current', {
                     duration: CHESS_BOARD_MOVEMENT.boardDuration,
                     ease: CHESS_BOARD_MOVEMENT.ease,
                     onUpdate: () => {
-                        if (boardTurn.current === boardTurn.drawn) return
-
-                        boardTurn.drawn = boardTurn.current
-                        graphics.uniform1f(turnLocation, boardTurn.current)
-                        graphics.drawArrays(graphics.TRIANGLES, 0, 3)
+                        if (boardTurn.current !== boardTurn.drawn) drawBoard()
                     },
                 })
                 const aimBoard = gsap.quickTo(boardTurn, 'aimed', {
@@ -197,7 +248,12 @@ export default function ChessBoardCanvas() {
                     ease: CHESS_BOARD_MOVEMENT.ease,
                     onUpdate: () => turnBoard(boardTurn.aimed),
                 })
+                const canvasObserver = new ResizeObserver(fitCanvas)
 
+                canvasObserver.observe(canvas)
+                signal.addEventListener('abort', () => {
+                    canvasObserver.disconnect()
+                })
                 window.addEventListener(
                     'mousemove',
                     ({clientX}) => {
@@ -207,10 +263,6 @@ export default function ChessBoardCanvas() {
                 )
             }
 
-            addShader(graphics.VERTEX_SHADER, CHESS_BOARD_VERTEX_SHADER)
-            addShader(graphics.FRAGMENT_SHADER, CHESS_BOARD_FRAGMENT_SHADER)
-            graphics.linkProgram(boardProgram)
-            const boardTextures = boardViews.map(createTexture)
             startMovement()
 
             return stopMovement
@@ -230,10 +282,8 @@ export default function ChessBoardCanvas() {
     return (
         <canvas
             className={classes.chessBoardLayer}
-            height={CHESS_BOARD_COLOR_VIEWS.height}
             key={lostCanvasCount}
             ref={canvasReference}
-            width={CHESS_BOARD_COLOR_VIEWS.width}
         ></canvas>
     )
 }

@@ -1,7 +1,7 @@
 import {expect, type Page, test} from '@playwright/test'
 
 const BOARD_AREA = {height: 300, width: 1280, x: 0, y: 200}
-const HALF_VIEW_DIFFERENCE = 4.4
+const HALF_VIEW_DIFFERENCE = 4
 const MOVEMENT_POLLING = {intervals: [250], timeout: 30000}
 const SCREEN_MIDDLE = 640
 const SCREEN_PART_FOR_HALF_VIEW = 21

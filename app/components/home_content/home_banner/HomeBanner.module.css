@@ -11,9 +11,12 @@
     background:
         radial-gradient(
             ellipse 660px 70% at 50% 53%,
-            color-mix(in srgb, var(--main-color) 63%, transparent),
-            color-mix(in srgb, var(--main-color) 62%, transparent) 58%,
+            color-mix(in srgb, var(--main-color) 65%, transparent) 58%,
             transparent
+        ),
+        linear-gradient(
+            color-mix(in srgb, var(--main-color) 60%, transparent) 64px,
+            transparent 128px
         ),
         linear-gradient(transparent 72%, var(--main-alternative-color));
 }

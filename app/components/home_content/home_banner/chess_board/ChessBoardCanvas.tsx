@@ -8,6 +8,7 @@ import {
     CHESS_BOARD_MIDDLE_VIEW,
     CHESS_BOARD_MOVEMENT,
     CHESS_BOARD_MOVEMENT_MEDIA_QUERY,
+    CHESS_BOARD_RESTART_LIMIT,
     CHESS_BOARD_VERTEX_SHADER,
     CHESS_BOARD_VIEW_COUNT,
 } from '@/utils/constants'
@@ -21,6 +22,8 @@ export default function ChessBoardCanvas() {
     const [lostCanvasCount, setLostCanvasCount] = useState(0)
 
     useEffect(() => {
+        if (lostCanvasCount > CHESS_BOARD_RESTART_LIMIT) return
+
         const canvas = canvasReference.current
 
         // Puts a new canvas in place of one that lost the graphics card
@@ -154,6 +157,9 @@ export default function ChessBoardCanvas() {
             const startMovement = async () => {
                 try {
                     await Promise.all(boardViews.map(loadViews))
+                    if (graphics.getError() !== graphics.NO_ERROR) {
+                        throw new Error('The graphics card is out of memory.')
+                    }
                 } catch (e) {
                     if (signal.aborted) return
 

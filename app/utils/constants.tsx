@@ -146,6 +146,8 @@ export const CHESS_BOARD_MOVEMENT = {
     mouseDuration: 1,
 }
 
+export const CHESS_BOARD_RESTART_LIMIT = 3
+
 export const CHESS_BOARD_MOVEMENT_MEDIA_QUERY =
     '(hover: hover) and (min-width: 851px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 

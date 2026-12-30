@@ -77,6 +77,7 @@ The chessboard behind the home page banner is a 3D scene that was rendered in Bl
 
 - **Still picture first:** the page shows `color/view-13.avif`, the middle view, until every view has loaded. Visitors with a touch screen, a screen up to 850px, reduced motion or a browser without WebGL 2 see only a still picture. Their browser doesn't download the other views.
 - **Movement:** `ChessBoardCanvas.tsx` follows the mouse with GSAP. `CHESS_BOARD_MOVEMENT` in `app/utils/constants.tsx` holds the times in seconds: longer times make the board slower and softer.
+- **Graphics failures:** when the browser loses the graphics card, the still picture shows again and the movement starts again. After `CHESS_BOARD_RESTART_LIMIT` new starts, the still picture stays.
 - **Views between the pictures:** for every screen refresh, the two shaders in `app/utils/constants.tsx` calculate the exact view from the two nearest pictures and their depth.
 - **Color filter:** the layer on top of the picture is `.homeBannerBackdrop` in `HomeBanner.module.css`. It also keeps the text readable, so check the text contrast after a change.
 - **New pictures:** keep the same file names. If the number or the size of the views changes, update the `CHESS_BOARD_` constants. The numbers at the top of `CHESS_BOARD_VERTEX_SHADER` describe the Blender camera, so they change with the camera. The Blender scene is not in this repository.

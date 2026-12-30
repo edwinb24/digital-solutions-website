@@ -19,6 +19,8 @@ const FRAMES_PER_SECOND = 60
 const LEFT_EDGE = 0
 const LEFT_EDGE_TURN = 24
 const MIDDLE_TURN = 12
+const NO_ERROR = 0
+const OUT_OF_MEMORY = 1285
 const PICTURE_COUNT = 50
 const RIGHT_EDGE = window.innerWidth
 const RIGHT_EDGE_TURN = 0
@@ -27,6 +29,7 @@ const STILL_PICTURE = 'still picture'
 const cardTextures = new Set<Array<string>>()
 
 let brokenPictureURL = ''
+let graphicsError = NO_ERROR
 let mediaChangeListeners: Array<() => void> = []
 let pictureRequests: Array<AbortSignal> = []
 let releasedPictureCount = 0
@@ -51,6 +54,7 @@ const createGraphicsCard = () => {
         listPictureURLs(pictureKind).join()
 
     return {
+        NO_ERROR,
         TEXTURE0: 0,
         activeTexture: (textureUnit: number) => {
             activeUnit = textureUnit
@@ -90,6 +94,7 @@ const createGraphicsCard = () => {
                 boardComplete ? uniformValues.boardTurn : BROKEN_PICTURE,
             )
         },
+        getError: () => graphicsError,
         getUniformLocation: (_: unknown, uniformName: string) => uniformName,
         linkProgram: (program: GraphicsProgram) => {
             program.linked = program.shaderCount === 2
@@ -185,6 +190,7 @@ describe('ChessBoardCanvas', () => {
     beforeEach(() => {
         brokenPictureURL = ''
         cardTextures.clear()
+        graphicsError = NO_ERROR
         mediaChangeListeners = []
         pictureRequests = []
         releasedPictureCount = 0
@@ -310,6 +316,19 @@ describe('ChessBoardCanvas', () => {
         expect(shownPictures.at(-1)).toBe(STILL_PICTURE)
     })
 
+    it('keeps the still picture when the card has no memory', async () => {
+        const errorLog = jest.spyOn(console, 'error').mockReturnValue()
+        graphicsError = OUT_OF_MEMORY
+
+        render(<ChessBoardCanvas />)
+        await waitFor(() => expect(errorLog).toHaveBeenCalled())
+        await moveMouse(LEFT_EDGE)
+        playAnimation()
+
+        expect(cardTextures.size).toBe(0)
+        expect(shownPictures.at(-1)).toBe(STILL_PICTURE)
+    })
+
     it('stops during a turn when the screen gets narrow', async () => {
         await renderLoadedBoard()
         await moveMouse(LEFT_EDGE)
@@ -353,6 +372,20 @@ describe('ChessBoardCanvas', () => {
         expect(container.querySelector('canvas')).toBeInTheDocument()
     })
 
+    it('starts at most four times when the graphics always fail', () => {
+        const {container} = render(<ChessBoardCanvas />)
+
+        for (let failureCount = 0; failureCount < 10; failureCount += 1) {
+            act(() => {
+                container
+                    .querySelector('canvas')!
+                    .dispatchEvent(new Event('webglcontextlost'))
+            })
+        }
+
+        expect(pictureRequests).toHaveLength(4 * PICTURE_COUNT)
+    })
+
     it('frees the graphics card when the visitor leaves', async () => {
         const {unmount} = await renderLoadedBoard()
         const usedTextureCount = cardTextures.size
@@ -368,7 +401,9 @@ describe('ChessBoardCanvas', () => {
         const {unmount} = render(<ChessBoardCanvas />)
 
         unmount()
-        await new Promise(resolve => setTimeout(resolve, 50))
+        await Promise.allSettled(
+            jest.mocked(window.fetch).mock.results.map(({value}) => value),
+        )
 
         expect(pictureRequests).toHaveLength(PICTURE_COUNT)
         pictureRequests.forEach(signal => expect(signal.aborted).toBe(true))

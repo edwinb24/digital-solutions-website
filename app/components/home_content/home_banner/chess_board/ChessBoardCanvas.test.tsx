@@ -325,6 +325,7 @@ describe('ChessBoardCanvas', () => {
         await moveMouse(LEFT_EDGE)
         playAnimation()
 
+        expect(errorLog).toHaveBeenCalledWith(new Error('Graphics error 1285'))
         expect(cardTextures.size).toBe(0)
         expect(shownPictures.at(-1)).toBe(STILL_PICTURE)
     })

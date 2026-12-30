@@ -157,8 +157,9 @@ export default function ChessBoardCanvas() {
             const startMovement = async () => {
                 try {
                     await Promise.all(boardViews.map(loadViews))
-                    if (graphics.getError() !== graphics.NO_ERROR) {
-                        throw new Error('The graphics card is out of memory.')
+                    const graphicsError = graphics.getError()
+                    if (graphicsError !== graphics.NO_ERROR) {
+                        throw new Error(`Graphics error ${graphicsError}`)
                     }
                 } catch (e) {
                     if (signal.aborted) return

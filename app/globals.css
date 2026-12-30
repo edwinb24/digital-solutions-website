@@ -9,6 +9,11 @@
     --board-dark-square-color: #0b0e2c;
     --board-hero-square-color: #12163a;
     --muted-piece-color: #7d86b0;
+    --note-color: #a89a87;
+    --note-draft-color: #d9875c;
+    --note-finished-color: #a9b37c;
+    --note-shade-color: #030302;
+    --code-font-family: 'Cascadia Code', Consolas, Menlo, monospace;
     --style-font-family: var(--manrope-font), sans-serif;
     --header-height: 84px;
     --pure-white: #ffffff;

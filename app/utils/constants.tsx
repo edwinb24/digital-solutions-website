@@ -1,4 +1,4 @@
-import type {TypeChessBoardTexture} from '@/SharedTypes'
+import type {TypeChessBoardNote, TypeChessBoardTexture} from '@/SharedTypes'
 import type {ReactElement} from 'react'
 import BishopIcon from './icons/bishopIcon'
 import KingIcon from './icons/kingIcon'
@@ -119,6 +119,13 @@ export const CHESS_BOARD_MIDDLE_VIEW = (CHESS_BOARD_VIEW_COUNT - 1) / 2
 export const CHESS_BOARD_PICTURES = {
     folder: '/chess-board/color',
     height: 1152,
+    verticalPosition: 0.55,
+    width: 3456,
+}
+
+export const CHESS_BOARD_DESKTOP_IMAGE = {
+    height: 1152,
+    url: '/chess-board/desktop.avif',
     width: 3456,
 }
 
@@ -130,9 +137,17 @@ export const CHESS_BOARD_MOBILE_IMAGE = {
 
 export const CHESS_BOARD_SHAPES_URL = '/chess-board/shapes.bin'
 
-export const CHESS_BOARD_PART_LENGTH = 6
+export const CHESS_BOARD_PART_LENGTH = 14
 
-export const CHESS_BOARD_CORNER_LENGTH = 6
+export const CHESS_BOARD_WOOD_CORNER_LENGTH = 8
+
+export const CHESS_BOARD_DRAFT_CORNER_LENGTH = 4
+
+export const CHESS_BOARD_LINE_LENGTH = 12
+
+export const CHESS_BOARD_ATTRIBUTE_LENGTH = 4
+
+export const CHESS_BOARD_BORDER_REACH = 5.6
 
 export const CHESS_BOARD_LIGHT_TEXTURE: TypeChessBoardTexture = {
     height: 1152,
@@ -192,28 +207,98 @@ export const CHESS_BOARD_MOVEMENT_MEDIA_QUERY =
 export const NARROW_SCREEN_MEDIA_QUERY =
     'only screen and (max-width: 850px)'
 
-const CHESS_BOARD_CAMERA = `
-const vec3 BOARD_MIDDLE = vec3(-0.10391, -0.40703, 10.22856);
+export const CHESS_BOARD_CAMERA = {
+    boardMiddle: [-0.10391, -0.40703, 10.22856],
+    middleHeading: 71,
+    pictureWidth: 1.802705,
+    pitch: 12.5,
+    turnPerView: 2,
+}
+
+const CHESS_BOARD_ROOK_NOTE = {
+    draftText: 'limit requests',
+    fileName: 'Rook.tsx',
+    finishedText: 'requests limited',
+    pieceWidth: 0.34,
+    place: [-3.46, -3.52, 0.86],
+}
+
+export const CHESS_BOARD_NOTES: Array<TypeChessBoardNote> = [
+    {
+        draftText: 'hide API keys',
+        fileName: 'King.tsx',
+        finishedText: 'API keys hidden',
+        hasReplacement: false,
+        isRightOfPiece: false,
+        pieceWidth: 0.28,
+        place: [-3.5, 1.53, 1.48],
+    },
+    {
+        ...CHESS_BOARD_ROOK_NOTE,
+        hasReplacement: true,
+        isRightOfPiece: false,
+    },
+    {
+        ...CHESS_BOARD_ROOK_NOTE,
+        hasReplacement: false,
+        isRightOfPiece: true,
+    },
+    {
+        draftText: 'check the login',
+        fileName: 'King.tsx',
+        finishedText: 'login checked',
+        hasReplacement: false,
+        isRightOfPiece: true,
+        pieceWidth: 0.28,
+        place: [3.5, -2.46, 1.48],
+    },
+    {
+        draftText: 'write the tests',
+        fileName: 'Pawn.tsx',
+        finishedText: '214 tests pass',
+        hasReplacement: false,
+        isRightOfPiece: true,
+        pieceWidth: 0.36,
+        place: [2.5, -3.47, 0.17],
+    },
+]
+
+export const CHESS_BOARD_NOTE_LIMITS = {
+    buttonWidth: 109,
+    finishedDistance: 0.95,
+    screenGap: 16,
+    shortestLine: 8,
+}
+
+const CHESS_BOARD_CAMERA_SHADER = `
+const vec3 BOARD_MIDDLE = vec3(${CHESS_BOARD_CAMERA.boardMiddle.join(', ')});
 const float FARTHEST = 200.0;
 const float LAST_VIEW = 30.0;
-const float MIDDLE_HEADING = radians(71.0);
+const float MIDDLE_HEADING =
+    radians(float(${CHESS_BOARD_CAMERA.middleHeading}));
 const float MIDDLE_VIEW = 15.0;
 const float NEAREST = 4.0;
 const vec2 PICTURE_PIXELS = vec2(3456.0, 1152.0);
-const vec2 PICTURE_SIZE = vec2(1.802705, 0.600902);
-const float PITCH = radians(12.5);
-const float TURN_PER_VIEW = radians(2.0);
+const vec2 PICTURE_SIZE = vec2(float(${CHESS_BOARD_CAMERA.pictureWidth})) /
+    vec2(1.0, 3.0);
+const float PITCH = radians(float(${CHESS_BOARD_CAMERA.pitch}));
+const float TURN_PER_VIEW = radians(float(${CHESS_BOARD_CAMERA.turnPerView}));
 
-// Finds where a view shows a point, and how far it is from the camera
-vec4 findPlace(vec3 point, float view) {
+// Turns a direction on the board into the direction that a view shows
+vec3 turnDirection(vec3 direction, float view) {
     float heading = MIDDLE_HEADING + (view - MIDDLE_VIEW) * TURN_PER_VIEW;
     vec2 ahead = vec2(cos(heading), sin(heading));
-    float forward = dot(point.xy, ahead);
-    vec3 seenPoint = BOARD_MIDDLE + vec3(
-        dot(point.xy, vec2(ahead.y, -ahead.x)),
-        forward * sin(PITCH) + point.z * cos(PITCH),
-        forward * cos(PITCH) - point.z * sin(PITCH)
+    float forward = dot(direction.xy, ahead);
+
+    return vec3(
+        dot(direction.xy, vec2(ahead.y, -ahead.x)),
+        forward * sin(PITCH) + direction.z * cos(PITCH),
+        forward * cos(PITCH) - direction.z * sin(PITCH)
     );
+}
+
+// Finds where the picture shows a point that the camera sees
+vec4 showPoint(vec3 seenPoint) {
     float depth = seenPoint.z * (FARTHEST + NEAREST) - 2.0 * FARTHEST * NEAREST;
 
     return vec4(
@@ -221,23 +306,67 @@ vec4 findPlace(vec3 point, float view) {
         depth / (FARTHEST - NEAREST),
         seenPoint.z
     );
+}
+
+// Finds where a view shows a point, and how far it is from the camera
+vec4 findPlace(vec3 point, float view) {
+    return showPoint(BOARD_MIDDLE + turnDirection(point, view));
 }`
 
-export const CHESS_BOARD_SHAPE_VERTEX_SHADER = `#version 300 es
-precision highp float;
-${CHESS_BOARD_CAMERA}
-
-const vec2 HIDDEN_SIDE = vec2(0.0, -0.1);
+const CHESS_BOARD_PART_SHADER = `
+const float CHANGE_REACH = 64.0;
+const vec2 HIDDEN_SIDE = vec2(
+    0.0, 1.0 - 2.0 * float(${CHESS_BOARD_PICTURES.verticalPosition})
+);
 
 uniform float boardTurn;
-uniform float outlineWidth;
 uniform vec2 visibleShare;
 
-layout(location = 0) in vec3 corner;
+layout(location = 4) in vec4 partPlace;
+layout(location = 5) in vec2 partState;
+
+// Turns a direction in the same way as the part
+vec3 turnWithPart(vec3 direction) {
+    vec2 partAhead = vec2(cos(partPlace.z), sin(partPlace.z));
+
+    return vec3(
+        mat2(partAhead, vec2(-partAhead.y, partAhead.x)) * direction.xy,
+        direction.z
+    );
+}
+
+// Puts a corner of the part at its place on the board
+vec3 placeCorner(vec3 corner) {
+    return turnWithPart(corner) * partPlace.w + vec3(partPlace.xy, 0.0);
+}
+
+// Finds where the canvas shows a point, closer to the camera by the lift
+vec4 showOnCanvas(vec3 seenPoint, float lift) {
+    vec4 place = showPoint(seenPoint);
+    vec2 hiddenSide = HIDDEN_SIDE * place.w;
+    float depthPerLift = 2.0 * FARTHEST * NEAREST / (FARTHEST - NEAREST);
+    place.xy = (place.xy - hiddenSide) / visibleShare + hiddenSide;
+    place.z -= lift * depthPerLift / place.w;
+
+    return place;
+}`
+
+const CHESS_BOARD_DRAFT_COLORS_SHADER = `
+const vec4 BEYOND_CANVAS = vec4(vec3(2.0), 1.0);
+const vec3 GLOW_COLOR = vec3(0.89, 0.55, 0.30);`
+
+export const CHESS_BOARD_WOOD_VERTEX_SHADER = `#version 300 es
+precision highp float;
+${CHESS_BOARD_CAMERA_SHADER}
+${CHESS_BOARD_PART_SHADER}
+
+uniform float outlineWidth;
+
+layout(location = 0) in vec4 corner;
 layout(location = 1) in vec3 outward;
-layout(location = 2) in vec4 partPlace;
 
 out vec3 boardPoint;
+out float change;
 out vec4 firstPlace;
 flat out float firstView;
 out vec4 secondPlace;
@@ -245,35 +374,33 @@ flat out float secondViewShare;
 
 // Puts a corner of a shape on the canvas and on the two nearest pictures
 void main() {
-    vec2 partAhead = vec2(cos(partPlace.z), sin(partPlace.z));
-    mat2 partTurn = mat2(partAhead, vec2(-partAhead.y, partAhead.x));
-    boardPoint = vec3(partTurn * corner.xy, corner.z) * partPlace.w;
-    boardPoint.xy += partPlace.xy;
+    change = corner.w * CHANGE_REACH + partState.x;
+    boardPoint = placeCorner(corner.xyz);
     float pixelSize = findPlace(boardPoint, boardTurn).w *
         PICTURE_SIZE.x / PICTURE_PIXELS.x;
-    boardPoint += vec3(partTurn * outward.xy, outward.z) *
-        outlineWidth * pixelSize;
+    boardPoint += turnWithPart(outward) * outlineWidth * pixelSize;
 
     firstView = min(floor(boardTurn), LAST_VIEW - 1.0);
     secondViewShare = boardTurn - firstView;
     firstPlace = findPlace(boardPoint, firstView);
     secondPlace = findPlace(boardPoint, firstView + 1.0);
 
-    gl_Position = findPlace(boardPoint, boardTurn);
-    vec2 hiddenSide = HIDDEN_SIDE * gl_Position.w;
-    gl_Position.xy = (gl_Position.xy - hiddenSide) / visibleShare + hiddenSide;
+    gl_Position = showOnCanvas(
+        BOARD_MIDDLE + turnDirection(boardPoint, boardTurn), 0.0
+    );
 }`
 
 export const CHESS_BOARD_DEPTH_FRAGMENT_SHADER = `#version 300 es
 void main() {}`
 
-export const CHESS_BOARD_COLOR_FRAGMENT_SHADER = `#version 300 es
+export const CHESS_BOARD_WOOD_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 precision highp sampler2DArray;
 precision highp sampler2DArrayShadow;
-${CHESS_BOARD_CAMERA}
+${CHESS_BOARD_CAMERA_SHADER}
 
 const float DOUBTFUL_TRUST = 0.5;
+const vec3 DRAFT_COLOR = vec3(0.012, 0.010, 0.008);
 const float FAR_SHARE = 0.65;
 const vec3 LIGHT_SHARES = vec3(0.25, 0.5, 0.25);
 const float LOWEST_SHARE = 0.001;
@@ -285,6 +412,7 @@ uniform sampler2DArray lightViews;
 uniform sampler2DArray tintViews;
 
 in vec3 boardPoint;
+in float change;
 in vec4 firstPlace;
 flat in float firstView;
 in vec4 secondPlace;
@@ -367,15 +495,12 @@ vec3 findHiddenColor() {
 }
 
 // Blends the pictures of the two nearest views into the view between them
-void main() {
+vec3 findWoodColor() {
     float secondView = firstView + 1.0;
     vec2 trust = vec2(
         findTrust(firstPlace, firstView), findTrust(secondPlace, secondView)
     );
-    if (trust.x + trust.y == 0.0) {
-        pixelColor = vec4(findHiddenColor(), 1.0);
-        return;
-    }
+    if (trust.x + trust.y == 0.0) return findHiddenColor();
 
     vec2 viewShares = vec2(1.0 - secondViewShare, secondViewShare);
     vec2 shares = trust * max(viewShares, LOWEST_SHARE);
@@ -388,8 +513,203 @@ void main() {
         sideSpot.x, sideSpot.y, isFirstMain ? secondView : firstView
     );
     float sideShare = min(shares.x, shares.y) / (shares.x + shares.y);
-    float lightChange = (sideLight - dot(color, LIGHT_SHARES)) * sideShare;
-    pixelColor = vec4(color + lightChange, 1.0);
+
+    return color + (sideLight - dot(color, LIGHT_SHARES)) * sideShare;
+}
+
+// Shows the wood, or the dark paper of the draft where there is no wood yet
+void main() {
+    float woodShare = smoothstep(-1.0, 1.0, change);
+    vec3 color = woodShare > 0.0
+        ? mix(DRAFT_COLOR, findWoodColor(), woodShare)
+        : DRAFT_COLOR;
+    pixelColor = vec4(color, 1.0);
+}`
+
+export const CHESS_BOARD_DRAFT_VERTEX_SHADER = `#version 300 es
+precision highp float;
+${CHESS_BOARD_CAMERA_SHADER}
+${CHESS_BOARD_PART_SHADER}
+${CHESS_BOARD_DRAFT_COLORS_SHADER}
+
+const float LIFT = 0.04;
+
+layout(location = 0) in vec4 corner;
+
+flat out float change;
+out vec3 seenPoint;
+flat out float tone;
+
+// Puts a corner of a dark draft shape on the canvas, just in front of the wood
+void main() {
+    change = corner.w * CHANGE_REACH + partState.x;
+    tone = partState.y;
+    seenPoint = BOARD_MIDDLE +
+        turnDirection(placeCorner(corner.xyz), boardTurn);
+    gl_Position = change < 1.0
+        ? showOnCanvas(seenPoint, LIFT)
+        : BEYOND_CANVAS;
+}`
+
+export const CHESS_BOARD_DRAFT_FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+${CHESS_BOARD_DRAFT_COLORS_SHADER}
+
+const vec3 BLACK_COLOR = vec3(0.075, 0.045, 0.030);
+const float GLOW_STRENGTH = 0.8;
+const float SMALLEST_LIGHT = 0.3;
+const vec3 WHITE_COLOR = vec3(0.098, 0.080, 0.062);
+
+flat in float change;
+in vec3 seenPoint;
+flat in float tone;
+
+out vec4 pixelColor;
+
+// Colors a triangle of a draft piece, which glows just before it becomes wood
+void main() {
+    vec3 facing = normalize(cross(dFdx(seenPoint), dFdy(seenPoint)));
+    float sideShare = 1.0 - abs(dot(facing, normalize(seenPoint)));
+    float light = mix(SMALLEST_LIGHT, 1.0, sideShare);
+    vec3 color = mix(
+        mix(WHITE_COLOR, BLACK_COLOR, tone) * light,
+        GLOW_COLOR,
+        smoothstep(-1.0, 0.0, change) * GLOW_STRENGTH
+    );
+    float opacity = 1.0 - smoothstep(0.0, 1.0, change);
+    pixelColor = vec4(color * opacity, opacity);
+}`
+
+export const CHESS_BOARD_LINE_VERTEX_SHADER = `#version 300 es
+precision highp float;
+${CHESS_BOARD_CAMERA_SHADER}
+${CHESS_BOARD_PART_SHADER}
+${CHESS_BOARD_DRAFT_COLORS_SHADER}
+
+const float GLOW_REACH = 0.6;
+const float GLOW_WIDTH = 0.6;
+const float LIFT = 0.055;
+const float PICTURE_LINE_WIDTH = 1.1;
+const float SMALLEST_LENGTH = 0.000001;
+
+uniform float canvasWidth;
+
+layout(location = 0) in vec4 firstEnd;
+layout(location = 1) in vec4 secondEnd;
+layout(location = 2) in vec3 lineStyle;
+
+out float draftShare;
+flat out float endReach;
+flat out float glow;
+flat out float glowReach;
+out float halfWidth;
+flat out float lineLength;
+out float pixelsPerUnit;
+out vec2 spot;
+flat out float tone;
+
+// Makes a strip of a line, as wide as the canvas needs for smooth sides
+void main() {
+    float isSecondEnd = float(gl_VertexID >> 1);
+    float onSide = float(gl_VertexID & 1) * 2.0 - 1.0;
+    float beyondEnd = isSecondEnd * 2.0 - 1.0;
+    vec2 endChanges = vec2(firstEnd.w, secondEnd.w) * CHANGE_REACH +
+        partState.x;
+    float lastChange = min(endChanges.x, endChanges.y);
+    float earlierChange = lastChange + lineStyle.x * CHANGE_REACH;
+    float flatWidth = lineStyle.y * partPlace.w;
+    bool isFlat = flatWidth > 0.0;
+    tone = partState.y;
+    glow = lineStyle.x > 0.0
+        ? smoothstep(-1.0, 1.0, earlierChange) -
+            smoothstep(-1.0, 1.0, lastChange)
+        : 0.0;
+    if (lastChange >= 1.0) {
+        gl_Position = BEYOND_CANVAS;
+        return;
+    }
+
+    vec3 firstPoint = placeCorner(firstEnd.xyz);
+    vec3 line = placeCorner(secondEnd.xyz) - firstPoint;
+    lineLength = max(length(line), SMALLEST_LENGTH);
+    vec3 along = line / lineLength;
+    vec3 seenAlong = turnDirection(along, boardTurn);
+    vec3 seenPoint = BOARD_MIDDLE +
+        turnDirection(firstPoint + line * isSecondEnd, boardTurn);
+    vec3 across = isFlat
+        ? turnDirection(vec3(-along.y, along.x, 0.0), boardTurn)
+        : normalize(cross(seenAlong, seenPoint) + SMALLEST_LENGTH);
+
+    vec2 slope = seenPoint.xy / seenPoint.z;
+    vec2 shownAlong = normalize(
+        seenAlong.xy - slope * seenAlong.z + SMALLEST_LENGTH
+    );
+    vec2 shownAcross = (across.xy - slope * across.z) / seenPoint.z;
+    float picturePixels = canvasWidth / visibleShare.x;
+    pixelsPerUnit = abs(shownAlong.x * shownAcross.y -
+        shownAlong.y * shownAcross.x) * picturePixels / PICTURE_SIZE.x;
+
+    float wantedWidth = isFlat
+        ? flatWidth * (1.0 + glow * GLOW_WIDTH)
+        : PICTURE_LINE_WIDTH * picturePixels / PICTURE_PIXELS.x / pixelsPerUnit;
+    halfWidth = max(wantedWidth, 0.5 / pixelsPerUnit);
+    endReach = isFlat ? 0.0 : halfWidth;
+    glowReach = isFlat && glow > 0.0 ? GLOW_REACH : 0.0;
+    draftShare = 1.0 - smoothstep(
+        -1.0, 1.0, isSecondEnd > 0.0 ? endChanges.y : endChanges.x
+    );
+    draftShare *= lineStyle.z * wantedWidth / halfWidth;
+
+    spot = vec2(
+        lineLength * isSecondEnd + beyondEnd * max(endReach, glowReach),
+        onSide * max(halfWidth + 0.5 / pixelsPerUnit, glowReach)
+    );
+    seenPoint += across * spot.y +
+        seenAlong * (spot.x - lineLength * isSecondEnd);
+    gl_Position = showOnCanvas(seenPoint, LIFT);
+}`
+
+export const CHESS_BOARD_LINE_FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+${CHESS_BOARD_DRAFT_COLORS_SHADER}
+
+const vec3 BLACK_LINE_COLOR = vec3(0.737, 0.443, 0.224);
+const vec3 HALO_COLOR = vec3(0.88, 0.43, 0.18);
+const float HALO_STRENGTH = 0.42;
+const vec3 WHITE_LINE_COLOR = vec3(0.773, 0.729, 0.675);
+
+in float draftShare;
+flat in float endReach;
+flat in float glow;
+flat in float glowReach;
+in float halfWidth;
+flat in float lineLength;
+in float pixelsPerUnit;
+in vec2 spot;
+flat in float tone;
+
+out vec4 pixelColor;
+
+// Colors a line with smooth sides, and the light round a line that glows
+void main() {
+    float beyondLine = max(-spot.x, spot.x - lineLength);
+    float coverage = clamp(
+        (halfWidth - abs(spot.y)) * pixelsPerUnit + 0.5, 0.0, 1.0
+    );
+    float opacity = coverage * step(beyondLine, endReach) *
+        max(draftShare, glow);
+    vec3 color = mix(
+        mix(WHITE_LINE_COLOR, BLACK_LINE_COLOR, tone), GLOW_COLOR, glow
+    ) * opacity;
+
+    if (glowReach > 0.0) {
+        float nearness = max(1.0 - abs(spot.y) / glowReach, 0.0);
+        float alongShare = smoothstep(-glowReach, glowReach, spot.x) -
+            smoothstep(-glowReach, glowReach, spot.x - lineLength);
+        color += HALO_COLOR * glow * HALO_STRENGTH * alongShare *
+            pow(nearness, 4.0);
+    }
+    pixelColor = vec4(color, opacity);
 }`
 
 export const CHESS_BOARD_PICTURE_VERTEX_SHADER = `#version 300 es

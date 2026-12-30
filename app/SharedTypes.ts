@@ -46,15 +46,64 @@ export type TypeInsightEntry = {
 }
 
 export type TypeChessBoardPart = {
-    firstTriangleCorner: number
+    changeRate: number
+    changeSpan: number
+    changeStart: number
+    draftCornerCount: number
+    firstDraftCorner: number
+    firstLine: number
+    firstWoodCorner: number
+    lineCount: number
     place: Array<number>
-    triangleCornerCount: number
+    tone: number
+    woodCornerCount: number
 }
 
 export type TypeChessBoardShapes = {
-    corners: Int16Array<ArrayBuffer>
+    draftCorners: Int16Array<ArrayBuffer>
+    lines: Int16Array<ArrayBuffer>
     parts: Array<TypeChessBoardPart>
-    triangles: Uint16Array<ArrayBuffer>
+    woodCorners: Int16Array<ArrayBuffer>
+    woodTriangles: Uint16Array<ArrayBuffer>
+}
+
+export type TypeChessBoardNote = {
+    draftText: string
+    fileName: string
+    finishedText: string
+    hasReplacement: boolean
+    isRightOfPiece: boolean
+    pieceWidth: number
+    place: Array<number>
+}
+
+export type TypeChessBoardNotePlace = {
+    isFinished: boolean
+    isShown: boolean
+    lineScale: number
+    x: number
+    y: number
+}
+
+export type TypeChessBoardNoteWidths = {
+    draftWidth: number
+    finishedWidth: number
+    lineWidth: number
+}
+
+export type TypeChessBoardPrograms = {
+    draftProgram: WebGLProgram
+    lineProgram: WebGLProgram
+    woodProgram: WebGLProgram
+}
+
+export type TypeChessBoardStorage = {
+    buffers: Array<WebGLBuffer>
+    draftCornerArray: WebGLVertexArrayObject
+    lineArray: WebGLVertexArrayObject
+    lineBuffer: WebGLBuffer
+    parts: Array<TypeChessBoardPart>
+    woodCornerArray: WebGLVertexArrayObject
 }
 
 export type TypeChessBoardTexture = {

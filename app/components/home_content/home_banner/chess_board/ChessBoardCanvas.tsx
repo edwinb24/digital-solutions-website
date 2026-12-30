@@ -1,10 +1,13 @@
 'use client'
-import type {TypeChessBoardPart} from '@/SharedTypes'
+import type {
+    TypeChessBoardNoteWidths,
+    TypeChessBoardStorage,
+} from '@/SharedTypes'
 import {
     buildBoardProgram,
     connectBoardTextures,
     createBoardTexture,
-    drawBoardParts,
+    drawBoardView,
     storeBoardDepths,
     storeBoardPicture,
     storeBoardShapes,
@@ -13,13 +16,18 @@ import {
     buildBoardPictureURL,
     findBoardTurn,
     findCoveringScale,
+    findNotePlaces,
+    measureNote,
     readBoardShapes,
 } from '@/utils/chessBoardHandler'
 import {
-    CHESS_BOARD_COLOR_FRAGMENT_SHADER,
     CHESS_BOARD_DEPTH_FRAGMENT_SHADER,
     CHESS_BOARD_DEPTH_TEXTURE,
+    CHESS_BOARD_DRAFT_FRAGMENT_SHADER,
+    CHESS_BOARD_DRAFT_VERTEX_SHADER,
     CHESS_BOARD_LIGHT_TEXTURE,
+    CHESS_BOARD_LINE_FRAGMENT_SHADER,
+    CHESS_BOARD_LINE_VERTEX_SHADER,
     CHESS_BOARD_MIDDLE_VIEW,
     CHESS_BOARD_MOVEMENT,
     CHESS_BOARD_MOVEMENT_MEDIA_QUERY,
@@ -29,24 +37,30 @@ import {
     CHESS_BOARD_PICTURE_VERTEX_SHADER,
     CHESS_BOARD_PICTURES,
     CHESS_BOARD_RESTART_LIMIT,
-    CHESS_BOARD_SHAPE_VERTEX_SHADER,
     CHESS_BOARD_SHAPES_URL,
     CHESS_BOARD_TINT_TEXTURE,
     CHESS_BOARD_VIEW_COUNT,
+    CHESS_BOARD_WOOD_FRAGMENT_SHADER,
+    CHESS_BOARD_WOOD_VERTEX_SHADER,
 } from '@/utils/constants'
 import {gsap} from 'gsap'
 import {useEffect, useRef, useState} from 'react'
 import classes from './ChessBoard.module.css'
+import ChessBoardNotes from './ChessBoardNotes'
+import noteClasses from './ChessBoardNotes.module.css'
 
 // Turns the chessboard smoothly to the left and right with the mouse
 export default function ChessBoardCanvas() {
     const canvasReference = useRef<HTMLCanvasElement>(null)
+    const notesReference = useRef<HTMLUListElement>(null)
     const [lostCanvasCount, setLostCanvasCount] = useState(0)
 
     useEffect(() => {
         if (lostCanvasCount > CHESS_BOARD_RESTART_LIMIT) return
 
         const canvas = canvasReference.current
+        const noteList = notesReference.current
+        const notes = Array.from(noteList?.children ?? [])
 
         // Puts a new canvas in place of one that lost the graphics card
         const replaceCanvas = () =>
@@ -67,14 +81,26 @@ export default function ChessBoardCanvas() {
             }
             const movementController = new AbortController()
             const {signal} = movementController
-            const boardProgram = buildBoardProgram(
-                graphics,
-                CHESS_BOARD_SHAPE_VERTEX_SHADER,
-                CHESS_BOARD_COLOR_FRAGMENT_SHADER,
-            )
+            const visiblePrograms = {
+                draftProgram: buildBoardProgram(
+                    graphics,
+                    CHESS_BOARD_DRAFT_VERTEX_SHADER,
+                    CHESS_BOARD_DRAFT_FRAGMENT_SHADER,
+                ),
+                lineProgram: buildBoardProgram(
+                    graphics,
+                    CHESS_BOARD_LINE_VERTEX_SHADER,
+                    CHESS_BOARD_LINE_FRAGMENT_SHADER,
+                ),
+                woodProgram: buildBoardProgram(
+                    graphics,
+                    CHESS_BOARD_WOOD_VERTEX_SHADER,
+                    CHESS_BOARD_WOOD_FRAGMENT_SHADER,
+                ),
+            }
             const depthProgram = buildBoardProgram(
                 graphics,
-                CHESS_BOARD_SHAPE_VERTEX_SHADER,
+                CHESS_BOARD_WOOD_VERTEX_SHADER,
                 CHESS_BOARD_DEPTH_FRAGMENT_SHADER,
             )
             const pictureProgram = buildBoardProgram(
@@ -82,7 +108,11 @@ export default function ChessBoardCanvas() {
                 CHESS_BOARD_PICTURE_VERTEX_SHADER,
                 CHESS_BOARD_PICTURE_FRAGMENT_SHADER,
             )
-            const programs = [boardProgram, depthProgram, pictureProgram]
+            const programs = [
+                ...Object.values(visiblePrograms),
+                depthProgram,
+                pictureProgram,
+            ]
             const layerFrame = graphics.createFramebuffer()
             const shapeBuffers: Array<WebGLBuffer> = []
             const textures: Array<WebGLTexture> = []
@@ -124,7 +154,8 @@ export default function ChessBoardCanvas() {
                     createBoardTexture(graphics, boardTexture),
                 )
                 textures.push(lightViews, tintViews, depthViews, pictureTexture)
-                shapeBuffers.push(...storeBoardShapes(graphics, shapes))
+                const storage = storeBoardShapes(graphics, shapes)
+                shapeBuffers.push(...storage.buffers)
                 programs.forEach(program =>
                     connectBoardTextures(graphics, program),
                 )
@@ -136,7 +167,7 @@ export default function ChessBoardCanvas() {
                     graphics,
                     depthProgram,
                     depthViews,
-                    shapes.parts,
+                    storage,
                 )
                 for (const [viewIndex, pictureFile] of pictureFiles.entries()) {
                     const picture = await createImageBitmap(pictureFile, {
@@ -163,7 +194,7 @@ export default function ChessBoardCanvas() {
                     throw new Error(`Graphics error ${graphicsError}`)
                 }
 
-                return shapes.parts
+                return storage
             }
 
             // Shows the still picture again and frees the graphics card
@@ -175,13 +206,16 @@ export default function ChessBoardCanvas() {
                 textures.forEach(texture => graphics.deleteTexture(texture))
                 graphics.deleteFramebuffer(layerFrame)
                 graphics.clear(graphics.COLOR_BUFFER_BIT)
+                notes.forEach(note =>
+                    note.classList.remove(noteClasses.chessBoardNoteShown),
+                )
             }
 
             // Starts the movement when the board is on the graphics card
             const startMovement = async () => {
-                let boardParts: Array<TypeChessBoardPart>
+                let storage: TypeChessBoardStorage
                 try {
-                    boardParts = await loadBoard()
+                    storage = await loadBoard()
                 } catch (e) {
                     if (signal.aborted) return
 
@@ -190,49 +224,110 @@ export default function ChessBoardCanvas() {
                     return
                 }
 
-                graphics.useProgram(boardProgram)
+                graphics.useProgram(visiblePrograms.woodProgram)
                 graphics.uniform1f(
-                    graphics.getUniformLocation(boardProgram, 'outlineWidth'),
+                    graphics.getUniformLocation(
+                        visiblePrograms.woodProgram,
+                        'outlineWidth',
+                    ),
                     CHESS_BOARD_OUTLINE_WIDTH,
                 )
-                const shareLocation = graphics.getUniformLocation(
-                    boardProgram,
-                    'visibleShare',
+                graphics.blendFuncSeparate(
+                    graphics.ONE,
+                    graphics.ONE_MINUS_SRC_ALPHA,
+                    graphics.ZERO,
+                    graphics.ONE,
                 )
-                const turnLocation = graphics.getUniformLocation(
-                    boardProgram,
-                    'boardTurn',
+
+                const noteSetters = notes.map(note =>
+                    gsap.quickSetter(note, 'css'),
                 )
+                const lineSetters = notes.map(note =>
+                    gsap.quickSetter(note.lastElementChild, 'scaleX'),
+                )
+                let noteWidths: Array<TypeChessBoardNoteWidths> = []
+                let [bannerWidth, bannerHeight] = [0, 0]
+
+                // Keeps the notes beside their pieces, and finishes their text
+                const moveNotes = () => {
+                    const isAtRest = boardTurn.current === boardTurn.aimed
+                    const notePlaces = findNotePlaces(
+                        noteWidths,
+                        boardTurn.current,
+                        bannerWidth,
+                        bannerHeight,
+                    )
+
+                    noteList?.classList.toggle(
+                        noteClasses.chessBoardNotesMoving,
+                        !isAtRest,
+                    )
+                    notePlaces.forEach((notePlace, noteIndex) => {
+                        const {classList} = notes[noteIndex]
+                        const {isFinished, isShown, lineScale, x, y} = notePlace
+
+                        classList.toggle(
+                            noteClasses.chessBoardNoteDone,
+                            isFinished,
+                        )
+                        classList.toggle(
+                            noteClasses.chessBoardNoteShown,
+                            isShown,
+                        )
+                        noteSetters[noteIndex]({
+                            x: isAtRest ? Math.round(x) : x,
+                            y: isAtRest ? Math.round(y) : y,
+                        })
+                        lineSetters[noteIndex](lineScale)
+                    })
+                }
 
                 // Draws the board from the side to which it has turned
                 const drawBoard = () => {
                     boardTurn.drawn = boardTurn.current
-                    graphics.uniform1f(turnLocation, boardTurn.current)
-                    drawBoardParts(graphics, boardParts)
+                    drawBoardView(
+                        graphics,
+                        visiblePrograms,
+                        storage,
+                        boardTurn.current,
+                    )
+                    moveNotes()
                 }
 
                 // Gives the canvas exactly one pixel for each screen pixel
                 const fitCanvas = () => {
-                    const {clientHeight, clientWidth} = canvas
+                    bannerHeight = canvas.clientHeight
+                    bannerWidth = canvas.clientWidth
+                    noteWidths = notes.map(measureNote)
                     const coveringScale = findCoveringScale(
-                        clientWidth,
-                        clientHeight,
+                        bannerWidth,
+                        bannerHeight,
                     )
                     const pixelScale = Math.min(
                         window.devicePixelRatio,
                         1 / coveringScale,
                     )
 
-                    canvas.height = Math.round(clientHeight * pixelScale)
-                    canvas.width = Math.round(clientWidth * pixelScale)
+                    canvas.height = Math.round(bannerHeight * pixelScale)
+                    canvas.width = Math.round(bannerWidth * pixelScale)
                     graphics.viewport(0, 0, canvas.width, canvas.height)
-                    graphics.uniform2f(
-                        shareLocation,
-                        clientWidth /
-                            (CHESS_BOARD_PICTURES.width * coveringScale),
-                        clientHeight /
-                            (CHESS_BOARD_PICTURES.height * coveringScale),
-                    )
+                    for (const program of Object.values(visiblePrograms)) {
+                        graphics.useProgram(program)
+                        graphics.uniform1f(
+                            graphics.getUniformLocation(program, 'canvasWidth'),
+                            canvas.width,
+                        )
+                        graphics.uniform2f(
+                            graphics.getUniformLocation(
+                                program,
+                                'visibleShare',
+                            ),
+                            bannerWidth /
+                                (CHESS_BOARD_PICTURES.width * coveringScale),
+                            bannerHeight /
+                                (CHESS_BOARD_PICTURES.height * coveringScale),
+                        )
+                    }
                     drawBoard()
                 }
 
@@ -280,10 +375,13 @@ export default function ChessBoardCanvas() {
     }, [lostCanvasCount])
 
     return (
-        <canvas
-            className={classes.chessBoardLayer}
-            key={lostCanvasCount}
-            ref={canvasReference}
-        ></canvas>
+        <>
+            <canvas
+                className={classes.chessBoardLayer}
+                key={lostCanvasCount}
+                ref={canvasReference}
+            ></canvas>
+            <ChessBoardNotes notesReference={notesReference} />
+        </>
     )
 }

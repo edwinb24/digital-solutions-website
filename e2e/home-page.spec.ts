@@ -1,13 +1,13 @@
 import {expect, type Page, test} from '@playwright/test'
 
 const BOARD_AREA = {height: 300, width: 1280, x: 0, y: 200}
-const HALF_DEGREE_DIFFERENCE = 2.6
+const HALF_VIEW_DIFFERENCE = 4.4
 const MOVEMENT_POLLING = {intervals: [250], timeout: 30000}
 const SCREEN_MIDDLE = 640
-const SCREEN_PART_FOR_HALF_DEGREE = 27
+const SCREEN_PART_FOR_HALF_VIEW = 21
 const SCROLL_DISTANCE = 150
 const STILL_BOARD_DIFFERENCE = 0.3
-const TURNED_BOARD_DIFFERENCE = 5
+const TURNED_BOARD_DIFFERENCE = 10
 
 // Takes a picture of the middle of the banner, also after a scroll
 const takeBoardPicture = async (
@@ -85,10 +85,10 @@ test('turns the chessboard only with sideways mouse movement', async ({
         }, MOVEMENT_POLLING)
         .toBeGreaterThan(TURNED_BOARD_DIFFERENCE)
 
-    await page.mouse.move(SCREEN_MIDDLE - SCREEN_PART_FOR_HALF_DEGREE, 300)
+    await page.mouse.move(SCREEN_MIDDLE - SCREEN_PART_FOR_HALF_VIEW, 300)
     await expect
         .poll(measureTurn, MOVEMENT_POLLING)
-        .toBeLessThan(HALF_DEGREE_DIFFERENCE)
+        .toBeLessThan(HALF_VIEW_DIFFERENCE)
 
     await page.mouse.move(SCREEN_MIDDLE, 300)
     await expect
@@ -123,6 +123,6 @@ test('downloads one still chessboard when nothing may move', async ({
     expect(boardPictures).toEqual([
         isMobile
             ? '/chess-board/mobile.avif'
-            : '/chess-board/color/view-13.avif',
+            : '/chess-board/color/view-16.avif',
     ])
 })

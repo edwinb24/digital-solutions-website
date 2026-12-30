@@ -17,11 +17,11 @@ type GraphicsProgram = {
 const BROKEN_PICTURE = 'broken picture'
 const FRAMES_PER_SECOND = 60
 const LEFT_EDGE = 0
-const LEFT_EDGE_TURN = 24
-const MIDDLE_TURN = 12
+const LEFT_EDGE_TURN = 30
+const MIDDLE_TURN = 15
 const NO_ERROR = 0
 const OUT_OF_MEMORY = 1285
-const PICTURE_COUNT = 50
+const PICTURE_COUNT = 62
 const RIGHT_EDGE = window.innerWidth
 const RIGHT_EDGE_TURN = 0
 const STILL_PICTURE = 'still picture'
@@ -243,7 +243,7 @@ describe('ChessBoardCanvas', () => {
         )
         const longestStep = Math.max(...turnSteps)
         expect(Math.min(...turnSteps)).toBeGreaterThan(0)
-        expect(longestStep).toBeLessThan(0.5)
+        expect(longestStep).toBeLessThan(0.25)
         expect(turnSteps[0]).toBeLessThan(longestStep / 5)
         expect(turnSteps.at(-1)).toBeLessThan(longestStep / 5)
     })

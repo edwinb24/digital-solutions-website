@@ -112,7 +112,7 @@ export const CHESS_PIECE_ICONS = new Map<CHESS_PIECE, ReactElement>([
     [CHESS_PIECE.rook, <RookIcon key={`${CHESS_PIECE.rook}`} />],
 ])
 
-export const CHESS_BOARD_VIEW_COUNT = 25
+export const CHESS_BOARD_VIEW_COUNT = 31
 
 export const CHESS_BOARD_MIDDLE_VIEW = (CHESS_BOARD_VIEW_COUNT - 1) / 2
 
@@ -141,9 +141,9 @@ export const CHESS_BOARD_MOBILE_IMAGE = {
 }
 
 export const CHESS_BOARD_MOVEMENT = {
-    boardDuration: 2.5,
+    boardDuration: 3,
     ease: 'power3',
-    mouseDuration: 1,
+    mouseDuration: 1.2,
 }
 
 export const CHESS_BOARD_RESTART_LIMIT = 3
@@ -159,10 +159,10 @@ precision highp float;
 precision highp sampler2DArray;
 
 const vec3 BOARD_MIDDLE = vec3(-0.1039, -0.407, -10.2286);
-const float NEAREST_DISTANCE = 5.0;
+const float NEAREST_DISTANCE = 4.9;
 const vec2 PICTURE_SIZE = vec2(1.8028, 0.601);
 const vec3 TURN_AXIS = vec3(0.0, 0.9763, 0.2164);
-const float TURN_PER_VIEW = radians(1.0);
+const float TURN_PER_VIEW = radians(2.0);
 
 const vec3 PLACE_SCALE = vec3(1.0 / PICTURE_SIZE.x, -1.0 / PICTURE_SIZE.y, 1.0);
 
@@ -215,7 +215,7 @@ const float FARTHEST_CLOSENESS = 0.14;
 const float GAP_TOLERANCE = 0.04;
 const float LOWEST_TRUST = 0.002;
 const int REFINE_STEPS = 3;
-const int SEARCH_STEPS = 6;
+const int SEARCH_STEPS = 10;
 
 uniform sampler2DArray colorViews;
 uniform sampler2DArray depthViews;
@@ -274,7 +274,9 @@ vec2 findSurface(vec3 ray, vec3 shift, float view) {
 
     return vec2(
         mix(frontCloseness, backCloseness, frontGap / (frontGap - backGap)),
-        smoothstep(-GAP_TOLERANCE, -GAP_TOLERANCE * 0.5, backGap)
+        smoothstep(
+            -GAP_TOLERANCE, -GAP_TOLERANCE * 0.5, backGap - frontGap
+        )
     );
 }
 

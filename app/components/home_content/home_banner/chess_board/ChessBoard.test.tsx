@@ -10,7 +10,7 @@ describe('ChessBoard', () => {
 
         expect(desktopPicture).toHaveAttribute(
             'src',
-            '/chess-board/color/view-13.avif',
+            '/chess-board/color/view-16.avif',
         )
         expect(mobilePicture).toHaveAttribute(
             'srcset',

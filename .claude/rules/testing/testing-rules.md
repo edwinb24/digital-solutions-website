@@ -35,6 +35,7 @@ These extend `.claude/rules/general-rules.md`. Test code follows the same format
   - `testDir: './e2e'`
   - a `webServer` that runs the app (`node .next/standalone/server.js` during a release, after its `yarn build:standalone`, or `yarn dev` for a task) and waits for it with `url` (for example `'http://localhost:3000'`), not `port`
   - `baseURL`
+  - `contextOptions: {reducedMotion: 'reduce'}`, because a browser without a graphics card draws the moving chessboard slowly, which holds up the other tests. A test of the movement sets `'no-preference'`
   - two projects: desktop, and a mobile viewport narrower than the 850px breakpoint (for example 390px wide)
 - **`package.json` scripts** `"test": "jest"` and `"test:e2e": "playwright test"` are in place. Adding or changing a script needs user approval.
 

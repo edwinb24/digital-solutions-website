@@ -19,6 +19,7 @@ export default defineConfig({
     testDir: './e2e',
     use: {
         baseURL: BASE_URL,
+        contextOptions: {reducedMotion: 'reduce'},
     },
     webServer: {
         command: 'yarn dev',

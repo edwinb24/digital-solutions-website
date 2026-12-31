@@ -8,6 +8,14 @@
     font-size: clamp(13px, 0.2vw + 10px, 15px);
     line-height: 22px;
     text-shadow:
+        1px 1px var(--note-shade-color),
+        1px -1px var(--note-shade-color),
+        -1px 1px var(--note-shade-color),
+        -1px -1px var(--note-shade-color),
+        2px 0 1px var(--note-shade-color),
+        -2px 0 1px var(--note-shade-color),
+        0 2px 1px var(--note-shade-color),
+        0 -2px 1px var(--note-shade-color),
         0 0 4px var(--note-shade-color),
         0 0 8px var(--note-shade-color);
     white-space: nowrap;

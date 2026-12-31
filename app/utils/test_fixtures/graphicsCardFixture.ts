@@ -223,6 +223,10 @@ export const createGraphicsCard = (graphicsError = 0) => {
             }
         },
         uniform1f: setValue,
+        uniform1fv: (
+            valuePlace: Parameters<typeof setValue>[0],
+            values: Array<number>,
+        ) => setValue(valuePlace, ...values),
         uniform1i: setValue,
         uniform2f: setValue,
         useProgram: (program: CardObject) => {

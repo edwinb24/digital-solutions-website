@@ -4,21 +4,23 @@
 }
 
 .pageHeroWithScene {
-    position: relative;
     display: grid;
     align-items: center;
-    min-height: 620px;
+    min-height: 680px;
     margin-top: calc(var(--header-height) * -1);
-    padding-bottom: 48px;
+    padding-bottom: 108px;
     overflow: hidden;
     background:
-        linear-gradient(transparent 65%, var(--main-alternative-color)),
-        radial-gradient(
-            ellipse 520px 420px at min(50% + 476px, 100% - 176px) 56%,
-            color-mix(in srgb, var(--wood-glow-color) 34%, transparent),
-            transparent
+        linear-gradient(
+            color-mix(in srgb, var(--main-color) 60%, transparent) 64px,
+            transparent 128px
         ),
-        var(--main-color);
+        linear-gradient(
+            transparent calc(100% - 92px),
+            calc(100% - 36px),
+            var(--main-alternative-color)
+        ),
+        var(--scene-shade-color);
     line-height: 1.5;
 }
 
@@ -27,6 +29,12 @@
     grid-template-columns: minmax(0, 1fr) 288px;
     align-items: center;
     gap: 64px;
+}
+
+.pageHeroContentWithScene {
+    grid-template-columns:
+        minmax(min(648px, 100% - 352px), 1fr)
+        minmax(288px, max(288px, 1144px - 50vw));
 }
 
 .pageHeroBackLink {
@@ -60,6 +68,10 @@
     letter-spacing: -0.035em;
 }
 
+.pageHeroContentWithScene .pageHeroTitle {
+    text-wrap: balance;
+}
+
 .pageHeroLead {
     max-width: 640px;
     margin-top: 24px;
@@ -91,13 +103,10 @@
 }
 
 .pageHeroScene {
-    position: absolute;
-    top: var(--header-height);
-    bottom: 0;
-    left: min(50% + 332px, 100% - 320px);
     display: grid;
     place-content: center;
     width: 288px;
+    height: 0;
 }
 
 .pageHeroScenePiece {
@@ -117,7 +126,8 @@
         padding-bottom: 72px;
     }
 
-    .pageHeroContent {
+    .pageHeroContent,
+    .pageHeroContentWithScene {
         grid-template-columns: minmax(0, 1fr);
     }
 

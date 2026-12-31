@@ -70,6 +70,7 @@ export type TypeChessBoardShapes = {
 export type TypeChessBoardNote = {
     draftText: string
     fileName: string
+    finishedBorder: number
     finishedText: string
     hasReplacement: boolean
     isRightOfPiece: boolean

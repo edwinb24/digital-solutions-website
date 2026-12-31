@@ -33,11 +33,12 @@ export default function SharedPageHero({
     const backgroundClass = chessScene
         ? classes.pageHeroWithScene
         : sharedClasses.heroBoard
+    const columnsClass = chessScene ? classes.pageHeroContentWithScene : ''
 
     return (
         <section className={`${backgroundClass} ${classes.pageHero}`}>
             <div
-                className={`${sharedClasses.pageWideWrapper} ${classes.pageHeroContent}`}
+                className={`${sharedClasses.pageWideWrapper} ${classes.pageHeroContent} ${columnsClass}`}
             >
                 <div>
                     <Link

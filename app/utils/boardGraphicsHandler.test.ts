@@ -11,7 +11,7 @@ import {
     storeBoardView,
 } from '@/utils/boardGraphicsHandler'
 import {readBoardShapes} from '@/utils/chessBoardHandler'
-import {CHESS_BOARD_SCENE} from '@/utils/constants'
+import {CHESS_BOARD_SCENE, ROOK_SCENE} from '@/utils/constants'
 import {readFileSync} from 'node:fs'
 import {
     type CardObject,
@@ -159,6 +159,21 @@ describe('createBoardViews', () => {
             texture => (texture as unknown as CardObject).layers.length,
         )
         expect(layerCounts).toEqual([31, 31, 31])
+    })
+})
+
+describe('prepareBoardProgram', () => {
+    it.each([
+        ['covers the background behind the chessboard', CHESS_BOARD_SCENE, 1],
+        ['leaves the background behind a piece visible', ROOK_SCENE, 0],
+    ])('%s', (_, scene, paperOpacity) => {
+        const {graphics} = createGraphicsCard()
+        const program = buildProgram(graphics)
+
+        prepareBoardProgram(graphics, program, scene)
+
+        const {values} = program as unknown as CardObject
+        expect(values.paperOpacity).toEqual([paperOpacity])
     })
 })
 

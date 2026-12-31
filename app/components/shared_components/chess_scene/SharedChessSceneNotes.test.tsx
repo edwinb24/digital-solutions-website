@@ -1,4 +1,9 @@
-import {CHESS_BOARD_SCENE} from '@/utils/constants'
+import {
+    BISHOP_SCENE,
+    CHESS_BOARD_SCENE,
+    KNIGHT_SCENE,
+    ROOK_SCENE,
+} from '@/utils/constants'
 import {render, screen} from '@testing-library/react'
 import {createRef} from 'react'
 import SharedChessSceneNotes from './SharedChessSceneNotes'
@@ -30,5 +35,24 @@ describe('SharedChessSceneNotes', () => {
             ['King.tsx', '// TODO: check the login', '✓ login checked'],
             ['Pawn.tsx', '// TODO: write the tests', '✓ 214 tests pass'],
         ])
+    })
+
+    it.each([
+        ['services', ROOK_SCENE, ['Integrate', 'Fix', 'Grow']],
+        ['approach', KNIGHT_SCENE, ['Assess', 'Plan', 'Build', 'HandOver']],
+        ['insight', BISHOP_SCENE, ['Secure', 'Efficient', 'BuiltToLast']],
+    ])('names the topics of the %s page', (_, scene, topics) => {
+        render(
+            <SharedChessSceneNotes
+                notes={scene.notes}
+                notesReference={createRef()}
+            />,
+        )
+
+        const fileNames = screen
+            .getAllByText(/\.tsx$/)
+            .map(({textContent}) => textContent)
+
+        expect(fileNames).toEqual(topics.map(topic => `${topic}.tsx`))
     })
 })

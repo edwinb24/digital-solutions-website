@@ -201,6 +201,7 @@ export const NARROW_SCREEN_MEDIA_QUERY =
 const CHESS_BOARD_ROOK_NOTE = {
     draftText: 'limit requests',
     fileName: 'Rook.tsx',
+    finishedBorder: -4.41,
     finishedText: 'requests limited',
     pieceWidth: 0.34,
     place: [-3.46, -3.52, 0.86],
@@ -210,6 +211,7 @@ const CHESS_BOARD_NOTES: Array<TypeChessBoardNote> = [
     {
         draftText: 'hide API keys',
         fileName: 'King.tsx',
+        finishedBorder: -4.45,
         finishedText: 'API keys hidden',
         hasReplacement: false,
         isRightOfPiece: false,
@@ -229,6 +231,7 @@ const CHESS_BOARD_NOTES: Array<TypeChessBoardNote> = [
     {
         draftText: 'check the login',
         fileName: 'King.tsx',
+        finishedBorder: 2.55,
         finishedText: 'login checked',
         hasReplacement: false,
         isRightOfPiece: true,
@@ -238,6 +241,7 @@ const CHESS_BOARD_NOTES: Array<TypeChessBoardNote> = [
     {
         draftText: 'write the tests',
         fileName: 'Pawn.tsx',
+        finishedBorder: 1.55,
         finishedText: '214 tests pass',
         hasReplacement: false,
         isRightOfPiece: true,
@@ -249,7 +253,6 @@ const CHESS_BOARD_NOTES: Array<TypeChessBoardNote> = [
 export const CHESS_BOARD_NOTE_LIMITS = {
     bottomGap: 49,
     buttonWidth: 109,
-    finishedDistance: 0.95,
     screenGap: 16,
     shortestLine: 8,
     topGap: 27,
@@ -302,7 +305,113 @@ const CHESS_PIECE_SCENE = {
     isSeeThrough: true,
     lineWidth: 1.7,
     mobileImage: null,
-    notes: [],
+}
+
+const CHESS_PIECE_NOTE = {hasReplacement: false, isRightOfPiece: true}
+
+const BISHOP_NOTES: Array<TypeChessBoardNote> = [
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'close the gaps',
+        fileName: 'Secure.tsx',
+        finishedBorder: 2.27,
+        finishedText: 'gaps closed',
+        pieceWidth: 0.314,
+        place: [0, 0, 0.071],
+    },
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'cut the delays',
+        fileName: 'Efficient.tsx',
+        finishedBorder: -0.15,
+        finishedText: 'delays cut',
+        pieceWidth: 0.104,
+        place: [0, 0, 0.538],
+    },
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'automate tests',
+        fileName: 'BuiltToLast.tsx',
+        finishedBorder: -1.56,
+        finishedText: 'tests automated',
+        pieceWidth: 0.177,
+        place: [0, 0, 1.007],
+    },
+]
+
+const KNIGHT_NOTES: Array<TypeChessBoardNote> = [
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'list the risks',
+        fileName: 'Assess.tsx',
+        finishedBorder: 2.24,
+        finishedText: 'risks listed',
+        pieceWidth: 0.341,
+        place: [0, 0, 0.064],
+    },
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'agree on costs',
+        fileName: 'Plan.tsx',
+        finishedBorder: 0.97,
+        finishedText: 'costs agreed',
+        pieceWidth: 0.198,
+        place: [-0.14, -0.01, 0.372],
+    },
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'test each step',
+        fileName: 'Build.tsx',
+        finishedBorder: -0.35,
+        finishedText: 'each step tested',
+        pieceWidth: 0.218,
+        place: [-0.09, -0.02, 0.682],
+    },
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'write the docs',
+        fileName: 'HandOver.tsx',
+        finishedBorder: -1.51,
+        finishedText: 'docs written',
+        pieceWidth: 0.096,
+        place: [-0.27, 0, 0.993],
+    },
+]
+
+const ROOK_NOTES: Array<TypeChessBoardNote> = [
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'connect the AI',
+        fileName: 'Integrate.tsx',
+        finishedBorder: 2.25,
+        finishedText: 'AI connected',
+        pieceWidth: 0.318,
+        place: [0, 0, 0.054],
+    },
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'remove the bugs',
+        fileName: 'Fix.tsx',
+        finishedBorder: -0.17,
+        finishedText: 'bugs removed',
+        pieceWidth: 0.17,
+        place: [0, 0, 0.46],
+    },
+    {
+        ...CHESS_PIECE_NOTE,
+        draftText: 'automate calls',
+        fileName: 'Grow.tsx',
+        finishedBorder: -1.92,
+        finishedText: 'calls automated',
+        pieceWidth: 0.248,
+        place: [0, 0, 0.868],
+    },
+]
+
+export const CHESS_PIECE_NOTE_LIMITS = {
+    farthestColumn: 200,
+    nearestColumn: 160,
+    screenGap: 16,
 }
 
 export const BISHOP_SCENE: TypeChessScene = {
@@ -316,6 +425,7 @@ export const BISHOP_SCENE: TypeChessScene = {
         ...CHESS_PIECE_IMAGE,
         url: '/chess-pieces/bishop/still.avif',
     },
+    notes: BISHOP_NOTES,
     pictures: {...CHESS_PIECE_PICTURES, folder: '/chess-pieces/bishop'},
     shapesURL: '/chess-pieces/bishop/shapes.bin',
 }
@@ -331,6 +441,7 @@ export const KNIGHT_SCENE: TypeChessScene = {
         ...CHESS_PIECE_IMAGE,
         url: '/chess-pieces/knight/still.avif',
     },
+    notes: KNIGHT_NOTES,
     pictures: {...CHESS_PIECE_PICTURES, folder: '/chess-pieces/knight'},
     shapesURL: '/chess-pieces/knight/shapes.bin',
 }
@@ -346,6 +457,7 @@ export const ROOK_SCENE: TypeChessScene = {
         ...CHESS_PIECE_IMAGE,
         url: '/chess-pieces/rook/still.avif',
     },
+    notes: ROOK_NOTES,
     pictures: {...CHESS_PIECE_PICTURES, folder: '/chess-pieces/rook'},
     shapesURL: '/chess-pieces/rook/shapes.bin',
 }

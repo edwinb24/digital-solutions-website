@@ -1,4 +1,4 @@
-import {CHESS_BOARD_SCENE} from '@/utils/constants'
+import {CHESS_BOARD_SCENE, KNIGHT_SCENE} from '@/utils/constants'
 import {render} from '@testing-library/react'
 import SharedChessScene from './SharedChessScene'
 
@@ -29,6 +29,16 @@ describe('SharedChessScene', () => {
         expect(mobilePicture).toHaveAttribute(
             'media',
             'only screen and (max-width: 850px)',
+        )
+    })
+
+    it('loads its picture only in view when small screens have none', () => {
+        const {container} = render(<SharedChessScene scene={KNIGHT_SCENE} />)
+
+        expect(container.querySelector('source')).not.toBeInTheDocument()
+        expect(container.querySelector('img')).toHaveAttribute(
+            'loading',
+            'lazy',
         )
     })
 

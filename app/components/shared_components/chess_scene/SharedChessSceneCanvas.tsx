@@ -83,6 +83,7 @@ export default function SharedChessSceneCanvas({
             })
             if (!canvas || !graphics) return
 
+            const pageSection = canvas.closest('section') ?? canvas
             const boardTurn = {
                 aimed: CHESS_BOARD_MIDDLE_VIEW,
                 current: CHESS_BOARD_MIDDLE_VIEW,
@@ -138,7 +139,7 @@ export default function SharedChessSceneCanvas({
             let loadedViews = CHESS_BOARD_NO_VIEWS
             let storage: TypeChessBoardStorage | null = null
             let noteWidths: Array<TypeChessBoardNoteWidths> = []
-            let [bannerWidth, bannerHeight] = [0, 0]
+            let [bannerWidth, bannerHeight, sideRoom] = [0, 0, 0]
 
             // Keeps the notes beside their pieces, and finishes their text
             const moveNotes = () => {
@@ -149,6 +150,7 @@ export default function SharedChessSceneCanvas({
                     boardTurn.current,
                     bannerWidth,
                     bannerHeight,
+                    sideRoom,
                 )
 
                 noteList?.classList.toggle(
@@ -188,6 +190,9 @@ export default function SharedChessSceneCanvas({
             const fitCanvas = () => {
                 bannerHeight = canvas.clientHeight
                 bannerWidth = canvas.clientWidth
+                sideRoom =
+                    pageSection.getBoundingClientRect().right -
+                    canvas.getBoundingClientRect().right
                 noteWidths = notes.map(measureNote)
                 const coveringScale = findCoveringScale(
                     scene,
@@ -413,7 +418,7 @@ export default function SharedChessSceneCanvas({
                     loadedViews = addBoardView(loadedViews, viewIndex)
                     turnToMouse()
                     if (isFirstView) {
-                        canvasObserver.observe(canvas)
+                        canvasObserver.observe(pageSection)
                         aimAtMouse()
                     }
                 }

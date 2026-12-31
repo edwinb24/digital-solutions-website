@@ -2,22 +2,21 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    overflow: hidden;
     color: var(--note-color);
     font-family: var(--code-font-family);
     font-size: clamp(13px, 0.2vw + 10px, 15px);
     line-height: 22px;
     text-shadow:
-        1px 1px var(--note-shade-color),
-        1px -1px var(--note-shade-color),
-        -1px 1px var(--note-shade-color),
-        -1px -1px var(--note-shade-color),
-        2px 0 1px var(--note-shade-color),
-        -2px 0 1px var(--note-shade-color),
-        0 2px 1px var(--note-shade-color),
-        0 -2px 1px var(--note-shade-color),
-        0 0 4px var(--note-shade-color),
-        0 0 8px var(--note-shade-color);
+        1px 1px var(--scene-shade-color),
+        1px -1px var(--scene-shade-color),
+        -1px 1px var(--scene-shade-color),
+        -1px -1px var(--scene-shade-color),
+        2px 0 1px var(--scene-shade-color),
+        -2px 0 1px var(--scene-shade-color),
+        0 2px 1px var(--scene-shade-color),
+        0 -2px 1px var(--scene-shade-color),
+        0 0 4px var(--scene-shade-color),
+        0 0 8px var(--scene-shade-color);
     white-space: nowrap;
     pointer-events: none;
 }
@@ -69,7 +68,7 @@
     padding: 16px;
     background: radial-gradient(
         closest-side,
-        color-mix(in srgb, var(--note-shade-color) 80%, transparent) 50%,
+        color-mix(in srgb, var(--scene-shade-color) 80%, transparent) 50%,
         transparent
     );
     clip-path: inset(0);

@@ -1,4 +1,4 @@
-import {CHESS_BOARD_SCENE} from '@/utils/constants'
+import {CHESS_BOARD_SCENE, ROOK_SCENE} from '@/utils/constants'
 import {
     BROKEN_PICTURE,
     createGraphicsCard,
@@ -62,6 +62,7 @@ const createBrowser = () => ({
     mediaChangeListeners: [] as Array<() => void>,
     openPictureCount: 0,
     requestedFiles: [] as Array<string>,
+    sideRoom: 0,
     sizeListeners: [] as Array<() => void>,
 })
 
@@ -91,6 +92,13 @@ const setUpScreen = () => {
     jest.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(
         function (this: Element) {
             return findElementWidth(this)
+        },
+    )
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: Element) {
+            const right = this.matches('section') ? browser.sideRoom : 0
+
+            return {right} as DOMRect
         },
     )
     jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
@@ -216,6 +224,12 @@ const changeVisitor = (visitor: Parameters<typeof setUpVisitor>[0]) => {
 // Gives the banner another width, and reports it as a browser does
 const changeBannerWidth = (bannerWidth: number) => {
     browser.bannerWidth = bannerWidth
+    browser.sizeListeners.forEach(reportSize => reportSize())
+}
+
+// Gives the page another free room beside the piece, and reports it
+const changeSideRoom = (sideRoom: number) => {
+    browser.sideRoom = sideRoom
     browser.sizeListeners.forEach(reportSize => reportSize())
 }
 
@@ -507,6 +521,32 @@ describe('SharedChessSceneCanvas', () => {
             '2560',
         )
         expect(listShownTurns()).toHaveLength(drawingCount + 1)
+    })
+
+    it('shows the notes of a piece only while the page has room', async () => {
+        browser.bannerWidth = 336
+        browser.sideRoom = 300
+        render(
+            <section>
+                <SharedChessSceneCanvas scene={ROOK_SCENE} />
+            </section>,
+        )
+        await passTime()
+        await moveMouse(LEFT_EDGE)
+        playAnimation()
+        const firstTexts = listReadableTexts()
+
+        changeSideRoom(100)
+        const textsWithoutRoom = listReadableTexts()
+        changeSideRoom(300)
+
+        expect(firstTexts).toEqual([
+            '✓ AI connected',
+            '✓ bugs removed',
+            '✓ calls automated',
+        ])
+        expect(textsWithoutRoom).toEqual([])
+        expect(listReadableTexts()).toEqual(firstTexts)
     })
 
     it('draws nothing while the page is hidden', async () => {

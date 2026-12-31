@@ -1,4 +1,4 @@
-import type {TypeChessBoardPart} from '@/SharedTypes'
+import type {TypeChessBoardPart, TypeChessScene} from '@/SharedTypes'
 import {
     addBoardView,
     buildBoardPictureURL,
@@ -12,7 +12,12 @@ import {
     measureNote,
     readBoardShapes,
 } from '@/utils/chessBoardHandler'
-import {CHESS_BOARD_SCENE} from '@/utils/constants'
+import {
+    BISHOP_SCENE,
+    CHESS_BOARD_SCENE,
+    KNIGHT_SCENE,
+    ROOK_SCENE,
+} from '@/utils/constants'
 import {readFileSync} from 'node:fs'
 
 const BANNER_HEIGHT = 760
@@ -24,6 +29,8 @@ const LONGEST_CHANGE = 64
 const LARGEST_NUMBER = 32767
 const MIDDLE_TURN = 15
 const NOTE_GAP = 12
+const PIECE_HEIGHT = 525
+const PIECE_WIDTH = 336
 const PICTURE_HEIGHT = 1152
 const PICTURE_WIDTH = 3456
 const RIGHT_EDGE_TURN = 0
@@ -43,6 +50,18 @@ const WIDE_WINDOWS = [
     {letterWidth: 8.27, lineWidth: 93, windowWidth: 2048},
     {letterWidth: 8.77, lineWidth: 230, windowWidth: 3440},
     {letterWidth: 8.77, lineWidth: 230, windowWidth: 5120},
+]
+
+const PIECE_WINDOWS = [
+    {letterWidth: 7.64, lineWidth: 16, sideRoom: 208, windowWidth: 1264},
+    {letterWidth: 7.86, lineWidth: 34, sideRoom: 212, windowWidth: 1700},
+    {letterWidth: 8.77, lineWidth: 125, sideRoom: 610, windowWidth: 2509},
+]
+
+const PIECE_SCENES = [
+    {piece: 'bishop', scene: BISHOP_SCENE},
+    {piece: 'knight', scene: KNIGHT_SCENE},
+    {piece: 'rook', scene: ROOK_SCENE},
 ]
 
 const shapesFile = Uint8Array.from(
@@ -82,14 +101,11 @@ const listCornerStates = (
 }
 
 // Gives the notes the widths that a browser measures in a window
-const buildNoteWidths = ({
-    letterWidth,
-    lineWidth,
-}: {
-    letterWidth: number
-    lineWidth: number
-}) =>
-    CHESS_BOARD_SCENE.notes.map(({draftText, finishedText}) => ({
+const buildNoteWidths = (
+    {letterWidth, lineWidth}: {letterWidth: number; lineWidth: number},
+    {notes} = CHESS_BOARD_SCENE,
+) =>
+    notes.map(({draftText, finishedText}) => ({
         draftWidth: `// TODO: ${draftText}`.length * letterWidth + NOTE_GAP,
         finishedWidth: `✓ ${finishedText}`.length * letterWidth + NOTE_GAP,
         lineWidth,
@@ -141,6 +157,21 @@ const listShownNotes = (
         return isShown ? [shownNote] : []
     })
 }
+
+// Finds the places of the notes beside a single piece
+const findPieceNotes = (
+    scene: TypeChessScene,
+    pieceWindow: (typeof PIECE_WINDOWS)[number],
+    boardTurn: number,
+) =>
+    findNotePlaces(
+        scene,
+        buildNoteWidths(pieceWindow, scene),
+        boardTurn,
+        PIECE_WIDTH,
+        PIECE_HEIGHT,
+        pieceWindow.sideRoom,
+    )
 
 describe('buildBoardPictureURL', () => {
     it.each([
@@ -434,6 +465,113 @@ describe('findNotePlaces', () => {
             expect(shownNotes.map(({isFinished}) => isFinished)).toEqual(
                 finishedNotes,
             )
+        },
+    )
+
+    it.each(PIECE_SCENES)(
+        'keeps the notes of the $piece in place while it turns',
+        ({scene}) => {
+            const placesAtEveryTurn = EVERY_TURN.map(boardTurn =>
+                findPieceNotes(scene, PIECE_WINDOWS[1], boardTurn).map(
+                    ({x, y}) => `${x.toFixed(3)} ${y.toFixed(3)}`,
+                ),
+            )
+
+            placesAtEveryTurn.forEach(notePlaces => {
+                expect(notePlaces).toEqual(placesAtEveryTurn[0])
+            })
+        },
+    )
+
+    it.each([
+        ['first', 0, 98],
+        ['middle', 15, 125],
+        ['last', 30, 128],
+    ])(
+        "ends the line of the highest note at the knight's mane in the %s view",
+        (_, boardTurn, maneDistance) => {
+            const [pieceWindow] = PIECE_WINDOWS
+            const {lineWidth} = pieceWindow
+
+            const {lineScale, x} = findPieceNotes(
+                KNIGHT_SCENE,
+                pieceWindow,
+                boardTurn,
+            ).at(-1)!
+
+            const lineStart = x + lineWidth * (1 - lineScale)
+            const maneGap = lineStart - PIECE_WIDTH / 2 - maneDistance
+            expect(maneGap).toBeGreaterThan(5)
+            expect(maneGap).toBeLessThan(12)
+        },
+    )
+
+    it.each(PIECE_WINDOWS)(
+        'shows whole notes beside each piece at $windowWidth pixels',
+        pieceWindow => {
+            const {lineWidth, sideRoom} = pieceWindow
+
+            PIECE_SCENES.forEach(({scene}) => {
+                const noteWidths = buildNoteWidths(pieceWindow, scene)
+                const notePlaces = findPieceNotes(
+                    scene,
+                    pieceWindow,
+                    MIDDLE_TURN,
+                )
+
+                notePlaces.forEach(({isShown, lineScale, x}, noteIndex) => {
+                    const {draftWidth, finishedWidth} = noteWidths[noteIndex]
+                    const noteEnd =
+                        x + lineWidth + Math.max(draftWidth, finishedWidth)
+                    expect(isShown).toBe(true)
+                    expect(lineScale).toBeGreaterThan(0)
+                    expect(PIECE_WIDTH + sideRoom - noteEnd).toBeGreaterThan(
+                        SCREEN_GAP - 0.01,
+                    )
+                })
+            })
+        },
+    )
+
+    it.each(PIECE_SCENES)(
+        'hides the notes of the $piece in a window without room for them',
+        ({scene}) => {
+            const narrowWindow = {...PIECE_WINDOWS[0], sideRoom: 144}
+
+            const notePlaces = findPieceNotes(scene, narrowWindow, MIDDLE_TURN)
+
+            expect(notePlaces.some(({isShown}) => isShown)).toBe(false)
+        },
+    )
+
+    it.each([
+        ['bishop', BISHOP_SCENE, ['Secure.tsx']],
+        ['knight', KNIGHT_SCENE, ['Assess.tsx', 'Plan.tsx']],
+        ['rook', ROOK_SCENE, ['Integrate.tsx']],
+    ])(
+        'finishes the notes of the %s from its foot to its head',
+        (_, scene, finishedInMiddle) => {
+            const fileNames = scene.notes.map(({fileName}) => fileName)
+
+            const [rightEdgeNotes, middleNotes, leftEdgeNotes] = [
+                RIGHT_EDGE_TURN,
+                MIDDLE_TURN,
+                LEFT_EDGE_TURN,
+            ].map(boardTurn => {
+                const notePlaces = findPieceNotes(
+                    scene,
+                    PIECE_WINDOWS[1],
+                    boardTurn,
+                )
+
+                return fileNames.filter(
+                    (_, noteIndex) => notePlaces[noteIndex].isFinished,
+                )
+            })
+
+            expect(rightEdgeNotes).toEqual([])
+            expect(middleNotes).toEqual(finishedInMiddle)
+            expect(leftEdgeNotes).toEqual(fileNames)
         },
     )
 })

@@ -32,6 +32,17 @@ describe('SharedChessScene', () => {
         )
     })
 
+    it.each([
+        ['chessboard', CHESS_BOARD_SCENE],
+        ['single piece', KNIGHT_SCENE],
+    ])('loads the still picture of a %s early', (_, scene) => {
+        const {container} = render(<SharedChessScene scene={scene} />)
+
+        const desktopPicture = container.querySelector('img')
+
+        expect(desktopPicture).toHaveAttribute('loading', 'eager')
+    })
+
     it('gives small screens an empty picture in place of a piece', () => {
         const {container} = render(<SharedChessScene scene={KNIGHT_SCENE} />)
 

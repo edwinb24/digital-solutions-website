@@ -404,6 +404,7 @@ describe('ChessBoardCanvas', () => {
             await passTime()
 
             const {requestedFiles} = browser
+            expect(listShownPictures()).toEqual(PICTURE_FILES)
             expect(
                 requestedFiles.indexOf(PICTURE_FILES[neededView]),
             ).toBeLessThan(requestedFiles.indexOf(PICTURE_FILES[otherView]))

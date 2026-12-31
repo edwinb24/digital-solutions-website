@@ -2,7 +2,7 @@
     position: relative;
     height: 760px;
     overflow: hidden;
-    background-color: var(--secondary-color);
+    background-color: var(--main-color);
 }
 
 .homeBannerBackdrop {
@@ -10,11 +10,15 @@
     inset: 0;
     background:
         radial-gradient(
-            ellipse at 50% 55%,
-            color-mix(in srgb, var(--secondary-color) 60%, transparent),
-            color-mix(in srgb, var(--secondary-color) 90%, transparent) 70%
+            ellipse 660px 70% at 50% 53%,
+            color-mix(in srgb, var(--main-color) 65%, transparent) 58%,
+            transparent
         ),
-        linear-gradient(transparent 60%, var(--main-alternative-color));
+        linear-gradient(
+            color-mix(in srgb, var(--main-color) 60%, transparent) 64px,
+            transparent 128px
+        ),
+        linear-gradient(transparent 72%, var(--main-alternative-color));
 }
 
 .homeBannerContent {

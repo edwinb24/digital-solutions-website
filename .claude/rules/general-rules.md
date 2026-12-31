@@ -51,6 +51,7 @@ Only these libraries may be used. Check `package.json` for the ones that are ins
 | `@mui/icons-material` | Icons only, and only inside client components (`'use client'`) | Never used for styling or layout. Server components use the custom `<svg>` icons in `app/utils/icons/` |
 | `@mui/material` | Peer dependency of `@mui/icons-material` | Never imported, not even `SvgIcon`. Custom icons are plain `<svg>` components (`frontend/component-rules.md` section 7) |
 | `@emotion/react`, `@emotion/styled` | Peer dependencies of MUI icons | Never import them directly or use them for styling |
+| `gsap` | Smooth movement of the home page chessboard | The core only, no plugins, and only inside client components (`'use client'`) |
 | `typescript` (TypeScript 6 alias), `@typescript/native` (TypeScript 7) | Types and `tsc` | See section 2 |
 | `@types/node`, `@types/react`, `@types/react-dom` | Types | |
 | `eslint`, `eslint-config-next` | Linting (flat config in `eslint.config.mjs`) | |

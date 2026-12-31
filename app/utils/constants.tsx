@@ -291,6 +291,12 @@ export const CHESS_BOARD_SCENE: TypeChessScene = {
 
 const CHESS_PIECE_CAMERA = {pictureWidth: 0.157804, pitch: -2.48955}
 
+const EMPTY_IMAGE = {
+    height: 1,
+    url: 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=',
+    width: 1,
+}
+
 const CHESS_PIECE_IMAGE = {height: 1200, width: 768}
 
 const CHESS_PIECE_PICTURES = {
@@ -304,7 +310,7 @@ const CHESS_PIECE_SCENE = {
     canvasSharpness: 2,
     isSeeThrough: true,
     lineWidth: 1.7,
-    mobileImage: null,
+    mobileImage: EMPTY_IMAGE,
 }
 
 const CHESS_PIECE_NOTE = {hasReplacement: false, isRightOfPiece: true}

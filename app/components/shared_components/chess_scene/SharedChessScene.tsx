@@ -34,20 +34,18 @@ export default function SharedChessScene({scene}: {scene: TypeChessScene}) {
             {firstFileLinks}
             <SharedChessSceneCanvas scene={scene}>
                 <picture>
-                    {mobileImage && (
-                        <source
-                            height={mobileImage.height}
-                            media={NARROW_SCREEN_MEDIA_QUERY}
-                            srcSet={mobileImage.url}
-                            width={mobileImage.width}
-                        />
-                    )}
+                    <source
+                        height={mobileImage.height}
+                        media={NARROW_SCREEN_MEDIA_QUERY}
+                        srcSet={mobileImage.url}
+                        width={mobileImage.width}
+                    />
                     <Image
                         alt=''
                         className={classes.chessSceneLayer}
                         fetchPriority='high'
                         height={desktopImage.height}
-                        loading={mobileImage ? 'eager' : 'lazy'}
+                        loading='eager'
                         src={desktopImage.url}
                         width={desktopImage.width}
                     />

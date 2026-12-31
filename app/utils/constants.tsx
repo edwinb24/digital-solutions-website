@@ -1,4 +1,8 @@
-import type {TypeChessBoardNote, TypeChessBoardTexture} from '@/SharedTypes'
+import type {
+    TypeChessBoardNote,
+    TypeChessBoardTexture,
+    TypeChessBoardViewRange,
+} from '@/SharedTypes'
 import type {ReactElement} from 'react'
 import BishopIcon from './icons/bishopIcon'
 import KingIcon from './icons/kingIcon'
@@ -115,6 +119,17 @@ export const CHESS_PIECE_ICONS = new Map<CHESS_PIECE, ReactElement>([
 export const CHESS_BOARD_VIEW_COUNT = 31
 
 export const CHESS_BOARD_MIDDLE_VIEW = (CHESS_BOARD_VIEW_COUNT - 1) / 2
+
+export const CHESS_BOARD_NO_VIEWS: TypeChessBoardViewRange = {
+    first: CHESS_BOARD_MIDDLE_VIEW,
+    last: CHESS_BOARD_MIDDLE_VIEW - 1,
+}
+
+export const CHESS_BOARD_LEADING_VIEWS = 5
+
+export const CHESS_BOARD_PICTURES_AT_ONCE = 4
+
+export const CHESS_BOARD_PICTURE_STRIPS = 4
 
 export const CHESS_BOARD_PICTURES = {
     folder: '/chess-board/color',
@@ -273,7 +288,6 @@ export const CHESS_BOARD_NOTE_LIMITS = {
 const CHESS_BOARD_CAMERA_SHADER = `
 const vec3 BOARD_MIDDLE = vec3(${CHESS_BOARD_CAMERA.boardMiddle.join(', ')});
 const float FARTHEST = 200.0;
-const float LAST_VIEW = 30.0;
 const float MIDDLE_HEADING =
     radians(float(${CHESS_BOARD_CAMERA.middleHeading}));
 const float MIDDLE_VIEW = 15.0;
@@ -360,6 +374,7 @@ precision highp float;
 ${CHESS_BOARD_CAMERA_SHADER}
 ${CHESS_BOARD_PART_SHADER}
 
+uniform vec2 loadedViews;
 uniform float outlineWidth;
 
 layout(location = 0) in vec4 corner;
@@ -370,6 +385,7 @@ out float change;
 out vec4 firstPlace;
 flat out float firstView;
 out vec4 secondPlace;
+flat out float secondView;
 flat out float secondViewShare;
 
 // Puts a corner of a shape on the canvas and on the two nearest pictures
@@ -380,10 +396,13 @@ void main() {
         PICTURE_SIZE.x / PICTURE_PIXELS.x;
     boardPoint += turnWithPart(outward) * outlineWidth * pixelSize;
 
-    firstView = min(floor(boardTurn), LAST_VIEW - 1.0);
-    secondViewShare = boardTurn - firstView;
+    firstView = max(
+        min(floor(boardTurn), loadedViews.y - 1.0), loadedViews.x
+    );
+    secondView = min(firstView + 1.0, loadedViews.y);
+    secondViewShare = clamp(boardTurn - firstView, 0.0, 1.0);
     firstPlace = findPlace(boardPoint, firstView);
-    secondPlace = findPlace(boardPoint, firstView + 1.0);
+    secondPlace = findPlace(boardPoint, secondView);
 
     gl_Position = showOnCanvas(
         BOARD_MIDDLE + turnDirection(boardPoint, boardTurn), 0.0
@@ -399,16 +418,20 @@ precision highp sampler2DArray;
 precision highp sampler2DArrayShadow;
 ${CHESS_BOARD_CAMERA_SHADER}
 
+const float DEPTH_PER_PIXEL = 4.0 * PICTURE_SIZE.x / PICTURE_PIXELS.x *
+    FARTHEST * NEAREST / (FARTHEST - NEAREST);
 const float DOUBTFUL_TRUST = 0.5;
 const vec3 DRAFT_COLOR = vec3(0.012, 0.010, 0.008);
-const float FAR_SHARE = 0.65;
 const vec3 LIGHT_SHARES = vec3(0.25, 0.5, 0.25);
 const float LOWEST_SHARE = 0.001;
+const int MORE_PLACES = 128;
 const int MORE_VIEWS = 16;
-const float NEAR_SHARE = 0.9;
+const float PLACE_DISTANCE = 3.0;
+const float SURFACE_DEPTH = 0.024;
 
 uniform sampler2DArrayShadow depthViews;
 uniform sampler2DArray lightViews;
+uniform vec2 loadedViews;
 uniform sampler2DArray tintViews;
 
 in vec3 boardPoint;
@@ -416,6 +439,7 @@ in float change;
 in vec4 firstPlace;
 flat in float firstView;
 in vec4 secondPlace;
+flat in float secondView;
 flat in float secondViewShare;
 
 out vec4 pixelColor;
@@ -469,50 +493,71 @@ vec3 readColor(vec4 place, float view) {
         vec3(tint.x - tint.y, tint.y, -tint.x - tint.y);
 }
 
-// Finds the color of a point that both nearest views hide in another view
-vec3 findHiddenColor() {
+// Tells whether a view shows the surface of a point some pixels beside it
+bool isSurfaceBeside(vec4 place, float view, float pixelDistance) {
+    float depthReach = pixelDistance * DEPTH_PER_PIXEL;
+    vec4 nearPlace = place - vec4(0.0, 0.0, depthReach, 0.0);
+    vec4 farPlace = place +
+        vec4(0.0, 0.0, depthReach + SURFACE_DEPTH * place.w, 0.0);
+
+    return findTrust(nearPlace, view) > 0.0 && findTrust(farPlace, view) == 0.0;
+}
+
+// Finds a hidden point in another view, or else its surface beside the point
+void findHiddenPlace(inout vec4 mainPlace, inout float mainView) {
     for (int searchedCount = 0; searchedCount < MORE_VIEWS; searchedCount++) {
         float viewDistance = float(searchedCount / 2 + 1);
         float view = searchedCount % 2 == 0
             ? firstView - viewDistance
-            : firstView + 1.0 + viewDistance;
+            : secondView + viewDistance;
         vec4 place = findPlace(boardPoint, view);
-        bool isKnownView = view >= 0.0 && view <= LAST_VIEW;
-        if (isKnownView && findTrust(place, view) > 0.0) {
-            return readColor(place, view);
+        bool isLoadedView = view >= loadedViews.x && view <= loadedViews.y;
+        if (isLoadedView && findTrust(place, view) > 0.0) {
+            mainPlace = place;
+            mainView = view;
+            return;
         }
     }
 
-    vec3 firstColor = readColor(firstPlace, firstView);
-    vec3 secondColor = readColor(secondPlace, firstView + 1.0);
-    float nearestShare = max(1.0 - secondViewShare, secondViewShare);
-
-    return mix(
-        min(firstColor, secondColor),
-        secondViewShare < 0.5 ? firstColor : secondColor,
-        smoothstep(FAR_SHARE, NEAR_SHARE, nearestShare)
-    );
+    for (int searchedCount = 0; searchedCount < MORE_PLACES; searchedCount++) {
+        bool isFirst = searchedCount % 2 == 0;
+        float pixelDistance = float(searchedCount / 4 + 1) * PLACE_DISTANCE;
+        float side = searchedCount % 4 < 2 ? 1.0 : -1.0;
+        float view = isFirst ? firstView : secondView;
+        vec4 place = isFirst ? firstPlace : secondPlace;
+        place.x += side * pixelDistance * 2.0 / PICTURE_PIXELS.x * place.w;
+        if (isSurfaceBeside(place, view, pixelDistance)) {
+            mainPlace = place;
+            mainView = view;
+            return;
+        }
+    }
 }
 
 // Blends the pictures of the two nearest views into the view between them
 vec3 findWoodColor() {
-    float secondView = firstView + 1.0;
     vec2 trust = vec2(
         findTrust(firstPlace, firstView), findTrust(secondPlace, secondView)
     );
-    if (trust.x + trust.y == 0.0) return findHiddenColor();
-
+    bool isHidden = trust.x + trust.y == 0.0;
     vec2 viewShares = vec2(1.0 - secondViewShare, secondViewShare);
-    vec2 shares = trust * max(viewShares, LOWEST_SHARE);
+    vec2 shares = (isHidden ? vec2(1.0) : trust) *
+        max(viewShares, LOWEST_SHARE);
     bool isFirstMain = shares.x > shares.y;
     vec4 mainPlace = isFirstMain ? firstPlace : secondPlace;
+    float mainView = isFirstMain ? firstView : secondView;
     vec4 sidePlace = isFirstMain ? secondPlace : firstPlace;
     vec2 sideSpot = sidePlace.xy / sidePlace.w * 0.5 + 0.5;
-    vec3 color = readColor(mainPlace, isFirstMain ? firstView : secondView);
     float sideLight = readPixelLight(
         sideSpot.x, sideSpot.y, isFirstMain ? secondView : firstView
     );
     float sideShare = min(shares.x, shares.y) / (shares.x + shares.y);
+    if (isHidden) {
+        findHiddenPlace(mainPlace, mainView);
+        sideShare = 0.0;
+    }
+    bool isBelowPicture = mainPlace.y < -mainPlace.w;
+    vec3 color = isBelowPicture ? DRAFT_COLOR : readColor(mainPlace, mainView);
 
     return color + (sideLight - dot(color, LIGHT_SHARES)) * sideShare;
 }

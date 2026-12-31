@@ -4,6 +4,7 @@ import type {
     TypeChessBoardNoteWidths,
     TypeChessBoardPart,
     TypeChessBoardShapes,
+    TypeChessBoardViewRange,
 } from '@/SharedTypes'
 import {
     CHESS_BOARD_BORDER_REACH,
@@ -15,6 +16,7 @@ import {
     CHESS_BOARD_NOTES,
     CHESS_BOARD_PART_LENGTH,
     CHESS_BOARD_PICTURES,
+    CHESS_BOARD_PICTURES_AT_ONCE,
     CHESS_BOARD_VIEW_COUNT,
     CHESS_BOARD_WOOD_CORNER_LENGTH,
 } from '@/utils/constants'
@@ -24,6 +26,48 @@ export const buildBoardPictureURL = (
     folder: string,
     viewIndex: number,
 ): string => `${folder}/view-${String(viewIndex + 1).padStart(2, '0')}.avif`
+
+// Adds a view to the start or the end of a range of views
+export const addBoardView = (
+    {first, last}: TypeChessBoardViewRange,
+    viewIndex: number,
+): TypeChessBoardViewRange => ({
+    first: Math.min(first, viewIndex),
+    last: Math.max(last, viewIndex),
+})
+
+// Finds the views to load next: the middle one, then those toward the mouse
+export const findNextViews = (
+    loadedViews: TypeChessBoardViewRange,
+    mouseTurn: number,
+): Array<number> => {
+    const lastView = CHESS_BOARD_VIEW_COUNT - 1
+    const nextViews: Array<number> = []
+    let {first, last} = loadedViews
+
+    while (
+        nextViews.length < CHESS_BOARD_PICTURES_AT_ONCE &&
+        last - first < lastView
+    ) {
+        const isStart = last < first
+        const isMouseAhead = mouseTurn >= (first + last) / 2 && last < lastView
+        const isLastNext = isStart || isMouseAhead || first === 0
+
+        if (isLastNext) last++
+        else first--
+        nextViews.push(isLastNext ? last : first)
+    }
+
+    return nextViews
+}
+
+// Limits a turn of the board to the loaded views and a few views beyond them
+export const limitBoardTurn = (
+    boardTurn: number,
+    {first, last}: TypeChessBoardViewRange,
+    leadingViews: number,
+): number =>
+    Math.max(Math.min(boardTurn, last + leadingViews), first - leadingViews)
 
 // Finds how many views the board turns for a mouse position on the screen
 export const findBoardTurn = (

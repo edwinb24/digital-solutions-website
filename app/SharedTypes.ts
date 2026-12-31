@@ -114,3 +114,21 @@ export type TypeChessBoardTexture = {
     uniformName: string
     width: number
 }
+
+export type TypeChessBoardViewPrograms = {
+    depthProgram: WebGLProgram
+    pictureProgram: WebGLProgram
+}
+
+export type TypeChessBoardViewRange = {
+    first: number
+    last: number
+}
+
+export type TypeChessBoardViews = {
+    depthViews: WebGLTexture
+    layerFrame: WebGLFramebuffer
+    lightViews: WebGLTexture
+    pictureTexture: WebGLTexture
+    tintViews: WebGLTexture
+}

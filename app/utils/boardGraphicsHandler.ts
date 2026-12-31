@@ -4,6 +4,9 @@ import type {
     TypeChessBoardShapes,
     TypeChessBoardStorage,
     TypeChessBoardTexture,
+    TypeChessBoardViewPrograms,
+    TypeChessBoardViewRange,
+    TypeChessBoardViews,
 } from '@/SharedTypes'
 import {findBoardBorder, findPartChange} from '@/utils/chessBoardHandler'
 import {
@@ -25,6 +28,7 @@ export const buildBoardProgram = (
     vertexShaderSource: string,
     fragmentShaderSource: string,
 ): WebGLProgram => {
+    graphics.getExtension('KHR_parallel_shader_compile')
     const program = graphics.createProgram()
     const shaderSources: Array<[number, string]> = [
         [graphics.VERTEX_SHADER, vertexShaderSource],
@@ -44,8 +48,26 @@ export const buildBoardProgram = (
     return program
 }
 
-// Makes a texture with an empty layer for each view that it stores
-export const createBoardTexture = (
+// Tells whether the graphics card has built all programs
+export const areBoardProgramsReady = (
+    graphics: WebGL2RenderingContext,
+    programs: Array<WebGLProgram>,
+): boolean => {
+    const buildStatus = graphics.getExtension('KHR_parallel_shader_compile')
+
+    return (
+        !buildStatus ||
+        programs.every(program =>
+            graphics.getProgramParameter(
+                program,
+                buildStatus.COMPLETION_STATUS_KHR,
+            ),
+        )
+    )
+}
+
+// Makes a texture with a layer for each view that it stores
+const createBoardTexture = (
     graphics: WebGL2RenderingContext,
     {
         height,
@@ -84,6 +106,59 @@ export const createBoardTexture = (
     )
 
     return texture
+}
+
+// Chooses the texture layer that the graphics card draws into
+const chooseBoardLayer = (
+    graphics: WebGL2RenderingContext,
+    attachment: number,
+    texture: WebGLTexture | null,
+    viewIndex = 0,
+): void => {
+    graphics.framebufferTextureLayer(
+        graphics.FRAMEBUFFER,
+        attachment,
+        texture,
+        0,
+        viewIndex,
+    )
+}
+
+// Reserves the memory of all views early, because this takes a long time
+export const createBoardViews = (
+    graphics: WebGL2RenderingContext,
+): TypeChessBoardViews => {
+    const layerFrame = graphics.createFramebuffer()
+    const [depthViews, lightViews, pictureTexture, tintViews] = [
+        CHESS_BOARD_DEPTH_TEXTURE,
+        CHESS_BOARD_LIGHT_TEXTURE,
+        CHESS_BOARD_PICTURE_TEXTURE,
+        CHESS_BOARD_TINT_TEXTURE,
+    ].map(boardTexture => createBoardTexture(graphics, boardTexture))
+    const viewTextures: Array<[number, WebGLTexture]> = [
+        [graphics.DEPTH_ATTACHMENT, depthViews],
+        [graphics.COLOR_ATTACHMENT0, lightViews],
+        [graphics.COLOR_ATTACHMENT0, tintViews],
+    ]
+
+    graphics.bindFramebuffer(graphics.FRAMEBUFFER, layerFrame)
+    for (const [attachment, texture] of viewTextures) {
+        chooseBoardLayer(graphics, attachment, texture)
+        graphics.clear(graphics.COLOR_BUFFER_BIT | graphics.DEPTH_BUFFER_BIT)
+        chooseBoardLayer(graphics, attachment, null)
+    }
+    graphics.bindFramebuffer(graphics.FRAMEBUFFER, null)
+
+    return {depthViews, layerFrame, lightViews, pictureTexture, tintViews}
+}
+
+// Frees the memory of all views
+export const deleteBoardViews = (
+    graphics: WebGL2RenderingContext,
+    {layerFrame, ...textures}: TypeChessBoardViews,
+): void => {
+    graphics.deleteFramebuffer(layerFrame)
+    Object.values(textures).forEach(texture => graphics.deleteTexture(texture))
 }
 
 // Tells a program where it finds the textures that it reads
@@ -276,6 +351,7 @@ export const drawBoardView = (
     graphics: WebGL2RenderingContext,
     programs: TypeChessBoardPrograms,
     storage: TypeChessBoardStorage,
+    loadedViews: TypeChessBoardViewRange,
     boardTurn: number,
 ): void => {
     const border = findBoardBorder(boardTurn)
@@ -288,32 +364,61 @@ export const drawBoardView = (
         )
     }
     graphics.useProgram(programs.woodProgram)
+    graphics.uniform2f(
+        graphics.getUniformLocation(programs.woodProgram, 'loadedViews'),
+        loadedViews.first,
+        loadedViews.last,
+    )
     drawBoardWood(graphics, storage, border)
     drawBoardDraft(graphics, programs, storage, border)
 }
 
-// Stores how far each view sees, which tells later what a view hides
-export const storeBoardDepths = (
+// Sends one strip of a picture to the graphics card
+export const sendPictureStrip = (
+    graphics: WebGL2RenderingContext,
+    picture: ImageBitmap,
+    stripIndex: number,
+    stripCount: number,
+): void => {
+    const {height, textureUnit, width} = CHESS_BOARD_PICTURE_TEXTURE
+    const stripHeight = height / stripCount
+    const firstRow = stripIndex * stripHeight
+
+    graphics.activeTexture(graphics.TEXTURE0 + textureUnit)
+    graphics.pixelStorei(graphics.UNPACK_SKIP_ROWS, firstRow)
+    graphics.texSubImage3D(
+        graphics.TEXTURE_2D_ARRAY,
+        0,
+        0,
+        firstRow,
+        0,
+        width,
+        stripHeight,
+        1,
+        graphics.RGBA,
+        graphics.UNSIGNED_BYTE,
+        picture,
+    )
+    graphics.pixelStorei(graphics.UNPACK_SKIP_ROWS, 0)
+}
+
+// Stores how far a view sees, which tells later what the view hides
+const storeBoardDepth = (
     graphics: WebGL2RenderingContext,
     program: WebGLProgram,
     depthViews: WebGLTexture,
     storage: TypeChessBoardStorage,
+    viewIndex: number,
 ): void => {
-    const {height, layerCount, width} = CHESS_BOARD_DEPTH_TEXTURE
+    const {height, width} = CHESS_BOARD_DEPTH_TEXTURE
     const {depthTolerance, outlineWidth, slopeTolerance} =
         CHESS_BOARD_HIDDEN_EDGE
 
-    // Chooses the texture layer that the graphics card draws the depth into
-    const chooseLayer = (texture: WebGLTexture | null, viewIndex: number) =>
-        graphics.framebufferTextureLayer(
-            graphics.FRAMEBUFFER,
-            graphics.DEPTH_ATTACHMENT,
-            texture,
-            0,
-            viewIndex,
-        )
-
     graphics.useProgram(program)
+    graphics.uniform1f(
+        graphics.getUniformLocation(program, 'boardTurn'),
+        viewIndex,
+    )
     graphics.uniform1f(
         graphics.getUniformLocation(program, 'outlineWidth'),
         outlineWidth,
@@ -326,25 +431,23 @@ export const storeBoardDepths = (
     graphics.viewport(0, 0, width, height)
     graphics.enable(graphics.POLYGON_OFFSET_FILL)
     graphics.polygonOffset(slopeTolerance, depthTolerance)
-    for (let viewIndex = 0; viewIndex < layerCount; viewIndex++) {
-        chooseLayer(depthViews, viewIndex)
-        graphics.uniform1f(
-            graphics.getUniformLocation(program, 'boardTurn'),
-            viewIndex,
-        )
-        drawBoardWood(graphics, storage, -CHESS_BOARD_BORDER_REACH)
-    }
+    chooseBoardLayer(
+        graphics,
+        graphics.DEPTH_ATTACHMENT,
+        depthViews,
+        viewIndex,
+    )
+    drawBoardWood(graphics, storage, -CHESS_BOARD_BORDER_REACH)
+    chooseBoardLayer(graphics, graphics.DEPTH_ATTACHMENT, null)
     graphics.disable(graphics.POLYGON_OFFSET_FILL)
-    chooseLayer(null, 0)
 }
 
-// Stores a picture as a layer of light and a smaller layer of tint
-export const storeBoardPicture = (
+// Stores the sent picture as a layer of light and a smaller layer of tint
+const storeBoardPicture = (
     graphics: WebGL2RenderingContext,
     program: WebGLProgram,
     lightViews: WebGLTexture,
     tintViews: WebGLTexture,
-    picture: ImageBitmap,
     viewIndex: number,
 ): void => {
     const layers: Array<[WebGLTexture, TypeChessBoardTexture]> = [
@@ -353,28 +456,11 @@ export const storeBoardPicture = (
     ]
 
     graphics.useProgram(program)
-    graphics.activeTexture(
-        graphics.TEXTURE0 + CHESS_BOARD_PICTURE_TEXTURE.textureUnit,
-    )
-    graphics.texSubImage3D(
-        graphics.TEXTURE_2D_ARRAY,
-        0,
-        0,
-        0,
-        0,
-        CHESS_BOARD_PICTURE_TEXTURE.width,
-        CHESS_BOARD_PICTURE_TEXTURE.height,
-        1,
-        graphics.RGBA,
-        graphics.UNSIGNED_BYTE,
-        picture,
-    )
     for (const [texture, {height, width}] of layers) {
-        graphics.framebufferTextureLayer(
-            graphics.FRAMEBUFFER,
+        chooseBoardLayer(
+            graphics,
             graphics.COLOR_ATTACHMENT0,
             texture,
-            0,
             viewIndex,
         )
         graphics.viewport(0, 0, width, height)
@@ -384,4 +470,31 @@ export const storeBoardPicture = (
         )
         graphics.drawArrays(graphics.TRIANGLES, 0, 3)
     }
+    chooseBoardLayer(graphics, graphics.COLOR_ATTACHMENT0, null)
+}
+
+// Adds the view of the picture that was sent last to the board
+export const storeBoardView = (
+    graphics: WebGL2RenderingContext,
+    {depthProgram, pictureProgram}: TypeChessBoardViewPrograms,
+    {depthViews, layerFrame, lightViews, tintViews}: TypeChessBoardViews,
+    storage: TypeChessBoardStorage,
+    viewIndex: number,
+): void => {
+    graphics.bindFramebuffer(graphics.FRAMEBUFFER, layerFrame)
+    storeBoardDepth(graphics, depthProgram, depthViews, storage, viewIndex)
+    storeBoardPicture(
+        graphics,
+        pictureProgram,
+        lightViews,
+        tintViews,
+        viewIndex,
+    )
+    graphics.bindFramebuffer(graphics.FRAMEBUFFER, null)
+    graphics.viewport(
+        0,
+        0,
+        graphics.drawingBufferWidth,
+        graphics.drawingBufferHeight,
+    )
 }

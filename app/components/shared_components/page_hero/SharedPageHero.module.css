@@ -37,6 +37,10 @@
         minmax(288px, max(288px, 1144px - 50vw));
 }
 
+.pageHeroContentWithDetails {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .pageHeroBackLink {
     display: inline-block;
     margin-bottom: 40px;

@@ -25,7 +25,7 @@ export default function AboutValueEntry({details, title}: TypeCmsListEntry) {
                     {valueLabel.status}
                 </p>
             )}
-            <p className={classes.aboutValueEntryDetails}>{details}</p>
+            <div className={classes.aboutValueEntryDetails}>{details}</div>
         </li>
     )
 }

@@ -131,6 +131,16 @@ describe('splitCmsList', () => {
         ])
     })
 
+    it('reads a title when it has other markup inside it', () => {
+        const {listEntries, listTitle} = splitCmsList(
+            '<h2>What <em>we</em> value</h2>' +
+                '<ul><li><strong><em>Speed.</em></strong> Fast.</li></ul>',
+        )
+
+        expect(listTitle).toBe('What we value')
+        expect(listEntries[0].title).toBe('Speed')
+    })
+
     it('keeps the text above the list when it is not a heading', () => {
         const {listTitle, otherContent} = splitCmsList(
             '<p>Before</p><ul><li>Item</li></ul>',

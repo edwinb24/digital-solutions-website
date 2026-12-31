@@ -64,11 +64,13 @@ export default function AboutContent({
                             width={470}
                         />
                     )}
-                    <div className={classes.aboutDetails}>
+                    <div>
                         <h2 className={sharedClasses.sectionTitle}>
                             A small studio with a strong first move.
                         </h2>
-                        {otherContent}
+                        <div className={classes.aboutDetails}>
+                            {otherContent}
+                        </div>
                     </div>
                 </div>
             </section>

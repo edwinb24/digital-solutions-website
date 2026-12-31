@@ -15,6 +15,7 @@ import {
     URL_HTML_ATTRIBUTES,
 } from './constants'
 
+// Tells whether a URL can run code instead of opening a page or an image
 export const isUnsafeUrl = (value: string, tagName: string): boolean => {
     const normalized = value.replace(IGNORED_URL_CHARACTERS, '').toLowerCase()
     if (
@@ -29,6 +30,7 @@ export const isUnsafeUrl = (value: string, tagName: string): boolean => {
     return false
 }
 
+// Tells whether an iframe shows a video player that the site allows
 const isAllowedIframe = (src: string | undefined): boolean => {
     if (!src) return false
     try {
@@ -41,7 +43,8 @@ const isAllowedIframe = (src: string | undefined): boolean => {
     }
 }
 
-const sanitizeElement = (element: Element) => {
+// Removes active content and unsafe URLs from one CMS element
+const sanitizeElement = (element: Element): ReactElement | undefined => {
     const tagName = element.name.toLowerCase()
 
     if (BLOCKED_HTML_TAGS.has(tagName)) return createElement(Fragment)
@@ -69,7 +72,7 @@ const sanitizeElement = (element: Element) => {
 }
 
 // Converts CMS HTML to React elements, removing active content and unsafe URLs
-export const parseCmsHtml = (html: string | null | undefined) =>
+export const parseCmsHtml = (html: string | null | undefined): ReactNode =>
     parse(html || '', {
         replace: (domNode: DOMNode) =>
             domNode instanceof Element ? sanitizeElement(domNode) : undefined,
@@ -82,6 +85,16 @@ const isElementWithTag = (
 ): node is ReactElement<{children?: ReactNode}> =>
     isValidElement(node) && node.type === tagName
 
+// Joins the text of parsed nodes, also of the elements inside them
+const joinNodeText = (nodes: ReactNode): string =>
+    Children.toArray(nodes)
+        .map(node =>
+            isValidElement<{children?: ReactNode}>(node)
+                ? joinNodeText(node.props.children)
+                : String(node),
+        )
+        .join('')
+
 // Splits a list item into its bold title and the text after it
 const splitListItem = (
     listItem: ReactElement<{children?: ReactNode}>,
@@ -91,7 +104,7 @@ const splitListItem = (
         return {details: listItem.props.children, title: ''}
     }
 
-    const title = Children.toArray(firstNode.props.children).join('')
+    const title = joinNodeText(firstNode.props.children)
     return {details: otherNodes, title: title.trim().replace(/\.$/, '')}
 }
 
@@ -120,9 +133,7 @@ export const splitCmsList = (
 
     return {
         listEntries: listItems.map(splitListItem),
-        listTitle: hasTitle
-            ? Children.toArray(titleNode.props.children).join('')
-            : '',
+        listTitle: hasTitle ? joinNodeText(titleNode.props.children) : '',
         otherContent: nodes.filter(
             node => node !== list && !(hasTitle && node === titleNode),
         ),

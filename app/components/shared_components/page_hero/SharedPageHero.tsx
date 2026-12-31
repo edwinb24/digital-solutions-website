@@ -37,7 +37,11 @@ export default function SharedPageHero({
     const backgroundClass = isDark
         ? classes.pageHeroDark
         : sharedClasses.heroBoard
-    const columnsClass = chessScene ? classes.pageHeroContentWithScene : ''
+    const columnsClass = chessScene
+        ? classes.pageHeroContentWithScene
+        : details && !chessPiece
+            ? classes.pageHeroContentWithDetails
+            : ''
 
     return (
         <section className={`${backgroundClass} ${classes.pageHero}`}>

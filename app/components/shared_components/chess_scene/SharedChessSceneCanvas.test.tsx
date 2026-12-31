@@ -549,6 +549,28 @@ describe('SharedChessSceneCanvas', () => {
         expect(listReadableTexts()).toEqual(firstTexts)
     })
 
+    it('never moves a note of a piece while the piece turns', async () => {
+        browser.bannerWidth = 336
+        browser.sideRoom = 300
+        const {container} = render(
+            <section>
+                <SharedChessSceneCanvas scene={ROOK_SCENE} />
+            </section>,
+        )
+        await passTime()
+        const notes = Array.from(container.querySelectorAll('li'))
+        const restingPlaces = notes.map(({style}) => style.transform)
+
+        await moveMouse(LEFT_EDGE)
+        playAnimation(0.5)
+        const turningPlaces = notes.map(({style}) => style.transform)
+        const turn = listShownTurns().at(-1)
+
+        expect(turn).toBeGreaterThan(MIDDLE_TURN)
+        expect(turn).toBeLessThan(LEFT_EDGE_TURN)
+        expect(turningPlaces).toEqual(restingPlaces)
+    })
+
     it('draws nothing while the page is hidden', async () => {
         await renderBoard()
         const drawingCount = listShownTurns().length

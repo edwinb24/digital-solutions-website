@@ -54,8 +54,9 @@ const WIDE_WINDOWS = [
 
 const PIECE_WINDOWS = [
     {letterWidth: 7.64, lineWidth: 16, sideRoom: 208, windowWidth: 1264},
-    {letterWidth: 7.86, lineWidth: 34, sideRoom: 212, windowWidth: 1700},
+    {letterWidth: 7.86, lineWidth: 36, sideRoom: 204.5, windowWidth: 1700},
     {letterWidth: 8.77, lineWidth: 125, sideRoom: 610, windowWidth: 2509},
+    {letterWidth: 7.73, lineWidth: 19, sideRoom: 204.5, windowWidth: 1600},
 ]
 
 const PIECE_SCENES = [

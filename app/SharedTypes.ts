@@ -150,7 +150,7 @@ export type TypeChessScene = {
     desktopImage: TypeChessImage
     isSeeThrough: boolean
     lineWidth: number
-    mobileImage: TypeChessImage | null
+    mobileImage: TypeChessImage
     notes: Array<TypeChessBoardNote>
     pictures: {
         folder: string

@@ -227,16 +227,15 @@ const findPieceNotePlaces = (
             findBoardSpot(scene, spot, boardTurn, canvasWidth, canvasHeight),
         )
         const pieceSide =
-            outlineSpot.x -
-            canvasMiddle +
-            pieceWidth * outlineSpot.pixelsPerSquare
+            outlineSpot.x + pieceWidth * outlineSpot.pixelsPerSquare
+        const lineStart = Math.floor(canvasMiddle + columnDistance - lineWidth)
 
         return {
             isFinished: findBoardBorder(boardTurn) < finishedBorder,
             isShown: columnDistance >= nearestColumn,
-            lineScale: (columnDistance - pieceSide) / lineWidth,
-            x: canvasMiddle + columnDistance - lineWidth,
-            y: axisSpot.y,
+            lineScale: (lineStart + lineWidth - pieceSide) / lineWidth,
+            x: lineStart,
+            y: Math.round(axisSpot.y),
         }
     })
 }

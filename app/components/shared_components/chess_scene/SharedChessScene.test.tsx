@@ -32,13 +32,25 @@ describe('SharedChessScene', () => {
         )
     })
 
-    it('loads its picture only in view when small screens have none', () => {
+    it.each([
+        ['chessboard', CHESS_BOARD_SCENE],
+        ['single piece', KNIGHT_SCENE],
+    ])('loads the still picture of a %s early', (_, scene) => {
+        const {container} = render(<SharedChessScene scene={scene} />)
+
+        const desktopPicture = container.querySelector('img')
+
+        expect(desktopPicture).toHaveAttribute('loading', 'eager')
+    })
+
+    it('gives small screens an empty picture in place of a piece', () => {
         const {container} = render(<SharedChessScene scene={KNIGHT_SCENE} />)
 
-        expect(container.querySelector('source')).not.toBeInTheDocument()
-        expect(container.querySelector('img')).toHaveAttribute(
-            'loading',
-            'lazy',
+        const mobilePicture = container.querySelector('source')
+        expect(mobilePicture?.srcset).toMatch(/^data:image/)
+        expect(mobilePicture).toHaveAttribute(
+            'media',
+            'only screen and (max-width: 850px)',
         )
     })
 

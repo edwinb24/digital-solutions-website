@@ -3,7 +3,7 @@
     padding-bottom: 104px;
 }
 
-.pageHeroWithScene {
+.pageHeroDark {
     display: grid;
     align-items: center;
     min-height: 680px;
@@ -35,6 +35,10 @@
     grid-template-columns:
         minmax(min(648px, 100% - 352px), 1fr)
         minmax(288px, max(288px, 1144px - 50vw));
+}
+
+.pageHeroContentWithDetails {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .pageHeroBackLink {
@@ -87,6 +91,10 @@
     margin-top: 36px;
 }
 
+.pageHeroDetails {
+    grid-column: 1 / -1;
+}
+
 .pageHeroChessPiece {
     display: grid;
     place-items: center;
@@ -121,7 +129,7 @@
         padding-bottom: 72px;
     }
 
-    .pageHeroWithScene {
+    .pageHeroDark {
         min-height: 0;
         padding-bottom: 72px;
     }

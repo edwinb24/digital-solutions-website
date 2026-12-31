@@ -50,6 +50,19 @@ describe('SharedPageHero', () => {
         ).toBeInTheDocument()
     })
 
+    it('shows its details when the dark hero has no chess piece', () => {
+        const {container} = render(
+            <SharedPageHero
+                details={<p>Four values</p>}
+                isDark
+                title='About E4'
+            />,
+        )
+
+        expect(screen.getByText('Four values')).toBeInTheDocument()
+        expect(container.querySelector('img, svg')).not.toBeInTheDocument()
+    })
+
     it('draws the chess piece when it gets one', () => {
         const {container: expectedPiece} = render(<QueenIcon />)
 

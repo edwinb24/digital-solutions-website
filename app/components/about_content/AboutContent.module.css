@@ -1,35 +1,55 @@
-.aboutLayout {
+.aboutValues {
     display: grid;
-    grid-template-areas: 'aboutDetails aboutImage';
-    grid-template-columns: minmax(0, 1fr) 400px;
-    align-items: start;
-    gap: 64px;
-    padding-top: 72px;
-    padding-bottom: 96px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 32px;
+    margin-top: 20px;
+    border-top: 1px solid color-mix(in srgb, var(--note-color) 60%, transparent);
+    list-style: none;
+}
+
+.aboutStory {
+    background-color: var(--font-color);
+    color: var(--main-color);
+}
+
+.aboutStoryWithImage {
+    display: grid;
+    grid-template-columns: minmax(0, 470fr) minmax(0, 698fr);
+    align-items: center;
+    gap: 72px;
+}
+
+.aboutImage {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 47 / 60;
+    border-radius: 16px;
+    object-fit: cover;
+    object-position: 62% 40%;
 }
 
 .aboutDetails {
-    grid-area: aboutDetails;
-    color: color-mix(in srgb, var(--font-color) 88%, transparent);
-    font-size: 17px;
-}
-
-.aboutDetails p {
-    margin-bottom: 16px;
-    line-height: 1.7;
+    margin-top: 24px;
+    color: color-mix(in srgb, var(--main-color) 85%, transparent);
+    font-size: 18px;
 }
 
 .aboutDetails h2 {
     margin-top: 40px;
     margin-bottom: 14px;
-    color: var(--font-color);
+    color: var(--main-color);
     font-size: 24px;
     font-weight: 800;
     line-height: 1.5;
 }
 
+.aboutDetails p {
+    margin-bottom: 18px;
+    line-height: 1.7;
+}
+
 .aboutDetails ul {
-    margin-bottom: 16px;
+    margin-bottom: 18px;
     padding-left: 22px;
 }
 
@@ -38,27 +58,26 @@
     line-height: 1.6;
 }
 
-.aboutImage {
-    grid-area: aboutImage;
-    border-radius: 16px;
-    object-fit: cover;
-    object-position: 62% 40%;
-}
-
 @media only screen and (max-width: 850px) {
-    .aboutLayout {
-        grid-template-areas:
-            'aboutImage'
-            'aboutDetails';
+    .aboutValues {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        margin-top: 0;
+        border-top: 0;
+        border-left: 1px solid
+            color-mix(in srgb, var(--note-color) 60%, transparent);
+    }
+
+    .aboutStoryWithImage {
         grid-template-columns: minmax(0, 1fr);
         gap: 32px;
-        padding-top: 40px;
-        padding-bottom: 64px;
     }
 
     .aboutImage {
-        width: 100%;
-        height: auto;
         aspect-ratio: 1 / 1;
+    }
+
+    .aboutDetails {
+        font-size: 17px;
     }
 }

@@ -52,6 +52,8 @@ yarn codegen
 
 An edit in WordPress shows on the site **after about a minute, plus one visit**. It needs no release and no other step.
 
+**About page:** the first list in the page text shows as the line of values at the top of the page, and the heading directly above it is the name of that list for screen readers. Each item starts with a bold title. `ABOUT_VALUE_LABELS` in `app/utils/constants.tsx` holds the code label of each title, such as `Security.tsx` for "Security first". An item with a new title shows that title without a code label, so add a label there when a value gets another title.
+
 The server saves each page and refreshes it from the CMS at most every 60 seconds:
 
 1. For 60 seconds, every visit gets the saved page.

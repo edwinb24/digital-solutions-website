@@ -1,4 +1,5 @@
 import type {CHESS_PIECE} from '@/utils/constants'
+import type {ReactNode} from 'react'
 
 export type TypeMenuLink = {
     id: string
@@ -160,4 +161,9 @@ export type TypeChessScene = {
         width: number
     }
     shapesURL: string
+}
+
+export type TypeCmsListEntry = {
+    details: ReactNode
+    title: string
 }

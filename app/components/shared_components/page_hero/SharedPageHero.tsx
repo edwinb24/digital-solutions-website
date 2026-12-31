@@ -19,6 +19,8 @@ export default function SharedPageHero({
     chessPiece,
     chessScene,
     backLink = RETURN_TO_HOME_LINK,
+    details,
+    isDark = Boolean(chessScene),
     children,
 }: {
     title: string
@@ -28,12 +30,18 @@ export default function SharedPageHero({
     chessPiece?: CHESS_PIECE
     chessScene?: TypeChessScene
     backLink?: {link: string; title: string}
+    details?: ReactNode
+    isDark?: boolean
     children?: ReactNode
 }) {
-    const backgroundClass = chessScene
-        ? classes.pageHeroWithScene
+    const backgroundClass = isDark
+        ? classes.pageHeroDark
         : sharedClasses.heroBoard
-    const columnsClass = chessScene ? classes.pageHeroContentWithScene : ''
+    const columnsClass = chessScene
+        ? classes.pageHeroContentWithScene
+        : details && !chessPiece
+            ? classes.pageHeroContentWithDetails
+            : ''
 
     return (
         <section className={`${backgroundClass} ${classes.pageHero}`}>
@@ -70,6 +78,9 @@ export default function SharedPageHero({
                             <SharedChessScene scene={chessScene} />
                         </div>
                     </div>
+                )}
+                {details && (
+                    <div className={classes.pageHeroDetails}>{details}</div>
                 )}
             </div>
         </section>

@@ -416,7 +416,7 @@ const ROOK_NOTES: Array<TypeChessBoardNote> = [
 
 export const CHESS_PIECE_NOTE_LIMITS = {
     farthestColumn: 200,
-    nearestColumn: 160,
+    nearestColumn: 150,
     screenGap: 16,
 }
 

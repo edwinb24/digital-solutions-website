@@ -5,18 +5,17 @@ import type {
     TypeChessBoardPart,
     TypeChessBoardShapes,
     TypeChessBoardViewRange,
+    TypeChessScene,
 } from '@/SharedTypes'
 import {
     CHESS_BOARD_BORDER_REACH,
-    CHESS_BOARD_CAMERA,
     CHESS_BOARD_DRAFT_CORNER_LENGTH,
     CHESS_BOARD_LINE_LENGTH,
     CHESS_BOARD_MIDDLE_VIEW,
     CHESS_BOARD_NOTE_LIMITS,
-    CHESS_BOARD_NOTES,
     CHESS_BOARD_PART_LENGTH,
-    CHESS_BOARD_PICTURES,
     CHESS_BOARD_PICTURES_AT_ONCE,
+    CHESS_BOARD_TURN_PER_VIEW,
     CHESS_BOARD_VIEW_COUNT,
     CHESS_BOARD_WOOD_CORNER_LENGTH,
 } from '@/utils/constants'
@@ -89,24 +88,26 @@ export const findPartChange = (
     border: number,
 ): number => changeStart - border * changeRate
 
-// Finds the size of a picture of the board that covers a whole area
-export const findCoveringScale = (width: number, height: number): number =>
-    Math.max(
-        width / CHESS_BOARD_PICTURES.width,
-        height / CHESS_BOARD_PICTURES.height,
-    )
+// Finds the size of a picture of the scene that covers a whole area
+export const findCoveringScale = (
+    {pictures}: TypeChessScene,
+    width: number,
+    height: number,
+): number => Math.max(width / pictures.width, height / pictures.height)
 
 // Finds where the banner shows a point of the board, and how large
 const findBoardSpot = (
+    scene: TypeChessScene,
     [rankPlace, filePlace, height]: Array<number>,
     boardTurn: number,
     bannerWidth: number,
     bannerHeight: number,
 ): {pixelsPerSquare: number; x: number; y: number} => {
-    const {boardMiddle, middleHeading, pictureWidth, pitch, turnPerView} =
-        CHESS_BOARD_CAMERA
+    const {camera, pictures} = scene
+    const {boardMiddle, middleHeading, pictureWidth, pitch} = camera
     const headingDegrees =
-        middleHeading + (boardTurn - CHESS_BOARD_MIDDLE_VIEW) * turnPerView
+        middleHeading +
+        (boardTurn - CHESS_BOARD_MIDDLE_VIEW) * CHESS_BOARD_TURN_PER_VIEW
     const heading = (headingDegrees * Math.PI) / 180
     const slant = (pitch * Math.PI) / 180
 
@@ -115,13 +116,13 @@ const findBoardSpot = (
     const up = ahead * Math.sin(slant) + height * Math.cos(slant)
     const distance = ahead * Math.cos(slant) - height * Math.sin(slant)
 
-    const pictureScale = findCoveringScale(bannerWidth, bannerHeight)
-    const pictureHeight = CHESS_BOARD_PICTURES.height * pictureScale
+    const pictureScale = findCoveringScale(scene, bannerWidth, bannerHeight)
+    const pictureHeight = pictures.height * pictureScale
     const pictureMiddle =
-        (bannerHeight - pictureHeight) * CHESS_BOARD_PICTURES.verticalPosition +
+        (bannerHeight - pictureHeight) * pictures.verticalPosition +
         pictureHeight / 2
     const pixelsPerSquare =
-        (CHESS_BOARD_PICTURES.width * pictureScale) /
+        (pictures.width * pictureScale) /
         pictureWidth /
         (boardMiddle[2] + distance)
 
@@ -148,6 +149,7 @@ export const measureNote = (note: Element): TypeChessBoardNoteWidths => {
 
 // Finds the place and the text of a note, and whether it has free room there
 const findNotePlace = (
+    scene: TypeChessScene,
     {hasReplacement, isRightOfPiece, pieceWidth, place}: TypeChessBoardNote,
     {draftWidth, finishedWidth, lineWidth}: TypeChessBoardNoteWidths,
     boardTurn: number,
@@ -163,6 +165,7 @@ const findNotePlace = (
         topGap,
     } = CHESS_BOARD_NOTE_LIMITS
     const {pixelsPerSquare, x, y} = findBoardSpot(
+        scene,
         place,
         boardTurn,
         bannerWidth,
@@ -203,13 +206,15 @@ const findNotePlace = (
 
 // Finds the places of all notes, and shows only one note for each piece
 export const findNotePlaces = (
+    scene: TypeChessScene,
     noteWidths: Array<TypeChessBoardNoteWidths>,
     boardTurn: number,
     bannerWidth: number,
     bannerHeight: number,
 ): Array<TypeChessBoardNotePlace> => {
-    const notePlaces = CHESS_BOARD_NOTES.map((note, noteIndex) =>
+    const notePlaces = scene.notes.map((note, noteIndex) =>
         findNotePlace(
+            scene,
             note,
             noteWidths[noteIndex],
             boardTurn,
@@ -220,7 +225,7 @@ export const findNotePlaces = (
 
     return notePlaces.map((notePlace, noteIndex) => {
         const isUnusedReplacement =
-            CHESS_BOARD_NOTES[noteIndex - 1]?.hasReplacement &&
+            scene.notes[noteIndex - 1]?.hasReplacement &&
             notePlaces[noteIndex - 1].isShown
 
         return {

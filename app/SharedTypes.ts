@@ -107,12 +107,11 @@ export type TypeChessBoardStorage = {
 }
 
 export type TypeChessBoardTexture = {
-    height: number
     layerCount: number
+    pictureShare: number
     storageFormat: 'DEPTH_COMPONENT16' | 'R8' | 'RG8' | 'RGBA8'
     textureUnit: number
     uniformName: string
-    width: number
 }
 
 export type TypeChessBoardViewPrograms = {
@@ -131,4 +130,33 @@ export type TypeChessBoardViews = {
     lightViews: WebGLTexture
     pictureTexture: WebGLTexture
     tintViews: WebGLTexture
+}
+
+export type TypeChessImage = {
+    height: number
+    url: string
+    width: number
+}
+
+export type TypeChessScene = {
+    camera: {
+        boardMiddle: Array<number>
+        middleHeading: number
+        pictureWidth: number
+        pitch: number
+    }
+    canvasSharpness: number
+    desktopImage: TypeChessImage
+    isSeeThrough: boolean
+    lineWidth: number
+    mobileImage: TypeChessImage | null
+    notes: Array<TypeChessBoardNote>
+    pictures: {
+        folder: string
+        height: number
+        stripCount: number
+        verticalPosition: number
+        width: number
+    }
+    shapesURL: string
 }

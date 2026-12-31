@@ -3,6 +3,25 @@
     padding-bottom: 104px;
 }
 
+.pageHeroWithScene {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 620px;
+    margin-top: calc(var(--header-height) * -1);
+    padding-bottom: 48px;
+    overflow: hidden;
+    background:
+        linear-gradient(transparent 65%, var(--main-alternative-color)),
+        radial-gradient(
+            ellipse 520px 420px at min(50% + 476px, 100% - 176px) 56%,
+            color-mix(in srgb, var(--wood-glow-color) 34%, transparent),
+            transparent
+        ),
+        var(--main-color);
+    line-height: 1.5;
+}
+
 .pageHeroContent {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 288px;
@@ -71,9 +90,30 @@
     font-size: 200px;
 }
 
+.pageHeroScene {
+    position: absolute;
+    top: var(--header-height);
+    bottom: 0;
+    left: min(50% + 332px, 100% - 320px);
+    display: grid;
+    place-content: center;
+    width: 288px;
+}
+
+.pageHeroScenePiece {
+    position: relative;
+    height: 525px;
+    aspect-ratio: 768 / 1200;
+}
+
 @media only screen and (max-width: 850px) {
     .pageHero {
         padding-top: calc(var(--header-height) + 24px);
+        padding-bottom: 72px;
+    }
+
+    .pageHeroWithScene {
+        min-height: 0;
         padding-bottom: 72px;
     }
 
@@ -93,7 +133,8 @@
         font-size: 17px;
     }
 
-    .pageHeroChessPiece {
+    .pageHeroChessPiece,
+    .pageHeroScene {
         display: none;
     }
 }

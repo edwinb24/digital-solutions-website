@@ -1,7 +1,7 @@
 import SharedClosingBand from '@/shared_components/closing_band/SharedClosingBand'
 import SharedPageHero from '@/shared_components/page_hero/SharedPageHero'
 import sharedClasses from '@/sharedStyles.module.css'
-import {CHESS_PIECE, HOME_PAGE_APPROACH_STEP_STATUS} from '@/utils/constants'
+import {HOME_PAGE_APPROACH_STEP_STATUS, KNIGHT_SCENE} from '@/utils/constants'
 import {parseCmsHtml} from '@/utils/htmlHandler'
 import classes from './ApproachContent.module.css'
 import ApproachStepDetailsEntry from './approach_step_details_entry/ApproachStepDetailsEntry'
@@ -56,7 +56,7 @@ export default function ApproachContent({
     return (
         <main>
             <SharedPageHero
-                chessPiece={CHESS_PIECE.pawn}
+                chessScene={KNIGHT_SCENE}
                 eyebrow={pageFields?.heroEyebrow || ''}
                 lead={pageFields?.heroLead}
                 title={

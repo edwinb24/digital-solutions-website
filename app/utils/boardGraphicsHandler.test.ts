@@ -2,15 +2,16 @@ import type {TypeChessBoardViewRange} from '@/SharedTypes'
 import {
     areBoardProgramsReady,
     buildBoardProgram,
-    connectBoardTextures,
     createBoardViews,
     deleteBoardViews,
     drawBoardView,
+    prepareBoardProgram,
     sendPictureStrip,
     storeBoardShapes,
     storeBoardView,
 } from '@/utils/boardGraphicsHandler'
 import {readBoardShapes} from '@/utils/chessBoardHandler'
+import {CHESS_BOARD_SCENE} from '@/utils/constants'
 import {readFileSync} from 'node:fs'
 import {
     type CardObject,
@@ -43,10 +44,10 @@ const prepareBoard = () => {
         depthProgram: buildProgram(graphics),
         pictureProgram: buildProgram(graphics),
     }
-    const views = createBoardViews(graphics)
+    const views = createBoardViews(graphics, CHESS_BOARD_SCENE)
     const storage = storeBoardShapes(graphics, boardShapes)
     Object.values({...viewPrograms, ...visiblePrograms}).forEach(program =>
-        connectBoardTextures(graphics, program),
+        prepareBoardProgram(graphics, program, CHESS_BOARD_SCENE),
     )
 
     // Draws the board on the canvas, and gives what the canvas shows then
@@ -73,11 +74,19 @@ const prepareBoard = () => {
             sendPictureStrip(
                 graphics,
                 picture as unknown as ImageBitmap,
+                CHESS_BOARD_SCENE,
                 stripIndex,
                 stripCount,
             )
         }
-        storeBoardView(graphics, viewPrograms, views, storage, viewIndex)
+        storeBoardView(
+            graphics,
+            viewPrograms,
+            views,
+            storage,
+            CHESS_BOARD_SCENE,
+            viewIndex,
+        )
     }
 
     return {drawBoard, graphics, keptObjects, storage, storeView, views}
@@ -141,7 +150,10 @@ describe('createBoardViews', () => {
     it('reserves the memory of all 31 views before they load', () => {
         const {graphics} = createGraphicsCard()
 
-        const {depthViews, lightViews, tintViews} = createBoardViews(graphics)
+        const {depthViews, lightViews, tintViews} = createBoardViews(
+            graphics,
+            CHESS_BOARD_SCENE,
+        )
 
         const layerCounts = [depthViews, lightViews, tintViews].map(
             texture => (texture as unknown as CardObject).layers.length,
@@ -153,7 +165,7 @@ describe('createBoardViews', () => {
 describe('deleteBoardViews', () => {
     it('leaves nothing of the views on the graphics card', () => {
         const {graphics, keptObjects} = createGraphicsCard()
-        const views = createBoardViews(graphics)
+        const views = createBoardViews(graphics, CHESS_BOARD_SCENE)
         const usedObjectCount = keptObjects.size
 
         deleteBoardViews(graphics, views)

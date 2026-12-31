@@ -1,7 +1,7 @@
 import SharedClosingBand from '@/shared_components/closing_band/SharedClosingBand'
 import SharedPageHero from '@/shared_components/page_hero/SharedPageHero'
 import sharedClasses from '@/sharedStyles.module.css'
-import {CHESS_PIECE, START_CONVERSATION_LINK} from '@/utils/constants'
+import {BISHOP_SCENE, START_CONVERSATION_LINK} from '@/utils/constants'
 import {normalizeDate} from '@/utils/dateHandler'
 import BishopIcon from '@/utils/icons/bishopIcon'
 import {getHrefFromLink} from '@/utils/linkHandler'
@@ -55,7 +55,7 @@ export default function InsightContent({
     return (
         <main>
             <SharedPageHero
-                chessPiece={CHESS_PIECE.bishop}
+                chessScene={BISHOP_SCENE}
                 eyebrow={pageFields?.heroEyebrow || ''}
                 lead={pageFields?.heroLead}
                 title={

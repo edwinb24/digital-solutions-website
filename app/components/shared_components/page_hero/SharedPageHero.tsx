@@ -1,4 +1,6 @@
+import SharedChessScene from '@/shared_components/chess_scene/SharedChessScene'
 import sharedClasses from '@/sharedStyles.module.css'
+import type {TypeChessScene} from '@/SharedTypes'
 import {
     type CHESS_PIECE,
     CHESS_PIECE_ICONS,
@@ -15,6 +17,7 @@ export default function SharedPageHero({
     meta,
     lead,
     chessPiece,
+    chessScene,
     backLink = RETURN_TO_HOME_LINK,
     children,
 }: {
@@ -23,11 +26,16 @@ export default function SharedPageHero({
     meta?: string
     lead?: ReactNode
     chessPiece?: CHESS_PIECE
+    chessScene?: TypeChessScene
     backLink?: {link: string; title: string}
     children?: ReactNode
 }) {
+    const backgroundClass = chessScene
+        ? classes.pageHeroWithScene
+        : sharedClasses.heroBoard
+
     return (
-        <section className={`${sharedClasses.heroBoard} ${classes.pageHero}`}>
+        <section className={`${backgroundClass} ${classes.pageHero}`}>
             <div
                 className={`${sharedClasses.pageWideWrapper} ${classes.pageHeroContent}`}
             >
@@ -53,6 +61,13 @@ export default function SharedPageHero({
                 {chessPiece && (
                     <div className={classes.pageHeroChessPiece}>
                         {CHESS_PIECE_ICONS.get(chessPiece)}
+                    </div>
+                )}
+                {chessScene && (
+                    <div className={classes.pageHeroScene}>
+                        <div className={classes.pageHeroScenePiece}>
+                            <SharedChessScene scene={chessScene} />
+                        </div>
                     </div>
                 )}
             </div>

@@ -12,7 +12,7 @@ import {
     measureNote,
     readBoardShapes,
 } from '@/utils/chessBoardHandler'
-import {CHESS_BOARD_NOTES} from '@/utils/constants'
+import {CHESS_BOARD_SCENE} from '@/utils/constants'
 import {readFileSync} from 'node:fs'
 
 const BANNER_HEIGHT = 760
@@ -89,7 +89,7 @@ const buildNoteWidths = ({
     letterWidth: number
     lineWidth: number
 }) =>
-    CHESS_BOARD_NOTES.map(({draftText, finishedText}) => ({
+    CHESS_BOARD_SCENE.notes.map(({draftText, finishedText}) => ({
         draftWidth: `// TODO: ${draftText}`.length * letterWidth + NOTE_GAP,
         finishedWidth: `✓ ${finishedText}`.length * letterWidth + NOTE_GAP,
         lineWidth,
@@ -103,6 +103,7 @@ const listShownNotes = (
     const {lineWidth, windowWidth} = noteWindow
     const noteWidths = buildNoteWidths(noteWindow)
     const notePlaces = findNotePlaces(
+        CHESS_BOARD_SCENE,
         noteWidths,
         boardTurn,
         windowWidth,
@@ -110,7 +111,8 @@ const listShownNotes = (
     )
 
     return notePlaces.flatMap(({isFinished, isShown, x, y}, noteIndex) => {
-        const {fileName, isRightOfPiece, place} = CHESS_BOARD_NOTES[noteIndex]
+        const {fileName, isRightOfPiece, place} =
+            CHESS_BOARD_SCENE.notes[noteIndex]
         const {draftWidth, finishedWidth} = noteWidths[noteIndex]
         const noteWidth = lineWidth + (isFinished ? finishedWidth : draftWidth)
         const textStart = isRightOfPiece
@@ -291,7 +293,7 @@ describe('findCoveringScale', () => {
         ['higher than its width needs', 1728, 1152, 1],
         ['wider than its height needs', 6912, 1152, 2],
     ])('covers an area %s', (_, width, height, scale) => {
-        expect(findCoveringScale(width, height)).toBe(scale)
+        expect(findCoveringScale(CHESS_BOARD_SCENE, width, height)).toBe(scale)
     })
 })
 
@@ -336,9 +338,10 @@ describe('findNotePlaces', () => {
             const [, noteIndex, boardTurn, bannerHeight] = setup
             const [crownSide, crownHeight] = setup.slice(4).map(Number)
             const lineWidth = 230
-            const {isRightOfPiece} = CHESS_BOARD_NOTES[noteIndex]
+            const {isRightOfPiece} = CHESS_BOARD_SCENE.notes[noteIndex]
 
             const {lineScale, x, y} = findNotePlaces(
+                CHESS_BOARD_SCENE,
                 buildNoteWidths({letterWidth: 8.77, lineWidth}),
                 boardTurn,
                 PICTURE_WIDTH,

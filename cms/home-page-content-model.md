@@ -37,7 +37,7 @@ ACF field names (the meta keys) are the same as the GraphQL names. Each group se
 | Services Section Title | `servicesSectionTitle` | text | yes | plain text |
 | Approach Section Title | `approachSectionTitle` | text | yes | plain text |
 
-**Page Fields**: `pageFields`, location "Post Type is page" and "Page Type is not Front Page", GraphQL type `Page`. All fields are optional, because a page such as About shows only its title.
+**Page Fields**: `pageFields`, location "Post Type is page" and "Page Type is not Front Page", GraphQL type `Page`. All fields are optional, because a page such as About has no lead.
 
 | Label | GraphQL name | ACF type | Required | Format |
 |---|---|---|---|---|

@@ -3,7 +3,7 @@
     padding-bottom: 104px;
 }
 
-.pageHeroWithScene {
+.pageHeroDark {
     display: grid;
     align-items: center;
     min-height: 680px;
@@ -87,6 +87,10 @@
     margin-top: 36px;
 }
 
+.pageHeroDetails {
+    grid-column: 1 / -1;
+}
+
 .pageHeroChessPiece {
     display: grid;
     place-items: center;
@@ -121,7 +125,7 @@
         padding-bottom: 72px;
     }
 
-    .pageHeroWithScene {
+    .pageHeroDark {
         min-height: 0;
         padding-bottom: 72px;
     }

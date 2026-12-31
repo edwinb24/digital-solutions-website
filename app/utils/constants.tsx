@@ -40,6 +40,13 @@ export const HOME_PAGE_ID = 'cG9zdDoyNQ=='
 
 export const ABOUT_PAGE_ID = 'cG9zdDo0MA=='
 
+export const ABOUT_VALUE_LABELS = new Map([
+    ['Security first', {fileName: 'Security.tsx', status: 'holes closed'}],
+    ['Efficiency', {fileName: 'Efficiency.tsx', status: 'waste removed'}],
+    ['Ownership', {fileName: 'Ownership.tsx', status: 'docs handed over'}],
+    ['Plain words', {fileName: 'PlainWords.tsx', status: 'costs stated'}],
+])
+
 export const CODE_REVIEW_PAGE_ID = 'cG9zdDo0OA=='
 
 export const SERVICES_PAGE_ID = 'cG9zdDo0OQ=='

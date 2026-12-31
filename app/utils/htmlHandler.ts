@@ -1,5 +1,13 @@
+import type {TypeCmsListEntry} from '@/SharedTypes'
 import parse, {type DOMNode, Element} from 'html-react-parser'
-import {createElement, Fragment} from 'react'
+import {
+    Children,
+    createElement,
+    Fragment,
+    isValidElement,
+    type ReactElement,
+    type ReactNode,
+} from 'react'
 import {
     ALLOWED_IFRAME_HOSTS,
     BLOCKED_HTML_TAGS,
@@ -66,3 +74,57 @@ export const parseCmsHtml = (html: string | null | undefined) =>
         replace: (domNode: DOMNode) =>
             domNode instanceof Element ? sanitizeElement(domNode) : undefined,
     })
+
+// Tells whether a parsed node is an element with the given tag
+const isElementWithTag = (
+    node: ReactNode,
+    tagName: string,
+): node is ReactElement<{children?: ReactNode}> =>
+    isValidElement(node) && node.type === tagName
+
+// Splits a list item into its bold title and the text after it
+const splitListItem = (
+    listItem: ReactElement<{children?: ReactNode}>,
+): TypeCmsListEntry => {
+    const [firstNode, ...otherNodes] = Children.toArray(listItem.props.children)
+    if (!isElementWithTag(firstNode, 'strong')) {
+        return {details: listItem.props.children, title: ''}
+    }
+
+    const title = Children.toArray(firstNode.props.children).join('')
+    return {details: otherNodes, title: title.trim().replace(/\.$/, '')}
+}
+
+// Takes the first list and its title out of CMS HTML, apart from other text
+export const splitCmsList = (
+    html: string | null | undefined,
+): {
+    listEntries: Array<TypeCmsListEntry>
+    listTitle: string
+    otherContent: Array<ReactNode>
+} => {
+    const nodes = Children.toArray(parseCmsHtml(html)).filter(
+        node => typeof node !== 'string' || node.trim(),
+    )
+    const listIndex = nodes.findIndex(node => isElementWithTag(node, 'ul'))
+    const list = nodes[listIndex]
+    if (!isElementWithTag(list, 'ul')) {
+        return {listEntries: [], listTitle: '', otherContent: nodes}
+    }
+
+    const titleNode = nodes[listIndex - 1]
+    const hasTitle = isElementWithTag(titleNode, 'h2')
+    const listItems = Children.toArray(list.props.children).filter(node =>
+        isElementWithTag(node, 'li'),
+    )
+
+    return {
+        listEntries: listItems.map(splitListItem),
+        listTitle: hasTitle
+            ? Children.toArray(titleNode.props.children).join('')
+            : '',
+        otherContent: nodes.filter(
+            node => node !== list && !(hasTitle && node === titleNode),
+        ),
+    }
+}

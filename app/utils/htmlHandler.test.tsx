@@ -1,4 +1,4 @@
-import {isUnsafeUrl, parseCmsHtml} from '@/utils/htmlHandler'
+import {isUnsafeUrl, parseCmsHtml, splitCmsList} from '@/utils/htmlHandler'
 import {render, screen} from '@testing-library/react'
 
 // Renders parsed CMS HTML and returns the container that holds it
@@ -99,6 +99,61 @@ describe('parseCmsHtml', () => {
         expect(screen.queryByTitle('B')).not.toBeInTheDocument()
         expect(screen.queryByTitle('C')).not.toBeInTheDocument()
         expect(screen.queryByTitle('D')).not.toBeInTheDocument()
+    })
+})
+
+describe('splitCmsList', () => {
+    it('takes the first list and its title out of the other text', () => {
+        const {listEntries, listTitle, otherContent} = splitCmsList(
+            '<p>Before</p>\n<h2>Values</h2>\n<ul>\n' +
+                '<li><strong>Plain words.</strong> We state costs.</li>\n' +
+                '<li>No bold title</li>\n</ul><p>After</p>',
+        )
+        const {container} = render(<>{otherContent}</>)
+
+        expect(listTitle).toBe('Values')
+        expect(listEntries.map(({title}) => title)).toEqual(['Plain words', ''])
+        expect(container).toHaveTextContent(/^BeforeAfter$/)
+    })
+
+    it('gives the text of each item without its bold title', () => {
+        const {listEntries} = splitCmsList(
+            '<ul><li><strong>Speed.</strong> Fast <em>code</em>.</li>' +
+                '<li>No bold title</li></ul>',
+        )
+        const itemTexts = listEntries.map(
+            ({details}) => render(<p>{details}</p>).container.textContent,
+        )
+
+        expect(itemTexts.map(itemText => itemText?.trim())).toEqual([
+            'Fast code.',
+            'No bold title',
+        ])
+    })
+
+    it('keeps the text above the list when it is not a heading', () => {
+        const {listTitle, otherContent} = splitCmsList(
+            '<p>Before</p><ul><li>Item</li></ul>',
+        )
+
+        expect(listTitle).toBe('')
+        expect(otherContent).toHaveLength(1)
+    })
+
+    it('gives all text and no entries when there is no list', () => {
+        const {listEntries, otherContent} = splitCmsList('<p>Only text</p>')
+
+        expect(listEntries).toEqual([])
+        expect(otherContent).toHaveLength(1)
+    })
+
+    it('removes unsafe links from the entries', () => {
+        const {listEntries} = splitCmsList(
+            '<ul><li><a href="javascript:alert(1)">Bad link</a></li></ul>',
+        )
+        render(<>{listEntries[0].details}</>)
+
+        expect(screen.getByText('Bad link')).not.toHaveAttribute('href')
     })
 })
 

@@ -1,7 +1,11 @@
 import SharedClosingBand from '@/shared_components/closing_band/SharedClosingBand'
 import SharedPageHero from '@/shared_components/page_hero/SharedPageHero'
 import sharedClasses from '@/sharedStyles.module.css'
-import {CHESS_PIECE, HOME_PAGE_SERVICE_STATUS} from '@/utils/constants'
+import {
+    type CHESS_PIECE,
+    HOME_PAGE_SERVICE_STATUS,
+    ROOK_SCENE,
+} from '@/utils/constants'
 import Link from 'next/link'
 import type {GetServicesPageContentQuery} from './graphql/useGetServicesPageContentQuery.generated'
 import ServiceDetailsEntry from './service_details_entry/ServiceDetailsEntry'
@@ -51,7 +55,7 @@ export default function ServicesContent({
     return (
         <main>
             <SharedPageHero
-                chessPiece={CHESS_PIECE.rook}
+                chessScene={ROOK_SCENE}
                 eyebrow={pageFields?.heroEyebrow || ''}
                 lead={pageFields?.heroLead}
                 title={

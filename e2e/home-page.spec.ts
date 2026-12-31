@@ -1,4 +1,5 @@
 import {type BrowserContext, expect, type Page, test} from '@playwright/test'
+import {listReadableTexts} from './test_fixtures/readableTextsFixture'
 
 const BANNER_AREA = {height: 300, width: 1920, x: 0, y: 200}
 const BOARD_FILE_COUNT = 33
@@ -101,30 +102,6 @@ const measureDifference = async (
         bannerPicture,
         await takeBannerPicture(page, scrollDistance),
     ])
-
-// Lists the texts beside the pieces that the visitor can read
-const listReadableTexts = (page: Page): Promise<Array<string>> =>
-    page
-        .getByRole('listitem', {includeHidden: true})
-        .filter({hasText: '.tsx'})
-        .evaluateAll(notes =>
-            notes
-                .filter(note => {
-                    const {left, right} = note.getBoundingClientRect()
-                    const {opacity} = getComputedStyle(note)
-
-                    return (
-                        opacity === '1' && left > 0 && right < window.innerWidth
-                    )
-                })
-                .flatMap(note => Array.from(note.querySelectorAll('p')))
-                .filter(noteText => {
-                    const {clipPath} = getComputedStyle(noteText)
-
-                    return clipPath === 'inset(0px)'
-                })
-                .map(noteText => noteText.textContent),
-        )
 
 // Records which files of the chessboard the page downloads
 const recordBoardFiles = (page: Page): Array<string> => {

@@ -1,4 +1,4 @@
-import {CHESS_PIECE} from '@/utils/constants'
+import {CHESS_PIECE, ROOK_SCENE} from '@/utils/constants'
 import QueenIcon from '@/utils/icons/queenIcon'
 import {render, screen} from '@testing-library/react'
 import SharedPageHero from './SharedPageHero'
@@ -63,6 +63,23 @@ describe('SharedPageHero', () => {
         const drawnPieces = container.querySelectorAll('svg')
         expect(drawnPieces).toHaveLength(1)
         expect(drawnPieces[0].outerHTML).toBe(expectedPiece.innerHTML)
+    })
+
+    it('shows the still picture of a chess scene when it gets one', () => {
+        const {container} = render(
+            <SharedPageHero
+                chessScene={ROOK_SCENE}
+                title='Three pieces, one strategy.'
+            />,
+        )
+
+        const pictures = container.querySelectorAll('img')
+        expect(pictures).toHaveLength(1)
+        expect(pictures[0]).toHaveAttribute(
+            'src',
+            '/chess-pieces/rook/still.avif',
+        )
+        expect(container.querySelector('svg')).not.toBeInTheDocument()
     })
 
     it('replaces the home link when it gets another back link', () => {

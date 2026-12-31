@@ -1,15 +1,15 @@
+import SharedChessScene from '@/shared_components/chess_scene/SharedChessScene'
 import sharedClasses from '@/sharedStyles.module.css'
 import type {TypeHomeBanner} from '@/SharedTypes'
-import {BOOK_CODE_REVIEW_LINK} from '@/utils/constants'
+import {BOOK_CODE_REVIEW_LINK, CHESS_BOARD_SCENE} from '@/utils/constants'
 import Link from 'next/link'
-import ChessBoard from './chess_board/ChessBoard'
 import classes from './HomeBanner.module.css'
 
 // Renders the chessboard banner with the headline and the main call to action
 export default function HomeBanner({homeBanner}: {homeBanner: TypeHomeBanner}) {
     return (
         <section className={classes.homeBanner}>
-            <ChessBoard />
+            <SharedChessScene scene={CHESS_BOARD_SCENE} />
             <div className={classes.homeBannerBackdrop}></div>
             <div className={classes.homeBannerContent}>
                 <p className={classes.homeBannerEyebrow}>

@@ -1,0 +1,107 @@
+.chessSceneNotes {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    color: var(--note-color);
+    font-family: var(--code-font-family);
+    font-size: clamp(13px, 0.2vw + 10px, 15px);
+    line-height: 22px;
+    text-shadow:
+        1px 1px var(--scene-shade-color),
+        1px -1px var(--scene-shade-color),
+        -1px 1px var(--scene-shade-color),
+        -1px -1px var(--scene-shade-color),
+        2px 0 1px var(--scene-shade-color),
+        -2px 0 1px var(--scene-shade-color),
+        0 2px 1px var(--scene-shade-color),
+        0 -2px 1px var(--scene-shade-color),
+        0 0 4px var(--scene-shade-color),
+        0 0 8px var(--scene-shade-color);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.chessSceneNote {
+    position: absolute;
+    top: -11px;
+    right: 100%;
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    opacity: 0;
+    transition: opacity 360ms;
+}
+
+.chessSceneNotesMoving .chessSceneNote {
+    will-change: opacity, transform;
+}
+
+.chessSceneNoteRight {
+    right: auto;
+    left: 0;
+    flex-flow: row-reverse;
+}
+
+.chessSceneNoteShown {
+    opacity: 1;
+}
+
+.chessSceneNoteText {
+    display: grid;
+    justify-items: end;
+}
+
+.chessSceneNoteRight .chessSceneNoteText {
+    justify-items: start;
+}
+
+.chessSceneNoteFile {
+    z-index: 1;
+    color: var(--font-color);
+    font-weight: 600;
+}
+
+.chessSceneNoteDraft,
+.chessSceneNoteFinished {
+    grid-area: 2 / 1;
+    margin: -16px;
+    padding: 16px;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--scene-shade-color) 80%, transparent) 50%,
+        transparent
+    );
+    clip-path: inset(0);
+    transition: clip-path 360ms steps(18) 360ms;
+}
+
+.chessSceneNoteFinished,
+.chessSceneNoteDone .chessSceneNoteDraft {
+    clip-path: inset(0 100% 0 0);
+    transition-delay: 0ms;
+}
+
+.chessSceneNoteDone .chessSceneNoteFinished {
+    clip-path: inset(0);
+    transition-delay: 360ms;
+}
+
+.chessSceneNoteDraftMark {
+    color: var(--note-draft-color);
+}
+
+.chessSceneNoteFinishedMark {
+    color: var(--note-finished-color);
+}
+
+.chessSceneNoteLine {
+    width: clamp(16px, 16.5vw - 245px, 230px);
+    height: 1px;
+    margin-top: 11px;
+    background-color: color-mix(in srgb, var(--note-color) 60%, transparent);
+    transform-origin: left;
+}
+
+.chessSceneNoteRight .chessSceneNoteLine {
+    transform-origin: right;
+}

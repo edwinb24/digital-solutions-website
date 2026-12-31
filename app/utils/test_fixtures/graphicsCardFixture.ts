@@ -1,4 +1,4 @@
-import {CHESS_BOARD_PICTURE_TEXTURE} from '@/utils/constants'
+import {CHESS_BOARD_SCENE} from '@/utils/constants'
 
 export type CardObject = {
     content: unknown
@@ -81,7 +81,7 @@ export const createGraphicsCard = (graphicsError = 0) => {
         const {rows} = unitTextures[usedProgram.values.pictures[0]]
         const [pictureURL] = rows[0].split(' ')
         const isWhole =
-            rows.length === CHESS_BOARD_PICTURE_TEXTURE.height &&
+            rows.length === CHESS_BOARD_SCENE.pictures.height &&
             rows.every((row, rowIndex) => row === `${pictureURL} ${rowIndex}`)
 
         return isWhole ? pictureURL : BROKEN_PICTURE
@@ -223,6 +223,10 @@ export const createGraphicsCard = (graphicsError = 0) => {
             }
         },
         uniform1f: setValue,
+        uniform1fv: (
+            valuePlace: Parameters<typeof setValue>[0],
+            values: Array<number>,
+        ) => setValue(valuePlace, ...values),
         uniform1i: setValue,
         uniform2f: setValue,
         useProgram: (program: CardObject) => {

@@ -165,39 +165,39 @@ export const CHESS_BOARD_ATTRIBUTE_LENGTH = 4
 export const CHESS_BOARD_BORDER_REACH = 5.6
 
 export const CHESS_BOARD_LIGHT_TEXTURE: TypeChessBoardTexture = {
-    height: 1152,
+    height: CHESS_BOARD_PICTURES.height,
     layerCount: CHESS_BOARD_VIEW_COUNT,
     storageFormat: 'R8',
     textureUnit: 0,
     uniformName: 'lightViews',
-    width: 3456,
+    width: CHESS_BOARD_PICTURES.width,
 }
 
 export const CHESS_BOARD_TINT_TEXTURE: TypeChessBoardTexture = {
-    height: 576,
+    height: CHESS_BOARD_PICTURES.height / 2,
     layerCount: CHESS_BOARD_VIEW_COUNT,
     storageFormat: 'RG8',
     textureUnit: 1,
     uniformName: 'tintViews',
-    width: 1728,
+    width: CHESS_BOARD_PICTURES.width / 2,
 }
 
 export const CHESS_BOARD_DEPTH_TEXTURE: TypeChessBoardTexture = {
-    height: 576,
+    height: CHESS_BOARD_PICTURES.height / 2,
     layerCount: CHESS_BOARD_VIEW_COUNT,
     storageFormat: 'DEPTH_COMPONENT16',
     textureUnit: 2,
     uniformName: 'depthViews',
-    width: 1728,
+    width: CHESS_BOARD_PICTURES.width / 2,
 }
 
 export const CHESS_BOARD_PICTURE_TEXTURE: TypeChessBoardTexture = {
-    height: 1152,
+    height: CHESS_BOARD_PICTURES.height,
     layerCount: 1,
     storageFormat: 'RGBA8',
     textureUnit: 3,
     uniformName: 'pictures',
-    width: 3456,
+    width: CHESS_BOARD_PICTURES.width,
 }
 
 export const CHESS_BOARD_OUTLINE_WIDTH = 0.75
@@ -279,10 +279,12 @@ export const CHESS_BOARD_NOTES: Array<TypeChessBoardNote> = [
 ]
 
 export const CHESS_BOARD_NOTE_LIMITS = {
+    bottomGap: 49,
     buttonWidth: 109,
     finishedDistance: 0.95,
     screenGap: 16,
     shortestLine: 8,
+    topGap: 27,
 }
 
 const CHESS_BOARD_CAMERA_SHADER = `
@@ -290,11 +292,13 @@ const vec3 BOARD_MIDDLE = vec3(${CHESS_BOARD_CAMERA.boardMiddle.join(', ')});
 const float FARTHEST = 200.0;
 const float MIDDLE_HEADING =
     radians(float(${CHESS_BOARD_CAMERA.middleHeading}));
-const float MIDDLE_VIEW = 15.0;
+const float MIDDLE_VIEW = float(${CHESS_BOARD_MIDDLE_VIEW});
 const float NEAREST = 4.0;
-const vec2 PICTURE_PIXELS = vec2(3456.0, 1152.0);
-const vec2 PICTURE_SIZE = vec2(float(${CHESS_BOARD_CAMERA.pictureWidth})) /
-    vec2(1.0, 3.0);
+const vec2 PICTURE_PIXELS = vec2(
+    ${CHESS_BOARD_PICTURES.width}, ${CHESS_BOARD_PICTURES.height}
+);
+const vec2 PICTURE_SIZE = PICTURE_PIXELS *
+    float(${CHESS_BOARD_CAMERA.pictureWidth}) / PICTURE_PIXELS.x;
 const float PITCH = radians(float(${CHESS_BOARD_CAMERA.pitch}));
 const float TURN_PER_VIEW = radians(float(${CHESS_BOARD_CAMERA.turnPerView}));
 
@@ -410,6 +414,7 @@ void main() {
 }`
 
 export const CHESS_BOARD_DEPTH_FRAGMENT_SHADER = `#version 300 es
+// Adds no color, because a depth view keeps only how far the shapes are
 void main() {}`
 
 export const CHESS_BOARD_WOOD_FRAGMENT_SHADER = `#version 300 es

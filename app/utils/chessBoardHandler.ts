@@ -154,8 +154,14 @@ const findNotePlace = (
     bannerWidth: number,
     bannerHeight: number,
 ): TypeChessBoardNotePlace => {
-    const {buttonWidth, finishedDistance, screenGap, shortestLine} =
-        CHESS_BOARD_NOTE_LIMITS
+    const {
+        bottomGap,
+        buttonWidth,
+        finishedDistance,
+        screenGap,
+        shortestLine,
+        topGap,
+    } = CHESS_BOARD_NOTE_LIMITS
     const {pixelsPerSquare, x, y} = findBoardSpot(
         place,
         boardTurn,
@@ -191,7 +197,7 @@ const findNotePlace = (
         isShown: isClearOfButton && freeWidth - neededWidth >= shortestLine,
         lineScale: shownLineWidth / lineWidth,
         x: bannerMiddle + direction * (pieceSide + shownLineWidth - lineWidth),
-        y,
+        y: Math.min(Math.max(y, topGap), bannerHeight - bottomGap),
     }
 }
 

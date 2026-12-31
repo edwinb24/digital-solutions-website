@@ -2,7 +2,7 @@ import {
     BROKEN_PICTURE,
     createGraphicsCard,
 } from '@/utils/test_fixtures/graphicsCardFixture'
-import {act, render, waitFor} from '@testing-library/react'
+import {act, render} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {gsap} from 'gsap'
 import {readdirSync, readFileSync} from 'node:fs'
@@ -33,6 +33,7 @@ const NOTE_STYLES_FILE =
     'app/components/home_content/home_banner/chess_board/ChessBoardNotes.module.css'
 const NO_CONNECTION = new Error('No connection')
 const OUT_OF_MEMORY = 1285
+const PAGE_TURNS = 500
 const PICTURE_FILES = readdirSync('public/chess-board/color').map(
     fileName => `/chess-board/color/${fileName}`,
 )
@@ -191,9 +192,13 @@ const playAnimation = (seconds = 10) => {
     }
 }
 
-// Gives the page time for all that it wants to start
+// Gives the page enough turns to finish all that it can start
 const passTime = () =>
-    act(() => new Promise(resolve => setTimeout(resolve, 50)))
+    act(async () => {
+        for (let turnCount = 0; turnCount < PAGE_TURNS; turnCount++) {
+            await new Promise(resolve => setImmediate(resolve))
+        }
+    })
 
 // Lets the browser finish the downloads that it holds back, or most of them
 const finishDownloads = (heldFiles: Array<string> = []) => {
@@ -233,12 +238,11 @@ const listShownTurns = (): Array<number | string> =>
 const listShownPictures = (): Array<string> =>
     browser.cards.at(-1)?.drawings.at(-1)?.pictures ?? []
 
-// Shows the board and waits until it uses some of its pictures
+// Shows the board, and lets it load all the pictures that it can get
 const renderBoard = async (pictureCount = PICTURE_FILES.length) => {
     const renderedBoard = render(<ChessBoardCanvas />)
-    await waitFor(() => {
-        expect(listShownPictures()).toHaveLength(pictureCount)
-    })
+    await passTime()
+    expect(listShownPictures()).toHaveLength(pictureCount)
 
     return renderedBoard
 }
@@ -376,13 +380,11 @@ describe('ChessBoardCanvas', () => {
     it('follows a mouse that moved before the board was ready', async () => {
         browser.heldFiles = PICTURE_FILES
         render(<ChessBoardCanvas />)
-        await waitFor(() => expect(browser.cards).toHaveLength(1))
+        await passTime()
 
         await moveMouse(LEFT_EDGE)
         finishDownloads()
-        await waitFor(() => {
-            expect(listShownPictures()).toHaveLength(PICTURE_FILES.length)
-        })
+        await passTime()
         playAnimation()
 
         expect(listShownTurns().at(-1)).toBe(LEFT_EDGE_TURN)
@@ -399,9 +401,7 @@ describe('ChessBoardCanvas', () => {
 
             await moveMouse(mousePosition)
             finishDownloads()
-            await waitFor(() => {
-                expect(listShownPictures()).toHaveLength(PICTURE_FILES.length)
-            })
+            await passTime()
 
             const {requestedFiles} = browser
             expect(
@@ -417,9 +417,7 @@ describe('ChessBoardCanvas', () => {
         await moveMouse(LEFT_EDGE)
         playAnimation(0.5)
         finishDownloads()
-        await waitFor(() => {
-            expect(listShownPictures()).toHaveLength(PICTURE_FILES.length)
-        })
+        await passTime()
         playAnimation()
 
         const shownPictures = browser.cards[0].drawings.flatMap(
@@ -552,7 +550,6 @@ describe('ChessBoardCanvas', () => {
         browser.brokenFile = PICTURE_FILES[19]
 
         render(<ChessBoardCanvas />)
-        await waitFor(() => expect(errorLog).toHaveBeenCalled())
         await passTime()
         await moveMouse(LEFT_EDGE)
         playAnimation()
@@ -580,7 +577,6 @@ describe('ChessBoardCanvas', () => {
             browser.graphicsError = graphicsError
 
             render(<ChessBoardCanvas />)
-            await waitFor(() => expect(errorLog).toHaveBeenCalled())
             await passTime()
             await moveMouse(LEFT_EDGE)
             playAnimation()
@@ -611,14 +607,12 @@ describe('ChessBoardCanvas', () => {
         const lostCanvas = container.querySelector('canvas')
 
         await loseGraphicsCard(lostCanvas)
-        await waitFor(() => {
-            expect(listShownPictures()).toEqual(PICTURE_FILES)
-        })
         await moveMouse(LEFT_EDGE)
         playAnimation()
 
         expect(lostCanvas).not.toBeInTheDocument()
         expect(browser.cards).toHaveLength(2)
+        expect(listShownPictures()).toEqual(PICTURE_FILES)
         expect(listShownTurns().at(-1)).toBe(LEFT_EDGE_TURN)
     })
 

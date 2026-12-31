@@ -27,6 +27,7 @@ const NOTE_GAP = 12
 const PICTURE_HEIGHT = 1152
 const PICTURE_WIDTH = 3456
 const RIGHT_EDGE_TURN = 0
+const ROW_HEIGHT = 22
 const SCREEN_GAP = 16
 const SCREEN_WIDTH = 1600
 const WOOD_CORNER_LENGTH = 8
@@ -41,6 +42,7 @@ const WIDE_WINDOWS = [
     {letterWidth: 7.86, lineWidth: 37, windowWidth: 1707},
     {letterWidth: 8.27, lineWidth: 93, windowWidth: 2048},
     {letterWidth: 8.77, lineWidth: 230, windowWidth: 3440},
+    {letterWidth: 8.77, lineWidth: 230, windowWidth: 5120},
 ]
 
 const shapesFile = Uint8Array.from(
@@ -107,7 +109,7 @@ const listShownNotes = (
         BANNER_HEIGHT,
     )
 
-    return notePlaces.flatMap(({isFinished, isShown, x}, noteIndex) => {
+    return notePlaces.flatMap(({isFinished, isShown, x, y}, noteIndex) => {
         const {fileName, isRightOfPiece, place} = CHESS_BOARD_NOTES[noteIndex]
         const {draftWidth, finishedWidth} = noteWidths[noteIndex]
         const noteWidth = lineWidth + (isFinished ? finishedWidth : draftWidth)
@@ -121,6 +123,10 @@ const listShownNotes = (
             distanceToMiddle: Math.max(
                 textStart - windowWidth / 2,
                 windowWidth / 2 - textEnd,
+            ),
+            distanceToBannerEdge: Math.min(
+                y - ROW_HEIGHT / 2,
+                BANNER_HEIGHT - y - ROW_HEIGHT * 1.5,
             ),
             distanceToWindowEdge: isRightOfPiece
                 ? windowWidth - x - noteWidth
@@ -374,11 +380,16 @@ describe('findNotePlaces', () => {
                 expect(new Set(notes.map(({piece}) => piece)).size).toBe(
                     notes.length,
                 )
-                notes.forEach(({distanceToWindowEdge}) => {
-                    expect(distanceToWindowEdge).toBeGreaterThan(
-                        SCREEN_GAP - 0.01,
-                    )
-                })
+                notes.forEach(
+                    ({distanceToBannerEdge, distanceToWindowEdge}) => {
+                        expect(distanceToBannerEdge).toBeGreaterThan(
+                            SCREEN_GAP - 0.01,
+                        )
+                        expect(distanceToWindowEdge).toBeGreaterThan(
+                            SCREEN_GAP - 0.01,
+                        )
+                    },
+                )
             })
         },
     )
